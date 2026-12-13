@@ -259,7 +259,6 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 @media(max-width:820px){
   .menu{display:none}
   body{display:flex;flex-direction:column;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-  #pdf{order:-1}
   section.band.toff{display:none}
   section.band.tfirst{border-top:0}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
@@ -281,7 +280,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </head>
 <body>
 
-<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Stima del mese</a><a href="#bollette">Bollette</a><a href="#fratello">Fratello</a><a href="#acqua">Acqua</a><a href="#pdf">PDF</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#impostazioni">Correggi un mese</a><a href="#conto">Come funziona</a></div></nav>
+<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Stima del mese</a><a href="#bollette">Bollette</a><a href="#pdf">PDF</a><a href="#acqua">Acqua</a><a href="#fratello">Fratello</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#impostazioni">Correggi un mese</a><a href="#conto">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffd84a"/><path d="M32.5 7.5c1.6 7.8 6.8 11.6 10.6 16.4 3.4 4.3 5.4 8.8 5.4 14.1 0 9.9-7.4 18-16.5 18s-16.5-8.1-16.5-18c0-6.3 2.9-11 6.4-14.6.3 3.8 1.9 6.6 4.6 8.1-.9-9.6 1.6-17.4 6-24z" fill="#101418"/><path d="M35.2 24.5 24.6 39.6h7.2l-2.6 12.4 11-16.4h-7.3l2.8-11.1z" fill="#ffd84a"/></svg><span>Energy <span class="lt">Split</span></span></h1>
@@ -339,6 +338,32 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   </details>
 </div></section>
 
+
+
+<section class="band" id="pdf"><div class="wrap">
+  <h2>Leggi le bollette di gas e luce in PDF</h2>
+  <p class="sub">Quando arriva una bolletta nuova, premi <b>Aggiungi PDF</b> e scegli il file (puoi sceglierne anche più di uno insieme). Prima di salvare l'app ti mostra cosa ha trovato; le bollette che ha già non le duplica. Il PDF viene letto qui sul dispositivo: online vanno solo i numeri (consumi, euro, date), il file e i dati personali che contiene no.</p>
+  <div class="btns"><button type="button" id="pdfnew">Aggiungi PDF</button><button type="button" class="g" id="pdfbtn" hidden>Leggi tutta la cartella</button><input id="pdfdir" type="file" webkitdirectory multiple hidden><input id="pdffile" type="file" accept=".pdf,application/pdf" multiple hidden></div>
+  <div class="msg sub" id="pdfmsg" aria-live="polite"></div>
+  <div id="pdfout"></div>
+</div></section>
+
+<section class="band" id="acqua"><div class="wrap">
+  <h2>Acqua</h2>
+  <p class="sub">Le bollette dell'acqua arrivano ogni due mesi: scegli il primo mese, l'app conta anche quello dopo. Si divide per giorni: nei giorni normali metà alla casa su e metà a te; nei giorni in cui c'è anche tuo fratello un terzo ciascuno; nei giorni in cui c'è solo lui, senza di te, metà alla casa su e metà a lui. I giorni di tuo fratello sono quelli della sezione qui sotto: se li cambi, la divisione dell'acqua si aggiorna da sola.</p>
+  <form id="fa" novalidate>
+    <div class="f">
+      <div><label for="a-mese">Bimestre, dal mese</label><input id="a-mese" type="month" required></div>
+      <div><label for="a-eur">Totale (€)</label><input id="a-eur" inputmode="decimal" autocomplete="off" placeholder="120,00"></div>
+      <div><label for="a-mc">Consumo (m³), se vuoi</label><input id="a-mc" inputmode="decimal" autocomplete="off" placeholder="60"></div>
+    </div>
+    <p class="sub" id="abim" style="font-size:14px;margin:6px 0 0"></p>
+    <div class="btns" style="margin-top:14px"><button type="submit">Salva bolletta dell'acqua</button></div>
+    <div class="msg" id="amsg" aria-live="polite"></div>
+  </form>
+  <div class="scroll" id="aqt" style="margin-top:18px"></div>
+</div></section>
+
 <section class="band" id="fratello"><div class="wrap">
   <h2>Tuo fratello</h2>
   <p class="sub">Scegli il mese e scrivi quanti giorni è stato da te. Conta per gas, luce e acqua. I mesi in cui non è venuto non serve scriverli.</p>
@@ -354,30 +379,6 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   </form>
   <div class="ynav" id="ynav-fr" style="margin-top:18px"></div>
   <div class="scroll" id="frt"></div>
-</div></section>
-
-<section class="band" id="acqua"><div class="wrap">
-  <h2>Acqua</h2>
-  <p class="sub">Le bollette dell'acqua arrivano ogni due mesi: scegli il primo mese, l'app conta anche quello dopo. Si divide per giorni: nei giorni normali metà alla casa su e metà a te; nei giorni in cui c'è anche tuo fratello un terzo ciascuno; nei giorni in cui c'è solo lui, senza di te, metà alla casa su e metà a lui. I giorni di tuo fratello sono quelli della sezione qui sopra: se li cambi, la divisione dell'acqua si aggiorna da sola.</p>
-  <form id="fa" novalidate>
-    <div class="f">
-      <div><label for="a-mese">Bimestre, dal mese</label><input id="a-mese" type="month" required></div>
-      <div><label for="a-eur">Totale (€)</label><input id="a-eur" inputmode="decimal" autocomplete="off" placeholder="120,00"></div>
-      <div><label for="a-mc">Consumo (m³), se vuoi</label><input id="a-mc" inputmode="decimal" autocomplete="off" placeholder="60"></div>
-    </div>
-    <p class="sub" id="abim" style="font-size:14px;margin:6px 0 0"></p>
-    <div class="btns" style="margin-top:14px"><button type="submit">Salva bolletta dell'acqua</button></div>
-    <div class="msg" id="amsg" aria-live="polite"></div>
-  </form>
-  <div class="scroll" id="aqt" style="margin-top:18px"></div>
-</div></section>
-
-<section class="band" id="pdf"><div class="wrap">
-  <h2>Leggi le bollette in PDF</h2>
-  <p class="sub">Quando arriva una bolletta nuova, premi <b>Aggiungi PDF</b> e scegli il file (puoi sceglierne anche più di uno insieme). Prima di salvare l'app ti mostra cosa ha trovato; le bollette che ha già non le duplica. Il PDF viene letto qui sul dispositivo: online vanno solo i numeri (consumi, euro, date), il file e i dati personali che contiene no.</p>
-  <div class="btns"><button type="button" id="pdfnew">Aggiungi PDF</button><button type="button" class="g" id="pdfbtn" hidden>Leggi tutta la cartella</button><input id="pdfdir" type="file" webkitdirectory multiple hidden><input id="pdffile" type="file" accept=".pdf,application/pdf" multiple hidden></div>
-  <div class="msg sub" id="pdfmsg" aria-live="polite"></div>
-  <div id="pdfout"></div>
 </div></section>
 
 <section class="band" id="grafici"><div class="wrap">
@@ -1056,7 +1057,6 @@ const disegnaAndamento=()=>{
   h+='<tr><th>'+(K==='p'?'Media':'Totale')+'</th>'+ys.map(y=>{const A1=ann(y),mm=A1.mm,tot=A1.v;return '<th>'+esc(K==='p'?nq.format(tot):n0.format(tot))+(mm.length<12?'<small>'+mm.length+' mesi</small>':'')+'</th>'}).join('')+'</tr></tbody></table>';
   $('atab').innerHTML='<p class="sub">In '+esc(u)+'.</p>'+h;
 };
-
 
 // ---- tuo fratello: i mesi si aggiungono dal modulo, lo storico va per anno ----
 const fraMonths=()=>Object.keys(S.fra).filter(m=>S.fra[m]>0).sort();
