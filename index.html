@@ -279,7 +279,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </head>
 <body>
 
-<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Stima del mese</a><a href="#bollette">Bollette</a><a href="#fratello">Fratello</a><a href="#acqua">Acqua</a><a href="#pdf">PDF</a><a href="#grafici">Grafici</a><a href="#impostazioni">Impostazioni</a><a href="#riferimento">Anni passati</a><a href="#conto">Come funziona</a></div></nav>
+<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Stima del mese</a><a href="#bollette">Bollette</a><a href="#fratello">Fratello</a><a href="#acqua">Acqua</a><a href="#pdf">PDF</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#impostazioni">Impostazioni</a><a href="#conto">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffd84a"/><path d="M32.5 7.5c1.6 7.8 6.8 11.6 10.6 16.4 3.4 4.3 5.4 8.8 5.4 14.1 0 9.9-7.4 18-16.5 18s-16.5-8.1-16.5-18c0-6.3 2.9-11 6.4-14.6.3 3.8 1.9 6.6 4.6 8.1-.9-9.6 1.6-17.4 6-24z" fill="#101418"/><path d="M35.2 24.5 24.6 39.6h7.2l-2.6 12.4 11-16.4h-7.3l2.8-11.1z" fill="#ffd84a"/></svg><span>Energy <span class="lt">Split</span></span></h1>
@@ -370,6 +370,21 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <details class="atab"><summary>Vedi i numeri in tabella</summary><div class="scroll" id="atab"></div></details>
 </div></section>
 
+<section class="band" id="login"><div class="wrap">
+  <h2>Login</h2>
+  <p class="sub">Con la chiave di GitHub l'app salva da sola ogni modifica nel tuo repository <b>privato</b>: dal PC e dal telefono ritrovi sempre gli stessi dati. I PDF delle bollette non vanno online, solo i numeri.</p>
+  <p id="ghstato"></p>
+  <form id="ghf" novalidate>
+    <div class="f">
+      <div><label for="gh-tok">Chiave (github_pat_…)</label><input id="gh-tok" type="password" autocomplete="off" spellcheck="false"></div>
+      <div><label for="gh-repo">Repository dei dati, se vuoi</label><input id="gh-repo" autocomplete="off" spellcheck="false" placeholder="lo trova da solo"></div>
+    </div>
+    <div class="btns" style="margin-top:14px"><button type="submit">Accedi</button></div>
+  </form>
+  <div class="btns" id="ghbtns" hidden><button type="button" class="g" id="ghoff">Esci</button></div>
+  <div class="msg sub" id="ghmsg" aria-live="polite"></div>
+</div></section>
+
 <section class="band" id="impostazioni"><div class="wrap two">
   <div>
     <h2>Correggi un mese o inserisci a mano</h2>
@@ -420,27 +435,11 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="btns"><button type="button" class="g" id="ggbtn">Aggiorna adesso</button></div>
     <div class="msg sub" id="ggmsg" aria-live="polite"></div>
 
-    <h3 style="margin-top:22px">Salvataggio online (GitHub)</h3>
-    <p class="sub">I dati vanno anche nel tuo repository <b>privato</b> su GitHub: ogni modifica diventa un salvataggio con data e ora e lì resta tutto lo storico. Su un PC nuovo, o se Chrome si azzera, incolli di nuovo la chiave e l'app riprende tutto da lì. I PDF delle bollette non vanno online: solo i numeri.</p>
-    <p id="ghstato"></p>
-    <form id="ghf" novalidate>
-      <div class="f">
-        <div><label for="gh-tok">Chiave (github_pat_…)</label><input id="gh-tok" type="password" autocomplete="off" spellcheck="false"></div>
-        <div><label for="gh-repo">Repository dei dati, se vuoi</label><input id="gh-repo" autocomplete="off" spellcheck="false" placeholder="lo trova da solo"></div>
-      </div>
-      <div class="btns" style="margin-top:14px"><button type="submit">Collega</button></div>
-    </form>
-    <div class="btns" id="ghbtns" hidden>
-      <button type="button" class="g" id="ghnow">Salva online adesso</button>
-      <button type="button" class="g" id="ghsto">Vedi lo storico su GitHub</button>
-      <button type="button" class="g" id="ghoff">Scollega</button>
-    </div>
-    <div class="msg sub" id="ghmsg" aria-live="polite"></div>
 
   </div>
 </div></section>
 
-<section class="band" id="riferimento"><div class="wrap">
+<section class="band" id="riferimento" hidden><div class="wrap">
   <h2>Bollette di riferimento: solo i tuoi genitori</h2>
   <p class="sub">Togli dal calcolo i mesi strani, per esempio un conguaglio. Gas e luce si tolgono separatamente.</p>
   <div class="ynav" id="ynav-ref"></div>
@@ -469,7 +468,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   </details>
 </div></section>
 
-<nav class="tabbar" id="tabbar" aria-label="Schede"><button type="button" data-tab="mese"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4z"/></svg></span>Mese</button><button type="button" data-tab="bollette"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-3-1.8-3 1.8-3-1.8L6 21z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg></span>Bollette</button><button type="button" data-tab="aggiungi"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Aggiungi</button><button type="button" data-tab="grafici"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18M6.5 20v-7M12 20V5M17.5 20v-10"/></svg></span>Grafici</button><button type="button" data-tab="altro"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></span>Altro</button></nav>
+<nav class="tabbar" id="tabbar" aria-label="Schede"><button type="button" data-tab="mese"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4z"/></svg></span>Home</button><button type="button" data-tab="bollette"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-3-1.8-3 1.8-3-1.8L6 21z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg></span>Bollette</button><button type="button" data-tab="aggiungi"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Aggiungi</button><button type="button" data-tab="grafici"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18M6.5 20v-7M12 20V5M17.5 20v-10"/></svg></span>Grafici</button><button type="button" data-tab="altro"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></span>Altro</button></nav>
 <div id="toast" role="status"><span id="tmsg"></span><button type="button" id="tundo">Annulla</button></div>
 
 <!--PDFJS-INIZIO-->
@@ -1289,12 +1288,12 @@ const render=()=>{
   $('ggstato').textContent='Disponibili fino a '+lab(lastGG())+'. Si aggiornano da soli ogni volta che apri l\'app, se c\'è internet.';
   const cambiata=S.bkSig!==sig(),mieiMesi=months(m=>m>=S.inizio).length>0;
   let bar='';
-  if(!mieiMesi&&!ripHide&&!ghOn()) bar='<p><b>Non vedi le tue bollette?</b> In <b>Impostazioni › Salvataggio online</b> incolla la tua chiave di GitHub e premi Collega: l\'app riprende tutti i dati salvati online.</p><div class="btns"><a class="bl" href="#impostazioni" data-bk="vai">Vai a Impostazioni</a><button type="button" class="g" data-bk="hide">Parto da zero</button></div>';
+  if(!mieiMesi&&!ripHide&&!ghOn()) bar='<p><b>Non vedi le tue bollette?</b> In <b>Login</b> incolla la tua chiave di GitHub e premi Accedi: l\'app riprende tutti i dati salvati online.</p><div class="btns"><a class="bl" href="#login" data-bk="vai">Vai al Login</a><button type="button" class="g" data-bk="hide">Parto da zero</button></div>';
   else if(GS.stato==='conflitto') bar='<p><b>Online c\'è una versione diversa da quella di questo PC</b> (salvata '+esc(GS.confQ||'su GitHub')+'). Quale vuoi tenere? L\'altra resta comunque nello storico di GitHub.</p><div class="btns"><button type="button" data-bk="gh-rem">Quella online</button><button type="button" class="g" data-bk="gh-loc">Quella di questo PC</button></div>';
   else if(GS.stato==='err') bar='<p><b>Non riesco a salvare online:</b> '+esc(GS.err)+'.</p><div class="btns"><button type="button" data-bk="gh-retry">Riprova</button></div>';
   else if(AUTO.stato==='pausa') bar='<p><b>Il salvataggio automatico è in pausa.</b> Chrome vuole il permesso di scrivere nella cartella «'+esc(AUTO.h.name)+'». Premi <b>Riattiva</b> e scegli <b>Consenti</b>.</p><p>Per non doverlo più fare, chiudi questa finestra e apri l\'app dall\'icona <b>Energy Split</b> sul Desktop: da lì il salvataggio è sempre automatico.</p><div class="btns"><button type="button" data-bk="riattiva">Riattiva</button></div>';
   else if(AUTO.stato==='err') bar='<p><b>Non riesco a salvare nella cartella «'+esc(AUTO.h.name)+'»</b>: '+esc(AUTO.err||'errore sconosciuto')+'.'+(AUTO.srv?'':' Forse è stata spostata o rinominata: scegli di nuovo la cartella.')+'</p><div class="btns"><button type="button" data-bk="auto">'+(AUTO.srv?'Riprova':'Scegli la cartella')+'</button><button type="button" class="g" data-bk="save">Salva una copia</button></div>';
-  else if(mieiMesi&&!ghOn()&&!ripHide) bar='<p><b>Il salvataggio online non è collegato:</b> le bollette restano solo in questo browser. In <b>Impostazioni › Salvataggio online</b> incolla la chiave di GitHub e da lì in poi si salva tutto da solo.</p><div class="btns"><a class="bl" href="#impostazioni" data-bk="vai">Vai a Impostazioni</a></div>';
+  else if(mieiMesi&&!ghOn()&&!ripHide) bar='<p><b>Non hai ancora fatto il login:</b> le bollette restano solo in questo browser. In <b>Login</b> incolla la chiave di GitHub e da lì in poi si salva tutto da solo.</p><div class="btns"><a class="bl" href="#login" data-bk="vai">Vai al Login</a></div>';
   $('bkbar').innerHTML=bar;
   autoTesti();ghTesti();
   if(document.activeElement!==$('f-inizio')) $('f-inizio').value=S.inizio;
@@ -1475,7 +1474,7 @@ const ghPlan=()=>{if(!ghOn()||GS.stato==='conflitto')return;clearTimeout(GS.t);i
 const ghScegli=async q=>{const c=GS.conf;if(!c)return;GS.conf=null;GS.stato='ok';
   if(q==='rem'){ghPrendi(c.o,c.sha)}else{GH.sha=c.sha;GH.sig='';ghMeta();await ghSync()}};
 const ghTesti=()=>{const on=ghOn();$('ghf').hidden=on;$('ghbtns').hidden=!on;
-  if(!on){$('ghstato').innerHTML='Salvataggio online: <b>non collegato</b>. Scrivi la chiave e premi <b>Collega</b>.';return}
+  if(!on){$('ghstato').innerHTML='Non hai ancora fatto il login: incolla la chiave e premi <b>Accedi</b>.';return}
   const dove='«'+esc(GH.repo)+'»',ult=GH.at?' Ultimo salvataggio online: '+esc(quando(GH.at))+'.':'';
   $('ghstato').innerHTML=GS.stato==='ok'&&GH.sig===sig()?'<span aria-hidden="true">✓ </span>Collegato a '+dove+': tutto salvato online.'+ult:
     GS.stato==='offline'?'Collegato a '+dove+', ma ora non c\'è internet: le modifiche restano su questo PC e vanno online appena torna la connessione.'+ult:
@@ -1495,9 +1494,9 @@ const ghCollega=async e=>{e.preventDefault();let repo=$('gh-repo').value.trim().
   const prev={...GH};Object.assign(GH,{repo,tok,sha:'',sig:'',at:''});GS.stato='attesa';msg('Mi collego a GitHub…');
   await ghSync({check:true});
   if(GS.stato==='err'||GS.stato==='offline'){const t=GS.stato==='offline'?'Non riesco a raggiungere GitHub: controlla la connessione.':'Non riesco a collegarmi: '+GS.err+'.';for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,prev);ghMeta();GS.stato=ghOn()?'ok':'no';render();msg(t);return}
-  ghMeta();$('gh-tok').value='';msg(GS.stato==='conflitto'?'Collegato. Online c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'Collegato: i dati sono salvati online in '+repo+'.');toast('Salvataggio online attivo.')};
-const ghScollega=()=>{if(!confirm('Scollegare GitHub da questo PC? I dati online restano su GitHub; qui si toglie solo la chiave.'))return;
-  for(const k of Object.keys(GH))delete GH[k];ghMeta();GS.stato='no';GS.conf=null;render();$('ghmsg').textContent='Scollegato. Per ricollegarti incolla di nuovo la chiave.'};
+  ghMeta();$('gh-tok').value='';msg(GS.stato==='conflitto'?'Collegato. Online c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Login fatto: da ora si salva tutto online.')};
+const ghScollega=()=>{if(!confirm('Uscire da questo dispositivo? I dati online restano su GitHub; qui si toglie solo la chiave.'))return;
+  for(const k of Object.keys(GH))delete GH[k];ghMeta();GS.stato='no';GS.conf=null;render();$('ghmsg').textContent='Sei uscito. Per rientrare incolla di nuovo la chiave.'};
 const ghAvvio=()=>{if(!ghOn())return;GS.stato='attesa';ghSync({check:true});
   addEventListener('online',()=>ghSync({check:true}));
   setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)};
@@ -1702,15 +1701,13 @@ $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(
 document.querySelector('.stab').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;$('stima').dataset.v=b.dataset.sv;
   for(const x of document.querySelectorAll('.stab [data-sv]')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}});
 $('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn()&&!GS.ascolta){GS.ascolta=1;addEventListener('online',()=>ghSync({check:true}));setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)}});
-$('ghnow').addEventListener('click',()=>ghSync({check:true}));
-$('ghsto').addEventListener('click',()=>{if(ghOn())window.open('https://github.com/'+GH.repo+'/commits/HEAD/'+GPATH,'_blank','noopener')});
 $('ghoff').addEventListener('click',ghScollega);
 if(ghOn())GS.ascolta=1;ghAvvio();
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
 const SEZ=[...document.querySelectorAll('body>section.band')],TEL=matchMedia('(max-width:820px)');
-const TDI={bollette:'bollette',fratello:'aggiungi',acqua:'aggiungi',pdf:'aggiungi',grafici:'grafici',impostazioni:'altro',riferimento:'altro',conto:'altro'};
+const TDI={bollette:'bollette',fratello:'aggiungi',acqua:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',impostazioni:'altro',riferimento:'altro',conto:'altro'};
 for(const x of SEZ)x.dataset.tab=TDI[x.id]||'mese';
-const TPRIMA={mese:SEZ[0],bollette:$('bollette'),aggiungi:$('pdf'),grafici:$('grafici'),altro:$('impostazioni')};
+const TPRIMA={mese:SEZ[0],bollette:$('bollette'),aggiungi:$('pdf'),grafici:$('grafici'),altro:$('login')};
 let TAB='mese';const TSC={};
 const tabVai=(t,su)=>{if(t!==TAB)TSC[TAB]=scrollY;const cambia=t!==TAB;TAB=t;
   for(const x of SEZ){x.classList.toggle('toff',x.dataset.tab!==t);x.classList.toggle('tfirst',x===TPRIMA[t])}
