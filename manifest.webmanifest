@@ -1,0 +1,29 @@
+{
+ "name": "Marcinno Energy",
+ "short_name": "Marcinno Energy",
+ "description": "Divisione di gas, luce e acqua tra casa su e casa giù",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#101418",
+ "theme_color": "#ffd84a",
+ "lang": "it",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
