@@ -1,4 +1,4 @@
-# Marcinno Energy
+# Energy Split
 
 Web app per dividere le bollette di gas, luce e acqua tra due appartamenti con un solo contatore.
 

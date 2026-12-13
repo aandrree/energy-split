@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marcinno Energy</title>
+<title>Energy Split</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd84a">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -229,7 +229,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 <nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Stima del mese</a><a href="#bollette">Bollette</a><a href="#fratello">Fratello</a><a href="#acqua">Acqua</a><a href="#pdf">PDF</a><a href="#grafici">Grafici</a><a href="#impostazioni">Impostazioni</a><a href="#riferimento">Anni passati</a><a href="#conto">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
-  <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffd84a"/><path d="M32.5 7.5c1.6 7.8 6.8 11.6 10.6 16.4 3.4 4.3 5.4 8.8 5.4 14.1 0 9.9-7.4 18-16.5 18s-16.5-8.1-16.5-18c0-6.3 2.9-11 6.4-14.6.3 3.8 1.9 6.6 4.6 8.1-.9-9.6 1.6-17.4 6-24z" fill="#101418"/><path d="M35.2 24.5 24.6 39.6h7.2l-2.6 12.4 11-16.4h-7.3l2.8-11.1z" fill="#ffd84a"/></svg><span>Marcinno <span class="lt">Energy</span></span></h1>
+  <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffd84a"/><path d="M32.5 7.5c1.6 7.8 6.8 11.6 10.6 16.4 3.4 4.3 5.4 8.8 5.4 14.1 0 9.9-7.4 18-16.5 18s-16.5-8.1-16.5-18c0-6.3 2.9-11 6.4-14.6.3 3.8 1.9 6.6 4.6 8.1-.9-9.6 1.6-17.4 6-24z" fill="#101418"/><path d="M35.2 24.5 24.6 39.6h7.2l-2.6 12.4 11-16.4h-7.3l2.8-11.1z" fill="#ffd84a"/></svg><span>Energy <span class="lt">Split</span></span></h1>
   <p class="sub">Un contatore del gas e uno della luce per due case: quanto delle bollette è tuo e quanto dei tuoi genitori.</p>
   <div id="st"></div>
   <div id="warn" role="alert"></div>
@@ -371,8 +371,8 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <p id="ghstato"></p>
     <form id="ghf" novalidate>
       <div class="f">
-        <div><label for="gh-repo">Repository</label><input id="gh-repo" autocomplete="off" spellcheck="false" value="aandrree/marcinno-energy"></div>
         <div><label for="gh-tok">Chiave (github_pat_…)</label><input id="gh-tok" type="password" autocomplete="off" spellcheck="false"></div>
+        <div><label for="gh-repo">Repository dei dati, se vuoi</label><input id="gh-repo" autocomplete="off" spellcheck="false" placeholder="lo trova da solo"></div>
       </div>
       <div class="btns" style="margin-top:14px"><button type="submit">Collega</button></div>
     </form>
@@ -707,7 +707,7 @@ const stab=v=>v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.strin
 const sig=(X=S)=>{const s=stab({bills:X.bills,luce:X.luce,inizio:X.inizio,fra:X.fra,fraS:X.fraS,acqua:X.acqua,pers:X.pers,sto:X.sto,stoL:X.stoL,frigo:X.frigo,mie:X.mie,pag:X.pag});let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length.toString(36)};
 const AUTO={h:null,stato:'no',err:'',ult:'',busy:false,again:false,srv:false};
 const VUOTO=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
-const GKEY='divisione-metano-gh',GPATH='dati/marcinno-energy.json';
+const GKEY='divisione-metano-gh',GPATH='dati/dati.json';
 const GH=(()=>{try{const o=JSON.parse(localStorage.getItem(GKEY)||'null');return o&&typeof o==='object'?o:{}}catch(e){return {}}})();
 const GS={stato:'no',err:'',busy:false,again:false,t:0,conf:null,confQ:'',checked:false};
 const ghOn=()=>!!(GH.repo&&GH.tok);
@@ -1238,7 +1238,7 @@ const render=()=>{
   if(!mieiMesi&&!ripHide&&!ghOn()) bar='<p><b>Non vedi le tue bollette?</b> In <b>Impostazioni › Salvataggio online</b> incolla la tua chiave di GitHub e premi Collega: l\'app riprende tutti i dati salvati online.</p><div class="btns"><a class="bl" href="#impostazioni" data-bk="vai">Vai a Impostazioni</a><button type="button" class="g" data-bk="load">Carica una copia da file</button><button type="button" class="g" data-bk="hide">Parto da zero</button></div>';
   else if(GS.stato==='conflitto') bar='<p><b>Online c\'è una versione diversa da quella di questo PC</b> (salvata '+esc(GS.confQ||'su GitHub')+'). Quale vuoi tenere? L\'altra resta comunque nello storico di GitHub.</p><div class="btns"><button type="button" data-bk="gh-rem">Quella online</button><button type="button" class="g" data-bk="gh-loc">Quella di questo PC</button></div>';
   else if(GS.stato==='err') bar='<p><b>Non riesco a salvare online:</b> '+esc(GS.err)+'.</p><div class="btns"><button type="button" data-bk="gh-retry">Riprova</button></div>';
-  else if(AUTO.stato==='pausa') bar='<p><b>Il salvataggio automatico è in pausa.</b> Chrome vuole il permesso di scrivere nella cartella «'+esc(AUTO.h.name)+'». Premi <b>Riattiva</b> e scegli <b>Consenti</b>.</p><p>Per non doverlo più fare, chiudi questa finestra e apri l\'app dall\'icona <b>Marcinno Energy</b> sul Desktop: da lì il salvataggio è sempre automatico.</p><div class="btns"><button type="button" data-bk="riattiva">Riattiva</button></div>';
+  else if(AUTO.stato==='pausa') bar='<p><b>Il salvataggio automatico è in pausa.</b> Chrome vuole il permesso di scrivere nella cartella «'+esc(AUTO.h.name)+'». Premi <b>Riattiva</b> e scegli <b>Consenti</b>.</p><p>Per non doverlo più fare, chiudi questa finestra e apri l\'app dall\'icona <b>Energy Split</b> sul Desktop: da lì il salvataggio è sempre automatico.</p><div class="btns"><button type="button" data-bk="riattiva">Riattiva</button></div>';
   else if(AUTO.stato==='err') bar='<p><b>Non riesco a salvare nella cartella «'+esc(AUTO.h.name)+'»</b>: '+esc(AUTO.err||'errore sconosciuto')+'.'+(AUTO.srv?'':' Forse è stata spostata o rinominata: scegli di nuovo la cartella.')+'</p><div class="btns"><button type="button" data-bk="auto">'+(AUTO.srv?'Riprova':'Scegli la cartella')+'</button><button type="button" class="g" data-bk="save">Salva una copia</button></div>';
   else if(mieiMesi&&!ghOn()&&!ripHide) bar='<p><b>Il salvataggio online non è collegato:</b> le bollette restano solo in questo browser. In <b>Impostazioni › Salvataggio online</b> incolla la chiave di GitHub e da lì in poi si salva tutto da solo.</p><div class="btns"><a class="bl" href="#impostazioni" data-bk="vai">Vai a Impostazioni</a></div>';
   $('bkbar').innerHTML=bar;
@@ -1428,10 +1428,16 @@ const ghTesti=()=>{const on=ghOn();$('ghf').hidden=on;$('ghbtns').hidden=!on;
     GS.stato==='err'?'Collegato a '+dove+', ma il salvataggio online non riesce: '+esc(GS.err)+'.'+ult:
     GS.stato==='conflitto'?'Collegato a '+dove+': scegli nel riquadro in alto quale versione tenere.':
     'Collegato a '+dove+': salvataggio online in corso…'+ult};
-const ghCollega=async e=>{e.preventDefault();const repo=$('gh-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,''),tok=$('gh-tok').value.trim(),msg=t=>{$('ghmsg').textContent=t};
-  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return msg('Scrivi il repository come nome-utente/nome-repository, per esempio aandrree/marcinno-energy.');
+const ghCollega=async e=>{e.preventDefault();let repo=$('gh-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,''),tok=$('gh-tok').value.trim(),msg=t=>{$('ghmsg').textContent=t};
   if(!tok)return msg('Incolla la chiave che hai creato su GitHub (inizia con github_pat_).');
   if(/\s/.test(tok))return msg('La chiave non deve contenere spazi: ricopiala da GitHub.');
+  if(repo&&!/^[\w.-]+\/[\w.-]+$/.test(repo))return msg('Scrivi il repository come nome-utente/nome-repository, oppure lascia il campo vuoto.');
+  if(!repo){msg('Cerco il repository dei dati…');let r,l;
+    try{r=await fetch('https://api.github.com/user/repos?per_page=100&sort=updated',{cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok,'X-GitHub-Api-Version':'2022-11-28'}})}catch(x){return msg('Non riesco a raggiungere GitHub: controlla la connessione.')}
+    if(r.status===401)return msg('La chiave non è valida o è scaduta: ricopiala da GitHub.');
+    l=r.ok?await r.json().catch(()=>[]):[];const priv=Array.isArray(l)?l.filter(x=>x&&x.private&&x.permissions&&x.permissions.push!==false):[];
+    if(priv.length!==1)return msg(priv.length?'La chiave apre più repository privati: scrivi qui sotto quale usare (nome-utente/nome-repository).':'Non trovo il repository dei dati: scrivilo qui sotto (nome-utente/nome-repository).');
+    repo=priv[0].full_name}
   const prev={...GH};Object.assign(GH,{repo,tok,sha:'',sig:'',at:''});GS.stato='attesa';msg('Mi collego a GitHub…');
   await ghSync({check:true});
   if(GS.stato==='err'||GS.stato==='offline'){const t=GS.stato==='offline'?'Non riesco a raggiungere GitHub: controlla la connessione.':'Non riesco a collegarmi: '+GS.err+'.';for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,prev);ghMeta();GS.stato=ghOn()?'ok':'no';render();msg(t);return}
@@ -1442,7 +1448,7 @@ const ghAvvio=()=>{if(!ghOn())return;GS.stato='attesa';ghSync({check:true});
   addEventListener('online',()=>ghSync({check:true}));
   setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)};
 // ---- salvataggio automatico su file: la cartella scelta si ricorda in IndexedDB ----
-const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('marcinno-energy',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('energy-split',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const idbGet=async k=>{const db=await idb();return new Promise(ok=>{const q=db.transaction('h').objectStore('h').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})};
 const idbSet=async(k,v)=>{const db=await idb();return new Promise((ok,ko)=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)})};
 const autoTesti=()=>{if(!$('autostato'))return;const on=AUTO.h&&AUTO.stato!=='no';
@@ -1452,7 +1458,7 @@ const autoTesti=()=>{if(!$('autostato'))return;const on=AUTO.h&&AUTO.stato!=='no
   $('autostato').innerHTML=!window.showDirectoryPicker?'Questo browser non permette il salvataggio automatico: usa Chrome.':
     !on?'Salvataggio automatico: <b>spento</b>.':
     AUTO.stato==='ok'?'<span aria-hidden="true">✓ </span>Salvataggio automatico <b>attivo</b> nella cartella «'+esc(AUTO.h.name)+'»'+(AUTO.ult?': ultimo salvataggio alle '+AUTO.ult+'.':'.'):
-    AUTO.stato==='pausa'?'Salvataggio automatico <b>in pausa</b>: hai aperto il file direttamente e Chrome chiede di nuovo il permesso per la cartella «'+esc(AUTO.h.name)+'». Premi <b>Riattiva</b> e poi <b>Consenti</b>. Per non doverlo più fare, chiudi questa finestra e apri l\'app dall\'icona <b>Marcinno Energy</b> sul Desktop: da lì il salvataggio è sempre automatico.':'Salvataggio automatico <b>bloccato</b>: '+esc(AUTO.err||'')+'.';
+    AUTO.stato==='pausa'?'Salvataggio automatico <b>in pausa</b>: hai aperto il file direttamente e Chrome chiede di nuovo il permesso per la cartella «'+esc(AUTO.h.name)+'». Premi <b>Riattiva</b> e poi <b>Consenti</b>. Per non doverlo più fare, chiudi questa finestra e apri l\'app dall\'icona <b>Energy Split</b> sul Desktop: da lì il salvataggio è sempre automatico.':'Salvataggio automatico <b>bloccato</b>: '+esc(AUTO.err||'')+'.';
   $('autobtn').textContent=on?'Cambia cartella':'Attiva il salvataggio automatico';$('autobtn').className=on?'g':'';$('autoriatt').hidden=AUTO.stato!=='pausa';$('autobtn').hidden=!window.showDirectoryPicker;$('autooff').hidden=!on};
 const autoScrivi=async(forza)=>{if(!AUTO.h||!(AUTO.stato==='ok'||AUTO.srv&&AUTO.stato==='err'))return;if(AUTO.busy){AUTO.again=true;return}AUTO.busy=true;
   try{do{AUTO.again=false;completa();const today=ymd(new Date());
@@ -1476,7 +1482,7 @@ const autoRiattiva=async()=>{if(!AUTO.h)return;let p='denied';try{p=await AUTO.h
   if(p==='granted'){AUTO.stato='ok';await autoScrivi(true);if(AUTO.stato==='ok')toast('Salvataggio automatico di nuovo attivo.')}else toast('Senza permesso non posso salvare nella cartella.')};
 const autoSpegni=async()=>{try{await idbSet('dir',null)}catch(e){}AUTO.h=null;AUTO.stato='no';render();bkmsg('Salvataggio automatico spento. Ricordati di salvare le copie a mano.')};
 const srvAvvio=async()=>{if(!/^https?:$/.test(location.protocol))return false;
-  try{const r=await fetch('/ping',{cache:'no-store'});if(!r.ok||await r.text()!=='marcinno')return false}catch(e){return false}
+  try{const r=await fetch('/ping',{cache:'no-store'});if(!r.ok||await r.text()!=='energy-split')return false}catch(e){return false}
   AUTO.srv=true;AUTO.h={name:'Copie divisione gas e luce'};AUTO.stato='ok';
   setInterval(()=>{fetch('/ping',{cache:'no-store'}).catch(()=>{})},60000);
   if(VUOTO){try{const r=await fetch('/ultima',{cache:'no-store'});
@@ -1485,7 +1491,7 @@ const srvAvvio=async()=>{if(!/^https?:$/.test(location.protocol))return false;
 const autoAvvio=async()=>{if(await srvAvvio())return;if(!window.indexedDB||!window.showDirectoryPicker)return;let h=null;try{h=await idbGet('dir')}catch(e){}if(!h)return;AUTO.h=h;
   let p='prompt';try{p=await h.queryPermission({mode:'readwrite'})}catch(e){}
   AUTO.stato=p==='granted'?'ok':'pausa';render();if(AUTO.stato==='ok')autoScrivi()};
-const TIPI=[{description:'Copia di Marcinno Energy',accept:{'application/json':['.json']}}];
+const TIPI=[{description:'Copia di Energy Split',accept:{'application/json':['.json']}}];
 const bkmsg=t=>{$('bkmsg').textContent=t};
 const salvaCopia=async()=>{
   const today=ymd(new Date()),name='gas-luce-copia-'+today+'.json',prev=[S.backup,S.bkSig];
