@@ -230,6 +230,8 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .conto>summary::after{content:' ▸';color:var(--sl)}
 .conto[open]>summary::after{content:' ▾'}
 .conto>summary small{display:block;font-size:15px;font-weight:400;color:var(--sl);margin-top:4px}
+.conto>summary{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}.conto>summary::after{order:1}.conto>summary small{order:2;flex-basis:100%}
+.conto.agg{margin-top:32px;padding-top:22px;border-top:1px solid var(--line)}.conto.agg>summary{font-size:clamp(20px,2.4vw,24px)}.conto.agg .f{margin-top:10px}
 @media(max-width:820px){
   .hero{grid-template-areas:"t" "g" "gc" "l" "lc";row-gap:18px;margin-top:14px}
   .stab{display:flex;grid-area:t}
@@ -273,13 +275,13 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   h1.brand{font-size:28px;margin-bottom:0}
   h1.brand .logo{width:38px;height:38px}
   h1.brand+p.sub{display:none}
-  #impostazioni p.sub{font-size:14.5px}
+  #impostazioni p.sub,#aggiuntive p.sub{font-size:14.5px}
 }
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
-<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Stima del mese</a><a href="#bollette">Bollette</a><a href="#fratello">Fratello</a><a href="#acqua">Acqua</a><a href="#pdf">PDF</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#impostazioni">Impostazioni</a><a href="#conto">Come funziona</a></div></nav>
+<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Stima del mese</a><a href="#bollette">Bollette</a><a href="#fratello">Fratello</a><a href="#acqua">Acqua</a><a href="#pdf">PDF</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#impostazioni">Correggi un mese</a><a href="#conto">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffd84a"/><path d="M32.5 7.5c1.6 7.8 6.8 11.6 10.6 16.4 3.4 4.3 5.4 8.8 5.4 14.1 0 9.9-7.4 18-16.5 18s-16.5-8.1-16.5-18c0-6.3 2.9-11 6.4-14.6.3 3.8 1.9 6.6 4.6 8.1-.9-9.6 1.6-17.4 6-24z" fill="#101418"/><path d="M35.2 24.5 24.6 39.6h7.2l-2.6 12.4 11-16.4h-7.3l2.8-11.1z" fill="#ffd84a"/></svg><span>Energy <span class="lt">Split</span></span></h1>
@@ -313,6 +315,28 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <div class="figs" id="tot"></div>
   <div class="ynav" id="ynav-sh"></div>
   <div id="cond"></div>
+  <details class="conto agg" id="aggiuntive"><summary>Impostazioni aggiuntive<small>Per una divisione più precisa: da quando vivi giù, il frigo della casa giù e i tuoi consumi di quando vivevi su.</small></summary>
+    <h3 style="margin-top:18px">Da quando vivi nella casa giù</h3>
+    <div class="f">
+      <div><label for="f-inizio">Mese</label><input id="f-inizio" type="month"></div>
+    </div>
+    <p class="sub" style="margin-top:8px">Le bollette prima di questo mese contano come solo dei tuoi genitori.</p>
+
+    <h3 style="margin-top:24px">Frigorifero della casa giù</h3>
+    <div class="f">
+      <div><label for="f-frigo">Consumo all'anno (kWh)</label><input id="f-frigo" inputmode="numeric" autocomplete="off" placeholder="300"></div>
+    </div>
+    <p class="sub" style="margin-top:8px">È sempre stato acceso, anche con la casa giù vuota, quindi è già dentro le bollette di riferimento dei tuoi genitori. Da quando ci sei tu, l'app lo toglie dalla loro parte e lo mette nella tua. Il numero esatto è sull'etichetta energetica (kWh/annum), sul retro o dentro il frigo; se non lo trovi, 300 è tipico per un frigo medio.</p>
+    <div class="msg sub" id="frmsg" aria-live="polite"></div>
+
+    <h3 style="margin-top:24px">I tuoi consumi di quando vivevi su</h3>
+    <div class="f">
+      <div><label for="f-mig">Gas al mese (smc)</label><input id="f-mig" inputmode="decimal" autocomplete="off" placeholder="5"></div>
+      <div><label for="f-mil">Luce al mese (kWh)</label><input id="f-mil" inputmode="decimal" autocomplete="off" placeholder="50"></div>
+    </div>
+    <p class="sub" style="margin-top:8px">Negli anni di riferimento vivevi su con i tuoi genitori, quindi le tue docce, il tuo PC e le tue luci sono dentro le loro bollette. Da quando ci sei giù l'app li toglie dalla loro parte e li mette nella tua, dovunque tu faccia la doccia. 5 smc sono circa un terzo dell'acqua calda della casa su (eravate in tre), 50 kWh quello che aggiunge di solito una persona. Il riscaldamento non cambia: le stanze scaldate su sono le stesse.</p>
+    <div class="msg sub" id="mimsg" aria-live="polite"></div>
+  </details>
 </div></section>
 
 <section class="band" id="fratello"><div class="wrap">
@@ -385,7 +409,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <div class="msg sub" id="ghmsg" aria-live="polite"></div>
 </div></section>
 
-<section class="band" id="impostazioni"><div class="wrap two">
+<section class="band" id="impostazioni"><div class="wrap">
   <div>
     <h2>Correggi un mese o inserisci a mano</h2>
     <p class="sub">Di solito non serve: le bollette arrivano dai PDF. Usalo se un PDF non si legge o per correggere un mese. Se il mese c'è già, prima di sovrascriverlo ti chiede conferma.</p>
@@ -407,35 +431,6 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
       <div class="msg" id="fmsg" aria-live="polite"></div>
     </form>
     </details>
-  </div>
-  <div>
-    <h2>Impostazioni</h2>
-    <div class="f">
-      <div><label for="f-inizio">Riscaldamento tuo acceso da</label><input id="f-inizio" type="month"></div>
-    </div>
-    <p class="sub" style="margin-top:8px">Le bollette prima di questo mese contano come solo dei tuoi genitori.</p>
-
-    <h3 style="margin-top:22px">Frigorifero della casa giù</h3>
-    <div class="f">
-      <div><label for="f-frigo">Consumo all'anno (kWh)</label><input id="f-frigo" inputmode="numeric" autocomplete="off" placeholder="300"></div>
-    </div>
-    <p class="sub" style="margin-top:8px">È sempre stato acceso, anche con la casa giù vuota, quindi è già dentro le bollette di riferimento dei tuoi genitori. Da quando ci sei tu, l'app lo toglie dalla loro parte e lo mette nella tua. Il numero esatto è sull'etichetta energetica (kWh/annum), sul retro o dentro il frigo; se non lo trovi, 300 è tipico per un frigo medio.</p>
-    <div class="msg sub" id="frmsg" aria-live="polite"></div>
-
-    <h3 style="margin-top:22px">I tuoi consumi di quando vivevi su</h3>
-    <div class="f">
-      <div><label for="f-mig">Gas al mese (smc)</label><input id="f-mig" inputmode="decimal" autocomplete="off" placeholder="5"></div>
-      <div><label for="f-mil">Luce al mese (kWh)</label><input id="f-mil" inputmode="decimal" autocomplete="off" placeholder="50"></div>
-    </div>
-    <p class="sub" style="margin-top:8px">Negli anni di riferimento vivevi su con i tuoi genitori, quindi le tue docce, il tuo PC e le tue luci sono dentro le loro bollette. Da quando ci sei giù l'app li toglie dalla loro parte e li mette nella tua, dovunque tu faccia la doccia. 5 smc sono circa un terzo dell'acqua calda della casa su (eravate in tre), 50 kWh quello che aggiunge di solito una persona. Il riscaldamento non cambia: le stanze scaldate su sono le stesse.</p>
-    <div class="msg sub" id="mimsg" aria-live="polite"></div>
-
-    <h3 style="margin-top:22px">Gradi giorno</h3>
-    <p class="sub" id="ggstato"></p>
-    <div class="btns"><button type="button" class="g" id="ggbtn">Aggiorna adesso</button></div>
-    <div class="msg sub" id="ggmsg" aria-live="polite"></div>
-
-
   </div>
 </div></section>
 
@@ -1285,7 +1280,6 @@ const render=()=>{
     return '<div class="anw"><p>'+esc('La bolletta '+(t==='gas'?'del gas':'della luce')+' di '+lab(m)+' sembra anomala: '+anC(store(t)[m],a)+'. '+(t==='gas'?'Se è un errore, un conguaglio o un mese strano, escludila dal calcolo.':"È una lettura vera: escludila solo se quel mese c'era qualcosa di insolito, per esempio eri già tu nella casa giù, c'erano ospiti o lavori. Se no tienila."))+'</p>'
       +`<div class="btns"><button type="button" data-act="x" data-t="${t}" data-m="${esc(m)}">Escludi ${esc(nm)}</button><button type="button" class="g" data-act="k" data-t="${t}" data-m="${esc(m)}" aria-label="Tieni ${esc(nm)} nel calcolo">Tienila</button></div></div>`}).join('');
   $('warn').innerHTML=w;
-  $('ggstato').textContent='Disponibili fino a '+lab(lastGG())+'. Si aggiornano da soli ogni volta che apri l\'app, se c\'è internet.';
   const cambiata=S.bkSig!==sig(),mieiMesi=months(m=>m>=S.inizio).length>0;
   let bar='';
   if(!mieiMesi&&!ripHide&&!ghOn()) bar='<p><b>Non vedi le tue bollette?</b> In <b>Login</b> incolla la tua chiave di GitHub e premi Accedi: l\'app riprende tutti i dati salvati online.</p><div class="btns"><a class="bl" href="#login" data-bk="vai">Vai al Login</a><button type="button" class="g" data-bk="hide">Parto da zero</button></div>';
@@ -1411,7 +1405,7 @@ $('f-frigo').addEventListener('change',()=>{const v=num($('f-frigo').value);
 
 const aggiornaGG=async manual=>{
   if(busy) return;
-  const out=t=>{$('ggmsg').textContent=t};
+  const out=()=>{};
   const now=new Date(),ieri=ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1));
   const start=nextM(lastGG())+'-01';
   if(start>ieri){if(manual)out('Già aggiornati: il mese in corso si aggiunge quando è finito.');return}
@@ -1430,7 +1424,6 @@ const aggiornaGG=async manual=>{
   }catch(e){out('Non riesco a scaricare le temperature: controlla la connessione e premi "Aggiorna adesso".')}
   busy=false;
 };
-$('ggbtn').addEventListener('click',()=>aggiornaGG(true));
 
 // ---- salvataggio online su GitHub: un file JSON nel repository privato, ogni salvataggio è un commit ----
 const ghMeta=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GH))}catch(e){}};
@@ -1439,7 +1432,7 @@ const quando=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return ''
 const b64e=t=>{const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
 const b64d=t=>{const r=atob(String(t).replace(/\s/g,'')),b=new Uint8Array(r.length);for(let i=0;i<r.length;i++)b[i]=r.charCodeAt(i);return new TextDecoder().decode(b)};
 const ghURL=()=>'https://api.github.com/repos/'+GH.repo+'/contents/'+GPATH;
-const ghErr=(r,j)=>{const e=new Error(r.status===401?'la chiave non è valida o è scaduta: creane una nuova su GitHub e incollala in Impostazioni':r.status===404?'non trovo il repository «'+GH.repo+'»: controlla il nome e che la chiave possa usarlo':r.status===403?'la chiave non ha il permesso di scrivere (serve «Contents: Read and write»)':(j&&j.message)||'errore '+r.status);e.status=r.status;return e};
+const ghErr=(r,j)=>{const e=new Error(r.status===401?'la chiave non è valida o è scaduta: creane una nuova su GitHub e incollala nel Login':r.status===404?'non trovo il repository «'+GH.repo+'»: controlla il nome e che la chiave possa usarlo':r.status===403?'la chiave non ha il permesso di scrivere (serve «Contents: Read and write»)':(j&&j.message)||'errore '+r.status);e.status=r.status;return e};
 const ghFetch=async(url,o={})=>{try{return await fetch(url,{...o,cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH.tok,'X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}})}catch(e){const x=new Error('senza internet');x.offline=true;throw x}};
 const ghGet=async()=>{const r=await ghFetch(ghURL());
   if(r.status===404){const q=await ghFetch('https://api.github.com/repos/'+GH.repo);if(q.ok)return null;throw ghErr(q,await q.json().catch(()=>null))}
