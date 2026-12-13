@@ -230,7 +230,14 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .conto>summary::before{content:'▸ ';color:var(--sl)}
 .conto[open]>summary::before{content:'▾ '}
 .conto>summary small{display:block;font-size:15px;font-weight:400;color:var(--sl);margin-top:4px}
-.conto.agg{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.conto.agg>summary{font-size:clamp(20px,2.4vw,24px)}.conto.agg .f{margin-top:10px}
+.conto.agg{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.conto.agg>summary{font-size:clamp(20px,2.4vw,24px)}.conto.agg .f{margin-top:10px}#fbd{border-top:0;padding-top:0;margin-top:4px}#pdfmsg:empty{min-height:0}
+.aql{list-style:none;padding:0;margin:0;max-width:640px}
+.aql li{padding:12px 0;border-bottom:1px solid var(--line)}.aql li:first-child{border-top:1px solid var(--line)}
+.aql .aqr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.aql .aqr b{font-size:17px}.aql .aqr span{white-space:nowrap;font-weight:600}
+.aql small{display:block;color:var(--sl);font-size:13.5px;margin-top:2px}.aql small b{color:var(--ink)}
+.aql .acts{justify-content:flex-start;margin-top:8px}
+.aql li:last-child{border-bottom:0}
 @media(max-width:820px){
   .hero{grid-template-areas:"t" "g" "gc" "l" "lc";row-gap:18px;margin-top:14px}
   .stab{display:flex;grid-area:t}
@@ -313,14 +320,9 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <div class="figs" id="tot"></div>
   <div class="ynav" id="ynav-sh"></div>
   <div id="cond"></div>
+  <div id="aqb" hidden><h3 style="margin-top:28px">Acqua</h3><div id="aqt" style="margin-top:10px"></div></div>
   <details class="conto agg" id="aggiuntive"><summary>Impostazioni aggiuntive<small>Per rendere la divisione più precisa.</small></summary>
-    <h3 style="margin-top:18px">Da quando vivi nella casa giù</h3>
-    <div class="f">
-      <div><label for="f-inizio">Mese</label><input id="f-inizio" type="month"></div>
-    </div>
-    <p class="sub" style="margin-top:8px">Le bollette prima di questo mese sono solo dei tuoi genitori.</p>
-
-    <h3 style="margin-top:24px">Frigorifero della casa giù</h3>
+    <h3 style="margin-top:18px">Frigorifero della casa giù</h3>
     <div class="f">
       <div><label for="f-frigo">Consumo all'anno (kWh)</label><input id="f-frigo" inputmode="numeric" autocomplete="off" placeholder="300"></div>
     </div>
@@ -341,14 +343,14 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 <section class="band" id="pdf"><div class="wrap">
   <h2>Leggi le bollette di gas e luce in PDF</h2>
-  <p class="sub">Premi <b>Aggiungi PDF</b> e scegli una o più bollette Sorgenia: prima di salvare ti mostra cosa ha letto. Online vanno solo i numeri, non il file.</p>
+  <p class="sub">Premi <b>Aggiungi PDF</b> e scegli una o più bollette Sorgenia: prima di salvare ti mostra cosa ha letto. Online vanno solo i numeri, non il file. Le bollette fino a ottobre 2026 sono già salvate.</p>
   <div class="btns"><button type="button" id="pdfnew">Aggiungi PDF</button><button type="button" class="g" id="pdfbtn" hidden>Leggi tutta la cartella</button><input id="pdfdir" type="file" webkitdirectory multiple hidden><input id="pdffile" type="file" accept=".pdf,application/pdf" multiple hidden></div>
   <div class="msg sub" id="pdfmsg" aria-live="polite"></div>
   <div id="pdfout"></div>
   <details class="conto agg" id="fbd"><summary>Correggi un mese o inseriscilo a mano<small>Se un PDF non si legge o un numero è sbagliato.</small></summary>
     <form id="fb" novalidate>
       <div class="f">
-        <div><label for="f-mese">Mese</label><input id="f-mese" type="month" required></div>
+        <div><label for="f-mese">Mese</label><input id="f-mese" type="month" min="2026-11" required></div>
       </div>
       <div class="f" style="margin-top:12px">
         <div><label for="f-smc">Gas (smc)</label><input id="f-smc" inputmode="decimal" autocomplete="off" placeholder="355,0"></div>
@@ -370,7 +372,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <p class="sub">Arriva ogni due mesi: scegli il primo mese. Si divide per giorni: metà a te e metà a casa su, un terzo a testa quando c'è anche tuo fratello, e quando c'è solo lui la tua metà la paga lui. I suoi giorni li prende dalla sezione qui sotto.</p>
   <form id="fa" novalidate>
     <div class="f">
-      <div><label for="a-mese">Bimestre, dal mese</label><input id="a-mese" type="month" required></div>
+      <div><label for="a-mese">Bimestre, dal mese</label><input id="a-mese" type="month" min="2026-10" required></div>
       <div><label for="a-eur">Totale (€)</label><input id="a-eur" inputmode="decimal" autocomplete="off" placeholder="120,00"></div>
       <div><label for="a-mc">Consumo (m³), se vuoi</label><input id="a-mc" inputmode="decimal" autocomplete="off" placeholder="60"></div>
     </div>
@@ -378,7 +380,6 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="btns" style="margin-top:14px"><button type="submit">Salva bolletta dell'acqua</button></div>
     <div class="msg" id="amsg" aria-live="polite"></div>
   </form>
-  <div class="scroll" id="aqt" style="margin-top:18px"></div>
 </div></section>
 
 <section class="band" id="fratello"><div class="wrap">
@@ -386,7 +387,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <p class="sub">Scegli il mese e scrivi quanti giorni è stato da te: conta per gas, luce e acqua.</p>
   <form id="ff" novalidate>
     <div class="f">
-      <div><label for="r-mese">Mese</label><input id="r-mese" type="month" required></div>
+      <div><label for="r-mese">Mese</label><input id="r-mese" type="month" min="2026-11" required></div>
       <div><label for="r-d">Giorni da te</label><input id="r-d" inputmode="numeric" autocomplete="off" placeholder="20"></div>
       <div><label for="r-s">Di cui da solo</label><input id="r-s" inputmode="numeric" autocomplete="off" placeholder="0"></div>
     </div>
@@ -1073,7 +1074,7 @@ const ffSalva=x=>{FF=null;const {m,fd,fs,vecchia}=x;
 $('ff').addEventListener('submit',e=>{e.preventDefault();FF=null;
   const m=$('r-mese').value,ds=$('r-d').value.trim(),ss=$('r-s').value.trim();
   if(!okM(m))return frSay('<p>Scegli il mese.</p>');
-  if(m<S.inizio)return frSay('<p>Prima di '+esc(lab(S.inizio))+' la casa giù non pagava le bollette: i giorni di tuo fratello non contano.</p>');
+  if(m<S.inizio)return frSay('<p>Puoi inserire solo i mesi da '+esc(lab(S.inizio))+' in poi.</p>');
   if(ds==='')return frSay('<p>Scrivi i giorni da te, compresi quelli da solo.</p>');
   const fd=num(ds);if(!(Number.isInteger(fd)&&fd>=1&&fd<=days(m)))return frSay('<p>Giorni da te: un numero intero da 1 a '+days(m)+'. Per togliere un mese usa Elimina.</p>');
   const fs=ss===''?0:num(ss);if(!(Number.isInteger(fs)&&fs>=0&&fs<=fd))return frSay('<p>Di cui da solo: un numero intero da 0 a '+fd+', perché sono una parte dei giorni da te.</p>');
@@ -1100,15 +1101,16 @@ const aqDiv=b=>{const P={su:1,tu:1,fra:1};let su=0,tu=0,fr=0,n=0,gf=0;
 const fineM=m=>m+'-'+String(days(m)).padStart(2,'0');
 const bimTxt=m=>{const n=nextM(m);return m.slice(0,4)===n.slice(0,4)?MESI[+m.slice(5)-1]+' – '+MESI[+n.slice(5)-1]+' '+n.slice(0,4):lab(m)+' – '+lab(n)};
 const aqPer=b=>{const m=b.da.slice(0,7);return b.da===m+'-01'&&b.a===fineM(nextM(m))?cap(bimTxt(m)):dmy(b.da)+' – '+dmy(b.a)};
-const aqRender=()=>{
-  const L=Object.values(S.acqua).sort((x,y)=>x.da<y.da?-1:x.da>y.da?1:0);
-  if(!L.length){$('aqt').innerHTML='<p class="sub">Ancora nessuna bolletta dell\'acqua.</p>';return}
-  let h='<table class="aq"><thead><tr><th>Periodo</th><th>Totale</th><th>Casa su</th><th>Tu</th><th>Tuo fratello</th><th></th></tr></thead><tbody>',T={e:0,su:0,tu:0,fra:0};
+const aqRender=y=>{
+  const L=Object.values(S.acqua).filter(b=>b.a.slice(0,4)===y).sort((x,y)=>x.da<y.da?-1:x.da>y.da?1:0);
+  $('aqb').hidden=!L.length;if(!L.length){$('aqt').innerHTML='';return}
+  let h='<ul class="aql">',T={e:0,su:0,tu:0,fra:0};const E=x=>esc(eu.format(x));
   for(const b of L){const r=aqDiv(b),k=esc(b.da+'|'+b.a);T.e+=b.euro;T.su+=r.su;T.tu+=r.tu;T.fra+=r.fra;
-    h+='<tr><td>'+esc(aqPer(b))+'<small>'+r.n+(r.n===1?' giorno':' giorni')+(b.mc?' · '+esc(n1.format(b.mc))+' m³':'')+'</small></td><td>'+esc(eu.format(b.euro))+'</td><td>'+esc(eu.format(r.su))+'</td><td><b>'+esc(eu.format(r.tu))+'</b></td><td>'+esc(eu.format(r.fra))+(r.gf>0?'<small>≈ '+esc(n0.format(r.gf))+' giorni suoi</small>':'')+'</td>'+
-      '<td><div class="acts"><button type="button" class="g" data-aq="ed" data-k="'+k+'">Modifica</button><button type="button" class="g" data-aq="del" data-k="'+k+'">Elimina</button></div></td></tr>'}
-  if(L.length>1)h+='<tr><th>Totale</th><th>'+esc(eu.format(T.e))+'</th><th>'+esc(eu.format(T.su))+'</th><th>'+esc(eu.format(T.tu))+'</th><th>'+esc(eu.format(T.fra))+'</th><th></th></tr>';
-  $('aqt').innerHTML=h+'</tbody></table>'};
+    h+='<li><div class="aqr"><b>'+esc(aqPer(b))+'</b><span>'+E(b.euro)+'</span></div><small>'+r.n+(r.n===1?' giorno':' giorni')+(b.mc?' · '+esc(n1.format(b.mc))+' m³':'')+'</small>'+
+      '<small>Tu <b>'+E(r.tu)+'</b> · casa su '+E(r.su)+(r.fra>0.005?' · tuo fratello '+E(r.fra)+' (≈ '+esc(n0.format(r.gf))+' giorni suoi)':'')+'</small>'+
+      '<div class="acts"><button type="button" class="g" data-aq="ed" data-k="'+k+'">Modifica</button><button type="button" class="g" data-aq="del" data-k="'+k+'">Elimina</button></div></li>'}
+  if(L.length>1)h+='<li class="aqtot"><div class="aqr"><b>Totale '+esc(y)+'</b><span>'+E(T.e)+'</span></div><small>Tu <b>'+E(T.tu)+'</b> · casa su '+E(T.su)+(T.fra>0.005?' · tuo fratello '+E(T.fra):'')+'</small></li>';
+  $('aqt').innerHTML=h+'</ul>'};
 // ---- riepilogo: quanto devi ai tuoi genitori, mese per mese (gas, luce e l'acqua del bimestre che finisce in quel mese) ----
 let RP=null;
 const conto=m=>{const I=info(m),f=fraF(m),r={m,v:[],tu:0,fra:0,manca:[]};
@@ -1206,7 +1208,7 @@ const render=()=>{
   const AN={gas:anomalie('gas'),luce:anomalie('luce')};
   // schede dei mesi da quando ci sei
   let tT=0,tP=0,tB=0,ok=0;
-  const shAll=shMonths(),ysh=yearNav('sh',shAll),cards=[];
+  const shAll=shMonths(),ysh=yearNav('sh',[...shAll,...Object.values(S.acqua).map(b=>b.a.slice(0,7))]),cards=[];
   for(const m of shAll.slice().reverse()){
     const I=info(m),me=esc(m),fd=fraDays(m),fk=1-fraF(m);
     const liveG=I.gb?freeze('gas',I.gb):null,liveL=I.lb?freeze('luce',I.lb):null;
@@ -1245,7 +1247,8 @@ const render=()=>{
         <div><h4>Chi paga</h4><table class="mt"><thead><tr><th></th><th>Gas</th><th>Luce</th><th>Totale</th></tr></thead><tbody>${pay}</tbody></table>${bar}${notes}</div>
       </div></article>`);
   }
-  $('cond').innerHTML=cards.length?cards.join(''):'<p class="sub">Ancora nessuna bolletta da '+esc(lab(S.inizio))+' in poi.</p>';
+  $('cond').innerHTML=cards.length?cards.join(''):shAll.length?'<p class="sub">Nessuna bolletta di gas e luce nel '+esc(ysh)+'.</p>':'<p class="sub">Ancora nessuna bolletta di gas e luce da '+esc(lab(S.inizio))+' in poi.</p>';
+  aqRender(ysh);
   $('tot').innerHTML=ok?`<div class="fig"><b class="y">${esc(eu.format(tT))}</b><span>tu in totale, gas e luce</span></div><div class="fig"><b>${esc(eu.format(tP))}</b><span>i tuoi genitori</span></div>${tB>0?`<div class="fig"><b>${esc(eu.format(tB))}</b><span>tuo fratello</span></div>`:''}<div class="fig"><b>${esc(n0.format(tT/(tT+tP+tB)*100))}%</b><span>la tua quota sul totale</span></div>`:'';
 
   // tabella di riferimento
@@ -1279,14 +1282,12 @@ const render=()=>{
   else if(mieiMesi&&!ghOn()&&!ripHide) bar='<p><b>Non hai ancora fatto il login:</b> le bollette restano solo in questo browser. In <b>Login</b> incolla la chiave di GitHub e da lì in poi si salva tutto da solo.</p><div class="btns"><a class="bl" href="#login" data-bk="vai">Vai al Login</a></div>';
   $('bkbar').innerHTML=bar;
   autoTesti();ghTesti();
-  if(document.activeElement!==$('f-inizio')) $('f-inizio').value=S.inizio;
   if(document.activeElement!==$('f-frigo')) $('f-frigo').value=String(S.frigo);
   if(document.activeElement!==$('f-mig')) $('f-mig').value=fmt(S.mie.g);
   if(document.activeElement!==$('f-mil')) $('f-mil').value=fmt(S.mie.l);
   if(!$('f-mese').value){const sm=months(m=>m>=S.inizio);$('f-mese').value=sm.length?nextM(sm[0]):S.inizio}
   fitLabels();
   disegnaAndamento();
-  aqRender();
   fraRender();
   menuOn();
 };
@@ -1358,6 +1359,7 @@ $('fb').addEventListener('submit',e=>{
   e.preventDefault();FB=null;
   const m=$('f-mese').value,gs=$('f-smc').value.trim(),ge=$('f-eur').value.trim(),ls=$('f-kwh').value.trim(),le=$('f-leur').value.trim();
   if(!okM(m)) return say('Scegli il mese della bolletta.');
+  if(m<S.inizio) return say('Puoi inserire solo le bollette da '+lab(S.inizio)+' in poi: quelle di prima sono già salvate.');
   const doG=gs!==''||ge!=='',doL=ls!==''||le!=='';
   if(!doG&&!doL) return say('Scrivi i dati del gas o della luce.');
   let g=null,l=null;
@@ -1384,7 +1386,7 @@ $('fmsg').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(
   if(b.dataset.fb==='si')applica(FB);else{FB=null;say('Non ho cambiato niente: '+cap(lab($('f-mese').value))+' resta com\'era.')}});
 $('f-mese').addEventListener('change',()=>{if(FB){FB=null;say('')}});
 
-$('f-inizio').addEventListener('change',()=>{const v=$('f-inizio').value;if(okM(v)&&v!==S.inizio){S.inizio=v;sel=null;commit()}});
+
 for(const [id,k,mx,u] of [['f-mig','g',100,'smc'],['f-mil','l',1000,'kWh']])$(id).addEventListener('change',()=>{const v=num($(id).value);
   if(!(v>=0&&v<=mx)){$('mimsg').textContent='Scrivi un numero da 0 a '+mx+' ('+u+' al mese).';$(id).value=fmt(S.mie[k]);return}
   const r=Math.round(v*10)/10;if(r!==S.mie[k]){S.mie[k]=r;commit();$('mimsg').textContent='Salvato: '+fmt(S.mie.g)+' smc di gas e '+fmt(S.mie.l)+' kWh di luce al mese. Le bollette già divise mostrano Ricalcola: premilo per aggiornarle.'}});
@@ -1619,12 +1621,13 @@ const analizza=async(files,soloNuovi)=>{
   const ks=Object.keys(mem);if(!soloNuovi&&ks.length>800)for(const k of ks)if(!visti[k])delete mem[k];
   const memOk=pdfMemSalva(mem);
   $('pdfbtn').disabled=false;$('pdfnew').disabled=false;pmsg('');
-  const rows=[],info=[],avvisi=[];
+  const rows=[],info=[],avvisi=[];let vecchi=false;
   for(const t of TT){const B=bills[t];if(!B.length)continue;const u=BOL.unisci(B),ms=Object.keys(u.mesi).sort();
     for(const a of u.avvisi)avvisi.push((t==='gas'?'Gas':'Luce')+': '+a);
     for(const b of B)if(b.err&&b.err.length)avvisi.push(b.file+': '+b.err.join('; '));
-    rows.push(...pdfPiano(t,u));
+    const PR=pdfPiano(t,u).filter(r=>r.m>=S.inizio);if(!PR.length){vecchi=true;continue}rows.push(...PR);
     info.push({t,txt:B.length+(B.length===1?' bolletta':' bollette')+' '+(t==='gas'?'del gas':'della luce')+(ms.length?': consumi da '+lab(ms[0])+' a '+lab(ms[ms.length-1])+'.':'.')})}
+  if(vecchi) avvisi.push((rows.length?'Le bollette':'Sono bollette')+' di prima di '+lab(S.inizio)+': sono già salvate, non le cambio.');
   if(altri.length) avvisi.push((altri.length===1?'1 PDF non è':altri.length+' PDF non sono')+' una bolletta Sorgenia del gas o della luce (per esempio '+altri[0]+'): li lascio stare.');
   if(rotti.length) avvisi.push('Non riesco ad aprire: '+rotti.join(', ')+'.');
   if(!memOk) avvisi.push('Non riesco a ricordarmi i PDF letti (il browser è pieno): la prossima volta dovrò rileggerli.');
@@ -1652,12 +1655,13 @@ let FA=null;
 const asay=t=>{$('amsg').textContent=t};
 const aqBim=()=>{const m=$('a-mese').value;$('abim').textContent=okM(m)?'La bolletta va dal 1° '+MESI[+m.slice(5)-1]+(m.slice(0,4)!==nextM(m).slice(0,4)?' '+m.slice(0,4):'')+' al '+days(nextM(m))+' '+MESI[+nextM(m).slice(5)-1]+' '+nextM(m).slice(0,4)+'.':''};
 $('a-mese').addEventListener('change',()=>{aqBim();if(FA){FA=null;asay('')}});
-const aqSalva=x=>{FA=null;if(x.vecchia)delete S.acqua[x.vecchia];S.acqua[x.b.da+'|'+x.b.a]=x.b;commit();
-  const r=aqDiv(x.b);asay('Salvata l\'acqua di '+bimTxt(x.b.da.slice(0,7))+': a te '+eu.format(r.tu)+', alla casa su '+eu.format(r.su)+(r.fra>0.005?', a tuo fratello '+eu.format(r.fra):'')+'.');
+const aqSalva=x=>{FA=null;if(x.vecchia)delete S.acqua[x.vecchia];S.acqua[x.b.da+'|'+x.b.a]=x.b;Y.sh=x.b.a.slice(0,4);commit();
+  const r=aqDiv(x.b);asay('Salvata l\'acqua di '+bimTxt(x.b.da.slice(0,7))+': a te '+eu.format(r.tu)+', alla casa su '+eu.format(r.su)+(r.fra>0.005?', a tuo fratello '+eu.format(r.fra):'')+'. La trovi in Bollette.');
   for(const id of ['a-mese','a-eur','a-mc'])$(id).value='';$('fa').dataset.k='';aqBim()};
 $('fa').addEventListener('submit',e=>{e.preventDefault();FA=null;
   const am=$('a-mese').value,es=$('a-eur').value.trim(),ms=$('a-mc').value.trim();
   if(!okM(am))return asay('Scegli il primo mese della bolletta.');
+  if(nextM(am)<S.inizio)return asay('Puoi inserire solo le bollette da '+lab(S.inizio)+' in poi: quelle di prima sono già salvate.');
   const da=am+'-01',a=fineM(nextM(am));
   const euro=num(es);if(!(euro>=0))return asay('Scrivi il totale della bolletta in euro.');
   const mc=ms===''?null:num(ms);if(ms!==''&&!(mc>0))return asay('Consumo: scrivi i m³, oppure lascia vuoto.');
