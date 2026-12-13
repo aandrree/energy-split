@@ -841,7 +841,14 @@ const completa=()=>{let ch=false;
     for(const b of list(t)) if(b.mese>=S.inizio){const s=so[b.mese];
       if(!s||s.q!==Q(t,b)||s.euro!==b.euro){const f=freeze(t,b);if(f){so[b.mese]=f;ch=true}else if(s){delete so[b.mese];ch=true}}}
     for(const m of Object.keys(so)) if(!store(t)[m]){delete so[m];ch=true}}
+  // un pagamento resta solo finché c'è la bolletta: se la elimini, sparisce anche il "pagato" di quella voce
+  const c3=x=>Math.round(x*100)/100;
+  for(const [m,p] of Object.entries(S.pag)){
+    if(p.v){let tolto=false;for(const k of Object.keys(p.v))if(!vocePresente(m,k)){delete p.v[k];tolto=true}
+      if(tolto){ch=true;if(!Object.keys(p.v).length)delete S.pag[m];else p.e=c3(Object.values(p.v).reduce((a,w)=>a+w.e,0))}}
+    else if(!S.bills[m]&&!S.luce[m]&&!Object.values(S.acqua).some(b=>b.a.slice(0,7)===m)){delete S.pag[m];ch=true}}
   return ch};
+const vocePresente=(m,k)=>k==='gas'?!!S.bills[m]:k==='luce'?!!S.luce[m]:k.startsWith('acqua|')?!!S.acqua[k.slice(6)]:true;
 const info=m=>{
   const gb=S.bills[m]&&S.bills[m].smc>0?S.bills[m]:null,lb=S.luce[m]&&S.luce[m].kwh>0?S.luce[m]:null;
   const gr=gb?rec('gas',gb):null,lr=lb?rec('luce',lb):null;
@@ -1336,9 +1343,9 @@ document.addEventListener('click',e=>{
     $('fbd').open=true;say('Modifica i valori di '+lab(m)+' e salva.');
     $('fb').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});$('f-smc').focus({preventScroll:true});
   } else if(act==='del'){
-    const c={g:S.bills[m],l:S.luce[m],s:S.sto[m],sl:S.stoL[m]};
+    const c={g:S.bills[m],l:S.luce[m],s:S.sto[m],sl:S.stoL[m],p:S.pag[m]&&JSON.parse(JSON.stringify(S.pag[m]))};
     delete S.bills[m];delete S.luce[m];delete S.sto[m];delete S.stoL[m];commit();
-    toast('Bollette di '+lab(m)+' eliminate.',()=>{if(c.g)S.bills[m]=c.g;if(c.l)S.luce[m]=c.l;if(c.s)S.sto[m]=c.s;if(c.sl)S.stoL[m]=c.sl;commit()});
+    toast('Bollette di '+lab(m)+' eliminate.',()=>{if(c.g)S.bills[m]=c.g;if(c.l)S.luce[m]=c.l;if(c.s)S.sto[m]=c.s;if(c.sl)S.stoL[m]=c.sl;if(c.p)S.pag[m]=c.p;commit()});
   } else if(act==='x'){
     const t=el.dataset.t,b=store(t)[m];if(!b)return;
     const copy={...b};store(t)[m]={...b,escludi:!b.escludi};commit();
@@ -1685,7 +1692,8 @@ $('fa').addEventListener('submit',e=>{e.preventDefault();FA=null;
 $('amsg').addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||!FA)return;if(b.dataset.fa==='si')aqSalva(FA);else{FA=null;asay('Non ho cambiato niente.')}});
 $('aqt').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(!b)return;const k=b.dataset.k,v=S.acqua[k];if(!v)return;
   if(b.dataset.aq==='ed'){$('a-mese').value=v.da.slice(0,7);aqBim();$('a-eur').value=fmt(v.euro);$('a-mc').value=v.mc?fmt(v.mc):'';$('fa').dataset.k=k;asay('Modifica i numeri e premi Salva.');$('a-eur').focus();return}
-  delete S.acqua[k];commit();toast('Eliminata l\'acqua di '+aqPer(v).toLowerCase()+'.',()=>{S.acqua[k]=v;commit()})});
+  const am=v.a.slice(0,7),ap=S.pag[am]&&JSON.parse(JSON.stringify(S.pag[am]));
+  delete S.acqua[k];commit();toast('Eliminata l\'acqua di '+aqPer(v).toLowerCase()+'.',()=>{S.acqua[k]=v;if(ap)S.pag[am]=ap;commit()})});
 $('actl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;A[b.dataset.a]=b.dataset.v;disegnaAndamento()});
 $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(!b)return;const y=b.dataset.ay,k=A.t+y;A.off[k]=!A.off[k];disegnaAndamento();$('aleg').querySelector(`[data-ay="${y}"]`)?.focus()});
 
