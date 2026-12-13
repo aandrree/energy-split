@@ -27,10 +27,10 @@ h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 6px;font-weight:80
 h3{font-size:17px;margin:0 0 8px}
 p{margin:0 0 10px;max-width:68ch}
 .sub{color:var(--sl)}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"g l" "gc lc";column-gap:clamp(16px,3vw,40px);row-gap:26px;margin-top:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"gc lc";column-gap:clamp(16px,3vw,40px);row-gap:26px;margin-top:34px}
 #hero{grid-area:g}#heroL{grid-area:l}.chg{grid-area:gc}.chl{grid-area:lc}
 .chg h3,.chl h3{margin-top:0}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"g" "gc" "l" "lc"}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"gc" "lc"}}
 .slab{background:var(--y);color:#101418;padding:clamp(18px,3vw,28px);border-radius:6px}
 .slab p{color:#101418}
 .nav{display:flex;align-items:center;gap:10px;margin-bottom:16px}
@@ -239,12 +239,14 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .aql .acts{justify-content:flex-start;margin-top:8px}
 .aql li:last-child{border-bottom:0}.acts.aqa{justify-content:flex-start;margin:2px 0 8px}.acts.aqa button{min-height:36px;padding:4px 12px;font-size:14px}
 @media(max-width:820px){
-  .hero{grid-template-areas:"t" "g" "gc" "l" "lc";row-gap:18px;margin-top:14px}
+  .hero{grid-template-areas:"t" "gc" "lc";row-gap:14px;margin-top:22px}
   .stab{display:flex;grid-area:t}
   .stab button{flex:1;min-height:46px;font-size:16px;justify-content:center}
   .hero[data-v="g"] #heroL,.hero[data-v="g"] .chl,.hero[data-v="l"] #hero,.hero[data-v="l"] .chg{display:none}
 }
 @media(max-width:600px){
+  .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d v" "b b";row-gap:4px;column-gap:10px;padding:6px 0}
+  .row .d{grid-area:d}.row .v{grid-area:v}.row .bar{grid-area:b}.row .leg{grid-column:1/-1}
   .actl{gap:8px;flex-direction:column;align-items:stretch}
   .actl .seg{display:flex;flex-wrap:nowrap;gap:6px}
   .actl .seg button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:14px;white-space:normal;line-height:1.15;min-height:42px;justify-content:center;text-align:center}
@@ -287,7 +289,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </head>
 <body>
 
-<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#bollette">Bollette</a><a href="#pdf">PDF</a><a href="#acqua">Acqua</a><a href="#fratello">Fratello</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#conto">Come funziona</a></div></nav>
+<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Consumi</a><a href="#bollette">Bollette</a><a href="#pdf">PDF</a><a href="#acqua">Acqua</a><a href="#fratello">Fratello</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#conto">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffd84a"/><path d="M32.5 7.5c1.6 7.8 6.8 11.6 10.6 16.4 3.4 4.3 5.4 8.8 5.4 14.1 0 9.9-7.4 18-16.5 18s-16.5-8.1-16.5-18c0-6.3 2.9-11 6.4-14.6.3 3.8 1.9 6.6 4.6 8.1-.9-9.6 1.6-17.4 6-24z" fill="#101418"/><path d="M35.2 24.5 24.6 39.6h7.2l-2.6 12.4 11-16.4h-7.3l2.8-11.1z" fill="#ffd84a"/></svg><span>Energy <span class="lt">Split</span></span></h1>
@@ -296,6 +298,21 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <div id="warn" role="alert"></div>
   <div id="bkbar"></div>
   <div class="riep" id="riep" aria-live="polite"></div>
+  <div class="hero" id="stima" data-v="g">
+    <div class="seg stab" role="group" aria-label="Gas o luce"><button type="button" class="g on" data-sv="g" aria-pressed="true">Gas</button><button type="button" class="g" data-sv="l" aria-pressed="false">Luce</button></div>
+    <div class="chg">
+      <h3>Consumo di ogni bolletta del gas, in smc</h3>
+      <p class="sub" id="chartnoteG"></p>
+      <div class="ynav" id="ynav-g"></div>
+      <div id="chartG"></div>
+    </div>
+    <div class="chl">
+      <h3>Consumo di ogni bolletta della luce, in kWh</h3>
+      <p class="sub" id="chartnote"></p>
+      <div class="ynav" id="ynav-l"></div>
+      <div id="chart"></div>
+    </div>
+  </div>
 </div></section>
 
 <section class="band" id="bollette"><div class="wrap">
@@ -1170,6 +1187,7 @@ let menuR=0;addEventListener('scroll',()=>{if(!menuR)menuR=requestAnimationFrame
 const render=()=>{
   riepRender();
   heroMonth();
+  for(const [t,cn,ch] of [['gas','chartnoteG','chartG'],['luce','chartnote','chart']]){const g=chartHTML(t);$(cn).textContent=g.note;$(ch).innerHTML=g.html}
 
   // grafici: gas a sinistra, luce a destra
 
@@ -1659,6 +1677,8 @@ $('cond').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(
   if(b.dataset.aq==='ed'){$('a-mese').value=v.da.slice(0,7);aqBim();$('a-eur').value=fmt(v.euro);$('a-mc').value=v.mc?fmt(v.mc):'';$('fa').dataset.k=k;asay('Modifica i numeri e premi Salva.');$('a-eur').focus();return}
   const am=v.a.slice(0,7),ap=S.pag[am]&&JSON.parse(JSON.stringify(S.pag[am]));
   delete S.acqua[k];commit();toast('Eliminata l\'acqua di '+aqPer(v).toLowerCase()+'.',()=>{S.acqua[k]=v;if(ap)S.pag[am]=ap;commit()})});
+document.querySelector('.stab').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;$('stima').dataset.v=b.dataset.sv;
+  for(const x of document.querySelectorAll('.stab [data-sv]')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}});
 $('actl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;A[b.dataset.a]=b.dataset.v;disegnaAndamento()});
 $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(!b)return;const y=b.dataset.ay,k=A.t+y;A.off[k]=!A.off[k];disegnaAndamento();$('aleg').querySelector(`[data-ay="${y}"]`)?.focus()});
 
