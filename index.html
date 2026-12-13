@@ -287,32 +287,15 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </head>
 <body>
 
-<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Stima del mese</a><a href="#bollette">Bollette</a><a href="#pdf">PDF</a><a href="#acqua">Acqua</a><a href="#fratello">Fratello</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#conto">Come funziona</a></div></nav>
+<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#bollette">Bollette</a><a href="#pdf">PDF</a><a href="#acqua">Acqua</a><a href="#fratello">Fratello</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#conto">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffd84a"/><path d="M32.5 7.5c1.6 7.8 6.8 11.6 10.6 16.4 3.4 4.3 5.4 8.8 5.4 14.1 0 9.9-7.4 18-16.5 18s-16.5-8.1-16.5-18c0-6.3 2.9-11 6.4-14.6.3 3.8 1.9 6.6 4.6 8.1-.9-9.6 1.6-17.4 6-24z" fill="#101418"/><path d="M35.2 24.5 24.6 39.6h7.2l-2.6 12.4 11-16.4h-7.3l2.8-11.1z" fill="#ffd84a"/></svg><span>Energy <span class="lt">Split</span></span></h1>
-  <p class="sub">Quanto delle bollette di gas e luce è tuo e quanto dei tuoi genitori.</p>
+  <p class="sub">Quanto delle bollette di gas, luce e acqua è tuo e quanto dei tuoi genitori.</p>
   <div id="st"></div>
   <div id="warn" role="alert"></div>
   <div id="bkbar"></div>
   <div class="riep" id="riep" aria-live="polite"></div>
-  <div class="hero" id="stima" data-v="g">
-    <div class="seg stab" role="group" aria-label="Gas o luce"><button type="button" class="g on" data-sv="g" aria-pressed="true">Gas</button><button type="button" class="g" data-sv="l" aria-pressed="false">Luce</button></div>
-    <div class="slab" id="hero" aria-live="polite"></div>
-    <div class="slab" id="heroL" aria-live="polite"></div>
-    <div class="chg">
-      <h3>Consumo di ogni bolletta del gas, in smc</h3>
-      <p class="sub" id="chartnoteG"></p>
-      <div class="ynav" id="ynav-g"></div>
-      <div id="chartG"></div>
-    </div>
-    <div class="chl">
-      <h3>Consumo di ogni bolletta della luce, in kWh</h3>
-      <p class="sub" id="chartnote"></p>
-      <div class="ynav" id="ynav-l"></div>
-      <div id="chart"></div>
-    </div>
-  </div>
 </div></section>
 
 <section class="band" id="bollette"><div class="wrap">
@@ -1103,11 +1086,13 @@ const bimTxt=m=>{const n=nextM(m);return m.slice(0,4)===n.slice(0,4)?MESI[+m.sli
 const aqPer=b=>{const m=b.da.slice(0,7);return b.da===m+'-01'&&b.a===fineM(nextM(m))?cap(bimTxt(m)):dmy(b.da)+' – '+dmy(b.a)};
 // ---- riepilogo: quanto devi ai tuoi genitori, mese per mese (gas, luce e l'acqua del bimestre che finisce in quel mese) ----
 let RP=null;
-const conto=m=>{const I=info(m),f=fraF(m),r={m,v:[],tu:0,fra:0,manca:[]};
+const conto=m=>{const I=info(m),f=fraF(m),r={m,v:[],tu:0,fra:0,manca:[],mancaH:[]};
   for(const [t,b,x,er] of [['gas',I.gb,I.gr,I.ge],['luce',I.lb,I.lr,I.le]]){const nome=t==='gas'?'Gas':'Luce';
     if(x){const tu=x.eTu*(1-f);r.v.push({t,k:t,nome,e:tu,det:n0.format(x.tu)+' di '+n0.format(x.q)+' '+U(t)});r.tu+=tu;r.fra+=x.eTu*f}
     else if(b)r.manca.push(nome+' non ancora diviso'+(er&&er.err?': '+String(er.err).replace(/\.$/,'').replace(/^./,c=>c.toLowerCase()):'')+'.');
-    else r.manca.push((t==='gas'?'La bolletta del gas':'La bolletta della luce')+' non c\'è ancora.')}
+    else{const txt=(t==='gas'?'La bolletta del gas':'La bolletta della luce')+' non c\'è ancora.';r.manca.push(txt);
+      const sm=m>=S.inizio?stima(t,m):{err:1};r.mancaH.push(sm.err?txt:txt.slice(0,-1)+': casa su da sola dovrebbe consumare circa '+n0.format(sm.mid)+' '+U(t)+' (tra '+n0.format(sm.lo)+' e '+n0.format(sm.hi)+'), il resto sarà tuo.');continue}
+    if(b&&!x)r.mancaH.push(r.manca[r.manca.length-1])}
   for(const b of Object.values(S.acqua).filter(b=>b.a.slice(0,7)===m).sort((x,y)=>x.da<y.da?-1:1)){const a=aqDiv(b);if(a.tu<0.005&&a.fra<0.005)continue;
     r.v.push({t:'acqua',k:'acqua|'+b.da+'|'+b.a,nome:'Acqua',e:a.tu,det:aqPer(b).toLowerCase()});r.tu+=a.tu;r.fra+=a.fra}
   return r};
@@ -1153,7 +1138,7 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Ancora niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p>`;
   if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>{const vp=vocePag(m,x);return `<li><span>${esc(x.nome)}${vp?`<span class="tg ${vp.k}">${vp.k==='ok'?'✓ ':''}${esc(vp.txt)}</span>`:''}<small>${esc(x.det)}</small></span><b>${E(x.e)}</b></li>`}).join('')+'</ul>';
   if(c.fra>0.005)L+=`<p class="sm">Tuo fratello: <b>${E(c.fra)}</b> (${esc(fraTxt(m))}). Questa parte la paga lui.</p>`;
-  for(const t of c.manca)L+=`<p class="sm sub">${esc(t)}</p>`;
+  for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
   const nulla=c.tu<0.005&&!S.pag[m];
   L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna come pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]?'<button type="button" class="g" data-rp="unpag">Segna come da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia il riepilogo</button>':'')+'</div>';
   // saldo di tutti i mesi e numeri dell'anno
@@ -1184,10 +1169,9 @@ const menuOn=()=>{const L=[...document.querySelectorAll('.menu a')];let cur=L[0]
 let menuR=0;addEventListener('scroll',()=>{if(!menuR)menuR=requestAnimationFrame(()=>{menuR=0;menuOn()})},{passive:true});
 const render=()=>{
   riepRender();
-  const hNav=heroMonth();$('hero').innerHTML=boxHTML('gas',hNav);$('heroL').innerHTML=boxHTML('luce',hNav);
+  heroMonth();
 
   // grafici: gas a sinistra, luce a destra
-  for(const [t,cn,ch] of [['gas','chartnoteG','chartG'],['luce','chartnote','chart']]){const g=chartHTML(t);$(cn).textContent=g.note;$(ch).innerHTML=g.html}
 
   const cG=b=>b?`${esc(n1.format(b.smc))} smc<small>${b.solo?'senza bolletta':esc(eu.format(b.euro))}${b.stim?' · stimato':''}${b.ric?' · con ricalcoli':''}</small>`:'—';
   const cL=b=>b?`${esc(n0.format(b.kwh))} kWh<small>${b.solo?'senza bolletta':esc(eu.format(b.euro+(b.canone||0)))}${b.canone?' · di cui canone TV '+esc(eu.format(b.canone)):''}</small>`:'—';
@@ -1678,8 +1662,6 @@ $('cond').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(
 $('actl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;A[b.dataset.a]=b.dataset.v;disegnaAndamento()});
 $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(!b)return;const y=b.dataset.ay,k=A.t+y;A.off[k]=!A.off[k];disegnaAndamento();$('aleg').querySelector(`[data-ay="${y}"]`)?.focus()});
 
-document.querySelector('.stab').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;$('stima').dataset.v=b.dataset.sv;
-  for(const x of document.querySelectorAll('.stab [data-sv]')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}});
 $('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn()&&!GS.ascolta){GS.ascolta=1;addEventListener('online',()=>ghSync({check:true}));setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)}});
 $('ghoff').addEventListener('click',ghScollega);
 if(ghOn())GS.ascolta=1;ghAvvio();
