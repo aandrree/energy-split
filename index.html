@@ -296,8 +296,8 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 <section class="band" id="pdf"><div class="wrap">
   <h2>Leggi le bollette in PDF</h2>
-  <p class="sub">Quando arriva una bolletta nuova, premi <b>Aggiungi PDF nuovi</b> e scegli solo quella (o quelle): l'app legge solo i file che scegli. In alternativa puoi scegliere tutta la cartella, per esempio Casa consumi › storico gas e luce: anche così apre solo i PDF che non ha mai letto, perché quelli già letti se li ricorda dal contenuto, in qualunque cartella siano. Prima di salvare ti mostra cosa ha trovato. Tutto avviene sul tuo PC: i PDF non vanno da nessuna parte.</p>
-  <div class="btns"><button type="button" id="pdfnew">Aggiungi PDF nuovi</button><button type="button" class="g" id="pdfbtn">Leggi tutta la cartella</button><input id="pdfdir" type="file" webkitdirectory multiple hidden><input id="pdffile" type="file" accept=".pdf,application/pdf" multiple hidden></div>
+  <p class="sub">Quando arriva una bolletta nuova, premi <b>Aggiungi PDF</b> e scegli il file (puoi sceglierne anche più di uno insieme). Prima di salvare l'app ti mostra cosa ha trovato; le bollette che ha già non le duplica. Il PDF viene letto qui sul dispositivo: online vanno solo i numeri (consumi, euro, date), il file e i dati personali che contiene no.</p>
+  <div class="btns"><button type="button" id="pdfnew">Aggiungi PDF</button><button type="button" class="g" id="pdfbtn" hidden>Leggi tutta la cartella</button><input id="pdfdir" type="file" webkitdirectory multiple hidden><input id="pdffile" type="file" accept=".pdf,application/pdf" multiple hidden></div>
   <div class="msg sub" id="pdfmsg" aria-live="polite"></div>
   <div id="pdfout"></div>
 </div></section>
