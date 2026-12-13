@@ -231,6 +231,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .conto>summary::after{content:' ▸';color:var(--sl)}
 .conto[open]>summary::after{content:' ▾'}
 .conto>summary small{display:block;font-size:15px;font-weight:400;color:var(--sl);margin-top:4px}
+.conto.fil{margin-top:22px}.conto.fil>summary{font-size:19px}.conto.fil>summary small{font-size:14px}
 @media(max-width:820px){
   .hero{grid-template-areas:"t" "g" "gc" "l" "lc";row-gap:18px;margin-top:14px}
   .stab{display:flex;grid-area:t}
@@ -416,9 +417,9 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     </div>
     <div class="msg sub" id="ghmsg" aria-live="polite"></div>
 
-    <h3 style="margin-top:22px">Copia su file (facoltativa)</h3>
+    <details class="conto fil"><summary>Copia su file (facoltativa)<small>Non serve: si salva già tutto online da solo.</small></summary>
     <p class="sub" id="autodesc" hidden>Ogni modifica si salva subito in Chrome su questo PC. Per stare tranquillo attiva anche il <b>salvataggio automatico su file</b>: scegli una volta la cartella <b>Casa consumi › Copie divisione gas e luce</b> e da lì in poi, ogni volta che cambi qualcosa, l'app scrive da sola la copia del giorno (<b>gas-luce-copia-AAAA-MM-GG.json</b>, un file nuovo ogni giorno, quelli vecchi restano). Se un giorno Chrome si azzera, premi <b>Carica una copia</b> e scegli la copia con la data più recente.</p>
-    <p class="sub">Con GitHub collegato non serve. Se vuoi comunque una copia in un file, per esempio prima di un cambio di PC, premi <b>Salva una copia adesso</b>; <b>Carica una copia</b> la rimette nell'app.</p>
+    <p class="sub">Se vuoi comunque una copia in un file, per esempio prima di un cambio di PC, premi <b>Salva una copia adesso</b>; <b>Carica una copia</b> la rimette nell'app.</p>
     <p id="bkstato"></p>
     <div class="btns">
       <button type="button" class="g" id="bkbtn">Salva una copia adesso</button>
@@ -426,6 +427,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
       <input id="bkfile" type="file" accept=".json,application/json" hidden>
     </div>
     <div class="msg sub" id="bkmsg" aria-live="polite"></div>
+    </details>
   </div>
 </div></section>
 
@@ -1269,7 +1271,7 @@ const render=()=>{
   $('warn').innerHTML=w;
   $('ggstato').textContent='Disponibili fino a '+lab(lastGG())+'. Si aggiornano da soli ogni volta che apri l\'app, se c\'è internet.';
   const cambiata=S.bkSig!==sig(),mieiMesi=months(m=>m>=S.inizio).length>0;
-  $('bkstato').textContent=S.backup?'Ultima copia salvata il '+dmy(S.backup)+'.'+(cambiata?' Da allora hai cambiato delle bollette: salvane una nuova.':' È aggiornata.'):'Nessuna copia salvata finora.';
+  $('bkstato').textContent=S.backup?'Ultima copia salvata il '+dmy(S.backup)+'.'+(cambiata?(ghOn()?'':' Da allora hai cambiato delle bollette: salvane una nuova.'):' È aggiornata.'):'Nessuna copia salvata finora.';
   let bar='';
   if(!mieiMesi&&!ripHide&&!ghOn()) bar='<p><b>Non vedi le tue bollette?</b> In <b>Impostazioni › Salvataggio online</b> incolla la tua chiave di GitHub e premi Collega: l\'app riprende tutti i dati salvati online.</p><div class="btns"><a class="bl" href="#impostazioni" data-bk="vai">Vai a Impostazioni</a><button type="button" class="g" data-bk="load">Carica una copia da file</button><button type="button" class="g" data-bk="hide">Parto da zero</button></div>';
   else if(GS.stato==='conflitto') bar='<p><b>Online c\'è una versione diversa da quella di questo PC</b> (salvata '+esc(GS.confQ||'su GitHub')+'). Quale vuoi tenere? L\'altra resta comunque nello storico di GitHub.</p><div class="btns"><button type="button" data-bk="gh-rem">Quella online</button><button type="button" class="g" data-bk="gh-loc">Quella di questo PC</button></div>';
@@ -1688,8 +1690,8 @@ $('ghsto').addEventListener('click',()=>{if(ghOn())window.open('https://github.c
 $('ghoff').addEventListener('click',ghScollega);
 if(ghOn())GS.ascolta=1;ghAvvio();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-// alla chiusura: se ci sono modifiche non salvate in copia, Chrome mostra il suo avviso ("Uscire dal sito?").
-// Se scegli Annulla, l'app ti propone di salvare la copia e poi chiude.
+// alla chiusura: con GitHub collegato nessun avviso, le ultime modifiche partono da sole (e restano nel browser
+// fino al prossimo salvataggio online). Solo senza GitHub, con bollette tue non salvate, Chrome chiede conferma.
 let chiudiOk=false;
 const copiaAggiornata=()=>!!S.backup&&S.bkSig===sig()||ghOn()&&GH.sig===sig();
 const chzApri=()=>{if(copiaAggiornata())return;$('chzt').textContent=ghOn()?'Alcune modifiche non sono ancora arrivate su GitHub.':S.backup?'Hai cambiato delle cose dopo l\'ultima copia ('+dmy(S.backup)+').':'Non hai ancora salvato nessuna copia.';
@@ -1697,7 +1699,7 @@ const chzApri=()=>{if(copiaAggiornata())return;$('chzt').textContent=ghOn()?'Alc
   $('chz').hidden=false;$('chz').querySelector('[data-ch="save"]').focus()};
 const chiudi=()=>{chiudiOk=true;$('chz').hidden=true;window.close();
   setTimeout(()=>{chiudiOk=false;toast('Ora puoi chiudere l\'app con la X.')},400)};
-window.addEventListener('beforeunload',e=>{if(ghOn()&&GH.sig!==sig()&&!GS.busy)ghPush(true).catch(()=>{});if(chiudiOk||copiaAggiornata())return;e.preventDefault();e.returnValue='';setTimeout(chzApri,300)});
+window.addEventListener('beforeunload',e=>{if(ghOn()&&GH.sig!==sig()&&!GS.busy)ghPush(true).catch(()=>{});if(chiudiOk||ghOn()||copiaAggiornata()||!months(m=>m>=S.inizio).length)return;e.preventDefault();e.returnValue='';setTimeout(chzApri,300)});
 $('chz').addEventListener('click',async e=>{const b=e.target.closest('[data-ch]');if(!b)return;const a=b.dataset.ch;
   if(a==='stay'){$('chz').hidden=true;return}
   if(a==='close')return chiudi();
