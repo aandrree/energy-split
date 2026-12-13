@@ -222,6 +222,38 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .atab summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .atab th small{display:block;font-size:12px;font-weight:500}
 .anw+.anw{margin-top:10px}
+
+/* --- telefono --- */
+[hidden]{display:none!important}
+.stab{display:none}
+.conto>summary{cursor:pointer;list-style:none;font-weight:800;font-size:clamp(22px,3vw,28px)}
+.conto>summary::-webkit-details-marker{display:none}
+.conto>summary::after{content:' ▸';color:var(--sl)}
+.conto[open]>summary::after{content:' ▾'}
+.conto>summary small{display:block;font-size:15px;font-weight:400;color:var(--sl);margin-top:4px}
+@media(max-width:820px){
+  .hero{grid-template-areas:"t" "g" "gc" "l" "lc";row-gap:18px;margin-top:14px}
+  .stab{display:flex;grid-area:t}
+  .stab button{flex:1;min-height:46px;font-size:16px;justify-content:center}
+  .hero[data-v="g"] #heroL,.hero[data-v="g"] .chl,.hero[data-v="l"] #hero,.hero[data-v="l"] .chg{display:none}
+}
+@media(max-width:600px){
+  .actl{gap:8px;flex-direction:column;align-items:stretch}
+  .actl .seg{display:flex;flex-wrap:nowrap;gap:6px}
+  .actl .seg button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:14px;white-space:normal;line-height:1.15;min-height:42px;justify-content:center;text-align:center}
+  .stab button{justify-content:center}
+  .tip{white-space:normal;max-width:200px}
+  .menu{padding:0 6px}
+  .menu a{padding:12px 9px 9px;font-size:14px}
+  .band{padding-top:22px;padding-bottom:28px;padding-left:14px;padding-right:14px}
+  .mt{font-size:14px}
+  .mt th,.mt td{padding:7px 4px}
+  .mt thead th{font-size:12px}
+  .mc{padding:14px 12px}
+  .mch h3{font-size:19px}
+  .slab{padding:18px 16px}
+  .btns{gap:8px}
+}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -235,7 +267,8 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <div id="warn" role="alert"></div>
   <div id="bkbar"></div>
   <div class="riep" id="riep" aria-live="polite"></div>
-  <div class="hero" id="stima">
+  <div class="hero" id="stima" data-v="g">
+    <div class="seg stab" role="group" aria-label="Gas o luce"><button type="button" class="g on" data-sv="g" aria-pressed="true">Gas</button><button type="button" class="g" data-sv="l" aria-pressed="false">Luce</button></div>
     <div class="slab" id="hero" aria-live="polite"></div>
     <div class="slab" id="heroL" aria-live="polite"></div>
     <div class="chg">
@@ -404,7 +437,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </div></section>
 
 <section class="band" id="conto"><div class="wrap">
-  <h2>Come fa il conto</h2>
+  <details class="conto"><summary>Come fa il conto<small>Tocca per leggere come divide gas, luce e acqua.</small></summary>
   <ul>
     <li>Le bollette di prima sono solo dei tuoi genitori, perché il tuo riscaldamento era spento e nella tua casa non viveva nessuno.</li>
     <li>Gas: per ogni mese guarda lo stesso mese degli anni passati e ricava quanti smc consumano i tuoi genitori per ogni grado giorno, cioè per quanto freddo ha fatto. Lo moltiplica per i gradi giorno del mese nuovo: è quanto avrebbero consumato da soli.</li>
@@ -422,6 +455,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <li>Se inserisci anche le bollette estive del gas, ricava il consumo di base (fornelli e acqua calda) e lo tiene fuori dal conto del freddo.</li>
     <li>Gradi giorno: Milano, base 20 °C, solo nei giorni della stagione di riscaldamento (dal 15 ottobre al 15 aprile). Per la luce ci sono anche i gradi giorno di caldo: per ogni giorno dell'anno, quanti gradi la temperatura media supera i 21 °C. L'app scarica da sola le temperature da Open-Meteo quando la apri, se c'è internet. Un mese si aggiunge quando è finito, di solito entro pochi giorni.</li>
   </ul>
+  </details>
 </div></section>
 
 <div id="toast" role="status"><span id="tmsg"></span><button type="button" id="tundo">Annulla</button></div>
@@ -900,7 +934,7 @@ const fmtAsse=(Ys,v)=>{const st=Ys.t.length>1?Ys.t[1]-Ys.t[0]:1,d=st>=1?0:st>=0.
 const griglia=(svg,Ys,Yp,ml,W,mr)=>{for(const v of Ys.t){svg.append(sv('line',{class:v===0?'bl':'gl',x1:ml,x2:W-mr,y1:Yp(v),y2:Yp(v)}));svg.append(sv('text',{x:ml-8,y:Yp(v)+4,'text-anchor':'end'},fmtAsse(Ys,v)))}};
 
 const lineChart=(host,W,o)=>{
-  const H=300,ml=52,mr=16,mt=18,mb=42,pw=W-ml-mr,ph=H-mt-mb;
+  const nar=W<520,H=nar?250:300,ml=nar?40:52,mr=nar?8:16,mt=18,mb=42,pw=W-ml-mr,ph=H-mt-mb;
   const all=o.series.flatMap(s=>s.v.filter(v=>v!=null)),Ys=scalaY(Math.max(0,...all)*1.04);
   const X=i=>ml+(o.n<=1?pw/2:i*pw/(o.n-1)),Yp=v=>mt+ph-v/Ys.top*ph;
   const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,tabindex:0,role:'img','aria-label':o.label});
@@ -924,12 +958,13 @@ const lineChart=(host,W,o)=>{
     riempiTip(tip,o.tip(i));mettiTip(host,tip,x,W)};
   const hide=()=>{hov.textContent='';tip.hidden=true};
   const setCur=tastiera(svg,o.n,show,hide,o.n-1);
-  svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;const i=Math.max(0,Math.min(o.n-1,Math.round(o.n<=1?0:(px-ml)/(pw/(o.n-1)))));setCur(i);show(i)});
+  const tocca=e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;const i=Math.max(0,Math.min(o.n-1,Math.round(o.n<=1?0:(px-ml)/(pw/(o.n-1)))));setCur(i);show(i)};
+  svg.addEventListener('pointermove',tocca);svg.addEventListener('pointerdown',tocca);
   svg.addEventListener('pointerleave',()=>{if(document.activeElement!==svg)hide()});
 };
 
 const barChart=(host,W,o)=>{
-  const H=300,ml=52,mr=16,mt=26,mb=42,pw=W-ml-mr,ph=H-mt-mb,n=o.bars.length,slot=pw/n,bw=Math.min(24,slot*0.6);
+  const nar=W<520,H=nar?250:300,ml=nar?40:52,mr=nar?8:16,mt=26,mb=42,pw=W-ml-mr,ph=H-mt-mb,n=o.bars.length,slot=pw/n,bw=Math.min(24,slot*0.6);
   const Ys=scalaY(Math.max(0,...o.bars.map(b=>b.v))*1.08),Yp=v=>mt+ph-v/Ys.top*ph;
   const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,tabindex:0,role:'img','aria-label':o.label});
   griglia(svg,Ys,Yp,ml,W,mr);
@@ -943,7 +978,8 @@ const barChart=(host,W,o)=>{
   const show=i=>{marks.forEach((p,k)=>p.classList.toggle('dim',k!==i));riempiTip(tip,o.bars[i].tip);mettiTip(host,tip,ml+slot*(i+.5)+bw/2,W)};
   const hide=()=>{marks.forEach(p=>p.classList.remove('dim'));tip.hidden=true};
   const setCur=tastiera(svg,n,show,hide,n-1);
-  svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;const i=Math.max(0,Math.min(n-1,Math.floor((px-ml)/slot)));setCur(i);show(i)});
+  const tocca=e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;const i=Math.max(0,Math.min(n-1,Math.floor((px-ml)/slot)));setCur(i);show(i)};
+  svg.addEventListener('pointermove',tocca);svg.addEventListener('pointerdown',tocca);
   svg.addEventListener('pointerleave',()=>{if(document.activeElement!==svg)hide()});
 };
 
@@ -969,9 +1005,9 @@ const disegnaAndamento=()=>{
   if(A.v==='mesi'){
     let start=ms[0];if(A.r!=='0'){let s=end;for(let k=1;k<12*+A.r;k++)s=prevM(s);if(s>start)start=s}
     const M=[];for(let m=start;m<=end;m=nextM(m))M.push(m);
-    const n=M.length,step=n<=13?1:n<=37?3:12,on=i=>(+M[i].slice(5)-1)%step===0;
+    const n=M.length,px=(W-(W<520?48:68))/Math.max(1,n-1),step=[1,2,3,6,12].find(k=>k*px>=38)||12,on=i=>(+M[i].slice(5)-1)%step===0;
     let first=-1;for(let i=0;i<n;i++)if(on(i)){first=i;break}
-    const lbl0=first<0||first>=Math.min(step,4);
+    const lbl0=first<0||first*px>=44;
     $('asub').textContent=COSA+' '+del+' di ogni mese, in '+u+', da '+lab(start)+' a '+lab(end)+'.'+nota;
     lineChart(host,W,{n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(end)+'. I numeri sono nella tabella qui sotto.',
       tick:i=>{const lab0=i===0&&lbl0;if(!on(i)&&!lab0)return null;const yr=M[i].slice(5)==='01'||i===0||(i===first&&!lbl0);return [AB3[+M[i].slice(5)-1],yr?M[i].slice(0,4):'']},
@@ -992,7 +1028,7 @@ const disegnaAndamento=()=>{
       const k=document.createElement('i');k.className='lk';k.style.setProperty('--c',colAnno(ys,y));b.append(k,document.createTextNode(y));$('aleg').append(b)}
     if(!vis.length){const p=document.createElement('p');p.className='sub';p.textContent='Scegli almeno un anno.';host.append(p)}
     else lineChart(host,W,{n:12,label:COSA+' '+del+' mese per mese, un anno per linea: '+vis.join(', ')+'. I numeri sono nella tabella qui sotto.',
-      tick:i=>[AB3[i],''],
+      tick:i=>W<520&&i%2?null:[AB3[i],''],
       series:vis.map(y=>({col:colAnno(ys,y),v:AB3.map((_,k)=>val[key(y)(k)]??null)})),
       tip:i=>({h:cap(MESI[i]),rows:vis.slice().reverse().map(y=>{const v=val[key(y)(i)];return {col:colAnno(ys,y),v:v==null?'—':F(v),s:y}})})});
   } else {
@@ -1644,6 +1680,8 @@ $('aqt').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(!
 $('actl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;A[b.dataset.a]=b.dataset.v;disegnaAndamento()});
 $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(!b)return;const y=b.dataset.ay,k=A.t+y;A.off[k]=!A.off[k];disegnaAndamento();$('aleg').querySelector(`[data-ay="${y}"]`)?.focus()});
 $('bkbtn').addEventListener('click',salvaCopia);
+document.querySelector('.stab').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;$('stima').dataset.v=b.dataset.sv;
+  for(const x of document.querySelectorAll('.stab [data-sv]')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}});
 $('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn()&&!GS.ascolta){GS.ascolta=1;addEventListener('online',()=>ghSync({check:true}));setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)}});
 $('ghnow').addEventListener('click',()=>ghSync({check:true}));
 $('ghsto').addEventListener('click',()=>{if(ghOn())window.open('https://github.com/'+GH.repo+'/commits/HEAD/'+GPATH,'_blank','noopener')});
