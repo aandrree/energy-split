@@ -735,9 +735,9 @@ const stima=(t,m)=>{
     const C=gc(m),kc=C!=null?kcL():0,dm=days(m),avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
     const base=past.map(b=>b.kwh*dm/days(b.mese));
     const adj=past.map((b,i)=>{const cb=gc(b.mese);return kc&&cb!=null?Math.max(0,base[i]+kc*(C-cb*dm/days(b.mese))):base[i]});
-    // il frigorifero della casa giù era nelle bollette dei genitori: da quando c'è Andrea è suo
+    // il frigorifero della casa giù era nelle bollette della casa su: da quando la casa giù è abitata è suo
     const fr=m>=S.inizio?S.frigo*dm/365:0;
-    // anche i consumi di Andrea di quando viveva su erano nelle bollette dei genitori
+    // anche i consumi di chi ora vive giù, di quando viveva su, erano nelle bollette della casa su
     const me=m>=S.inizio?S.mie.l*dm*12/365:0;
     v=adj.map(x=>Math.max(0,x-fr-me));
     return {mid:avg(v),lo:Math.min(...v),hi:Math.max(...v),fr,me,caldo:avg(adj)-avg(base)};
