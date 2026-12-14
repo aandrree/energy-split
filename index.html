@@ -1242,7 +1242,6 @@ const render=()=>{
     if(I.gb){const ggT=G==null?'gradi giorno in arrivo':G===0?'mese estivo':esc(n0.format(G))+' gradi giorno';
       det+=`<p class="sm">Gas: ${I.gr?`casa giù ${esc(n0.format(I.gr.tu))} smc (${esc(n0.format(I.gr.pc))}%), casa su ${esc(n0.format(I.gr.par))} smc (${ggT})`:ggT}.</p>`}
     if(I.lr) det+=`<p class="sm">Luce: casa giù ${esc(n0.format(I.lr.tu))} kWh (${esc(n0.format(I.lr.pc))}%), casa su ${esc(n0.format(I.lr.par))} kWh.</p>`;
-    if(I.lb&&I.lb.canone) det+=`<p class="sm">Canone TV ${E(I.lb.canone)}: non si divide, lo pagano i tuoi genitori.</p>`;
     const cW=k=>hasW?`<td>${cell('acqua',k)}</td>`:'';
     const rowP=(cls,dot,name,k)=>`<tr${cls?' class="'+cls+'"':''}><th><i class="dot ${dot}"></i>${name}</th><td>${cell('gas',k)}</td><td>${cell('luce',k)}</td>${cW(k)}<td>${any?E(sumK(k)):'—'}</td></tr>`;
     if(I.gb||I.lb) det+=`<div class="acts aqa"><button type="button" class="g" data-act="ed" data-m="${me}">Modifica gas e luce</button><button type="button" class="g" data-act="del" data-m="${me}">Elimina gas e luce</button></div>`;
