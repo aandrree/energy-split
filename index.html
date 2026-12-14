@@ -230,7 +230,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .conto>summary::before{content:'▸ ';color:var(--sl)}
 .conto[open]>summary::before{content:'▾ '}
 .conto>summary small{display:block;font-size:15px;font-weight:400;color:var(--sl);margin-top:4px}
-.conto.agg{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.conto.agg>summary{font-size:clamp(20px,2.4vw,24px)}.conto.agg .f{margin-top:10px}#fbd{border-top:0;padding-top:0;margin-top:4px}#pdfmsg:empty{min-height:0}
+.conto.agg{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.conto.agg>summary{font-size:clamp(20px,2.4vw,24px)}.conto.agg .f{margin-top:10px}#fbd,#fad{border-top:0;padding-top:0;margin-top:4px}#pdfmsg:empty,#aqpmsg:empty{min-height:0}
 .aql{list-style:none;padding:0;margin:0;max-width:640px}
 .aql li{padding:12px 0;border-bottom:1px solid var(--line)}.aql li:first-child{border-top:1px solid var(--line)}
 .aql .aqr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -289,7 +289,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </head>
 <body>
 
-<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Consumi</a><a href="#bollette">Bollette</a><a href="#pdf">Gas e luce</a><a href="#acqua">Acqua</a><a href="#fratello">Fratello</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#conto">Come funziona</a></div></nav>
+<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep">Riepilogo</a><a href="#stima">Consumi</a><a href="#bollette">Bollette</a><a href="#pdf">Gas e luce</a><a href="#acqua">Acqua</a><a href="#fratello">Permanenza fratello</a><a href="#grafici">Grafici</a><a href="#login">Login</a><a href="#conto">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffd84a"/><path d="M32.5 7.5c1.6 7.8 6.8 11.6 10.6 16.4 3.4 4.3 5.4 8.8 5.4 14.1 0 9.9-7.4 18-16.5 18s-16.5-8.1-16.5-18c0-6.3 2.9-11 6.4-14.6.3 3.8 1.9 6.6 4.6 8.1-.9-9.6 1.6-17.4 6-24z" fill="#101418"/><path d="M35.2 24.5 24.6 39.6h7.2l-2.6 12.4 11-16.4h-7.3l2.8-11.1z" fill="#ffd84a"/></svg><span>Energy <span class="lt">Split</span></span></h1>
@@ -369,7 +369,10 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 <section class="band" id="acqua"><div class="wrap">
   <h2>Bollette acqua</h2>
-  <p class="sub">Scrivi il periodo della bolletta (dal… al…), anche se dura più di due mesi: va con gas e luce del mese in cui finisce. Si divide per giorni: metà a te e metà a casa su, un terzo a testa quando c'è anche tuo fratello, e quando c'è solo lui la tua metà la paga lui. I suoi giorni li prende dalla sezione qui sotto.</p>
+  <p class="sub">Premi <b>Aggiungi PDF</b> e scegli la bolletta dell'acqua: prima di salvare ti mostra cosa ha letto. Va con gas e luce del mese in cui finisce il periodo e si divide per giorni: metà a te e metà a casa su, un terzo a testa quando c'è anche tuo fratello; quando c'è solo lui, la tua metà la paga lui.</p>
+  <div class="btns"><button type="button" id="aqpdf">Aggiungi PDF</button><input id="aqfile" type="file" accept=".pdf,application/pdf" hidden></div>
+  <div class="msg sub" id="aqpmsg" aria-live="polite"></div>
+  <details class="conto agg" id="fad"><summary>Correggi o inseriscila a mano<small>Se il PDF non si legge o un numero è sbagliato.</small></summary>
   <form id="fa" novalidate>
     <div class="f">
       <div><label for="a-da">Dal</label><input id="a-da" type="date" required></div>
@@ -381,10 +384,11 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="btns" style="margin-top:14px"><button type="submit">Salva bolletta dell'acqua</button></div>
     <div class="msg" id="amsg" aria-live="polite"></div>
   </form>
+  </details>
 </div></section>
 
 <section class="band" id="fratello"><div class="wrap">
-  <h2>Tuo fratello</h2>
+  <h2>Permanenza fratello</h2>
   <p class="sub">Scegli il mese e scrivi quanti giorni è stato da te: conta per gas, luce e acqua.</p>
   <form id="ff" novalidate>
     <div class="f">
@@ -1653,12 +1657,39 @@ $('pdffile').addEventListener('change',async()=>{const fl=[...$('pdffile').files
 $('pdfdir').addEventListener('change',async()=>{const fl=[...$('pdfdir').files].filter(f=>/\.pdf$/i.test(f.name)).map(f=>({name:f.webkitRelativePath||f.name,get:async()=>f}));$('pdfdir').value='';await analizza(fl)});
 $('pdfout').addEventListener('click',e=>{const b=e.target.closest('[data-pdf]');if(!b)return;if(b.dataset.pdf==='ok')pdfSalva();else{PDFR=null;pdfRender()}});
 
+// ---- PDF della bolletta dell'acqua: periodo di consumo, totale da pagare, consumo fatturato ----
+const righePDF=pages=>{const L=[];for(const it of pages){const R=[];
+    for(const o of it){if(!o.s||!o.s.trim())continue;let g=R.find(q=>Math.abs(q.y-o.y)<=3);if(!g){g={y:o.y,v:[]};R.push(g)}g.v.push(o)}
+    R.sort((a,b)=>b.y-a.y);for(const g of R)L.push(g.v.sort((a,b)=>a.x-b.x).map(o=>o.s.trim()).join(' ').replace(/\s+/g,' '))}
+  return L};
+const leggiAcqua=pages=>{const L=righePDF(pages),T=L.join('\n');
+  if(!/bolletta dell.?\s*acqua|gruppo\s*cap|cap holding|acquedotto/i.test(T))return {err:'Non sembra una bolletta dell\'acqua.'};
+  const dI=s=>{const [d,m,y]=s.split('/');return y+'-'+m+'-'+d},ne=s=>+s.replace(/\./g,'').replace(',','.');
+  const RP=/dal\s*(\d{2}\/\d{2}\/\d{4})\s*al\s*(\d{2}\/\d{2}\/\d{4})/i;let per=null;
+  const ip=L.findIndex(l=>/periodo di consumo/i.test(l));
+  if(ip>=0)for(let k=ip;k<Math.min(L.length,ip+4)&&!per;k++){const m=L[k].slice(k===ip?L[k].search(/periodo di consumo/i):0).match(RP);if(m)per=m}
+  if(!per)for(const l of L){if(/stimat|precedent/i.test(l))continue;const m=l.match(RP);if(m){per=m;break}}
+  let tot=null;for(const l of L){const m=l.match(/totale da pagare\D{0,40}?(-?\d{1,3}(?:\.\d{3})*,\d{2})/i);if(m){tot=ne(m[1]);break}}
+  let mc=null;for(const l of L){const m=l.match(/consumo fatturato nel periodo\D{0,20}?(-?\d+(?:,\d+)?)/i);if(m){mc=ne(m[1]);break}}
+  const err=[];if(!per)err.push('il periodo');if(tot==null)err.push('il totale da pagare');
+  if(err.length)return {err:'Non trovo '+err.join(' e ')+' nel PDF.'};
+  const da=dI(per[1]),a=dI(per[2]);if(!okD(da)||!okD(a)||a<da)return {err:'Il periodo letto nel PDF non torna ('+per[1]+' – '+per[2]+').'};
+  return {da,a,euro:tot,mc:mc>0?mc:null}};
+$('aqpdf').addEventListener('click',()=>$('aqfile').click());
+$('aqfile').addEventListener('change',async()=>{const f=$('aqfile').files[0];$('aqfile').value='';if(!f)return;const pm=t=>{$('aqpmsg').textContent=t};
+  if(typeof pdfjsLib==='undefined')return pm('In questo file manca il lettore dei PDF.');
+  pm('Leggo '+f.name+'…');let b;try{b=leggiAcqua(await leggiPDF(f))}catch(e){return pm('Non riesco ad aprire '+f.name+'.')}
+  if(b.err)return pm(b.err+' Puoi inserirla a mano qui sotto.');
+  if(b.a.slice(0,7)<S.inizio)return pm('È la bolletta di '+aqPer(b).toLowerCase()+': finisce prima di '+lab(S.inizio)+', quindi è già compresa nelle bollette salvate.');
+  $('fa').dataset.k='';$('a-da').value=b.da;$('a-al').value=b.a;$('a-eur').value=fmt(b.euro);$('a-mc').value=b.mc?fmt(b.mc):'';aqBim();asay('');$('fad').open=true;
+  pm('Ho letto: '+aqPer(b).toLowerCase()+' ('+ggTra(b.da,b.a)+' giorni), totale '+eu.format(b.euro)+(b.mc?', '+n1.format(b.mc)+' m³':'')+'. Controlla qui sotto e premi Salva.');
+  $('fa').querySelector('button[type="submit"]').focus()});
 let FA=null;
 const asay=t=>{$('amsg').textContent=t};
 const aqBim=()=>{const da=$('a-da').value,a=$('a-al').value;$('a-al').min=okD(da)&&da>'2026-11-01'?da:'2026-11-01';
   $('abim').textContent=okD(da)&&okD(a)&&a>=da?ggTra(da,a)+' giorni. Va con gas e luce di '+lab(a.slice(0,7))+'.':''};
 for(const id of ['a-da','a-al'])$(id).addEventListener('change',()=>{aqBim();if(FA){FA=null;asay('')}});
-const aqSalva=x=>{FA=null;if(x.vecchia)delete S.acqua[x.vecchia];S.acqua[x.b.da+'|'+x.b.a]=x.b;Y.sh=x.b.a.slice(0,4);commit();
+const aqSalva=x=>{FA=null;$('aqpmsg').textContent='';if(x.vecchia)delete S.acqua[x.vecchia];S.acqua[x.b.da+'|'+x.b.a]=x.b;Y.sh=x.b.a.slice(0,4);commit();
   const r=aqDiv(x.b);asay('Salvata l\'acqua di '+aqPer(x.b).toLowerCase()+': a te '+eu.format(r.tu)+', alla casa su '+eu.format(r.su)+(r.fra>0.005?', a tuo fratello '+eu.format(r.fra):'')+'. La trovi in Bollette, insieme a gas e luce di '+lab(x.b.a.slice(0,7))+'.');
   for(const id of ['a-da','a-al','a-eur','a-mc'])$(id).value='';$('fa').dataset.k='';aqBim()};
 $('fa').addEventListener('submit',e=>{e.preventDefault();FA=null;
@@ -1682,7 +1713,7 @@ $('fa').addEventListener('submit',e=>{e.preventDefault();FA=null;
   aqSalva(x)});
 $('amsg').addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||!FA)return;if(b.dataset.fa==='si')aqSalva(FA);else{FA=null;asay('Non ho cambiato niente.')}});
 $('cond').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(!b)return;const k=b.dataset.k,v=S.acqua[k];if(!v)return;
-  if(b.dataset.aq==='ed'){$('a-da').value=v.da;$('a-al').value=v.a;aqBim();$('a-eur').value=fmt(v.euro);$('a-mc').value=v.mc?fmt(v.mc):'';$('fa').dataset.k=k;asay('Modifica i numeri e premi Salva.');$('a-eur').focus();return}
+  if(b.dataset.aq==='ed'){$('fad').open=true;$('aqpmsg').textContent='';$('a-da').value=v.da;$('a-al').value=v.a;aqBim();$('a-eur').value=fmt(v.euro);$('a-mc').value=v.mc?fmt(v.mc):'';$('fa').dataset.k=k;asay('Modifica i numeri e premi Salva.');$('a-eur').focus();return}
   const am=v.a.slice(0,7),ap=S.pag[am]&&JSON.parse(JSON.stringify(S.pag[am]));
   delete S.acqua[k];commit();toast('Eliminata l\'acqua di '+aqPer(v).toLowerCase()+'.',()=>{S.acqua[k]=v;if(ap)S.pag[am]=ap;commit()})});
 document.querySelector('.stab').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;$('stima').dataset.v=b.dataset.sv;
