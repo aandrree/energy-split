@@ -167,6 +167,7 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid #0a
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
 form{margin:0}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end;max-width:900px}
+.f.f3{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:560px}.f.f3 label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f.f3 input{padding:8px 8px}
 label{display:block;font-size:14px;font-weight:600;color:var(--sl);margin-bottom:4px}
 input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
@@ -407,10 +408,10 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <h2>Permanenza fratello</h2>
   <p class="sub">Scegli il mese e scrivi quanti giorni è stato da te: conta per gas, luce e acqua.</p>
   <form id="ff" novalidate>
-    <div class="f">
+    <div class="f f3">
       <div><label for="r-mese">Mese</label><input id="r-mese" type="month" min="2026-11" required></div>
       <div><label for="r-d">Giorni da te</label><input id="r-d" inputmode="numeric" autocomplete="off" placeholder="20"></div>
-      <div><label for="r-s">Di cui da solo</label><input id="r-s" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+      <div><label for="r-s">Da solo</label><input id="r-s" inputmode="numeric" autocomplete="off" placeholder="0"></div>
     </div>
     <p class="sub" style="font-size:14px;margin:6px 0 0">Da solo: i giorni in cui c'era lui ma tu no.</p>
     <div class="btns" style="margin-top:14px"><button type="submit">Salva</button></div>
@@ -1089,7 +1090,7 @@ const fraRender=()=>{
   const ms=fraMonths(),y=yearNav('fr',ms);
   if(!y){$('frt').innerHTML='<p class="sub">Ancora nessun mese con tuo fratello.</p>';return}
   const L=ms.filter(m=>m.slice(0,4)===y);
-  let h='<table class="aq fr"><thead><tr><th>Mese</th><th>Giorni da te</th><th>Di cui da solo</th><th>Paga lui (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
+  let h='<table class="aq fr"><thead><tr><th>Mese</th><th>Giorni da te</th><th>Da solo</th><th>Paga lui (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
   for(const m of L){const e=fraEur(m).e,f=fraF(m),d=fraDays(m),so=fraSolo(m);
     h+='<tr><td class="fm">'+esc(cap(MESI[+m.slice(5)-1]))+(m<S.inizio?'<small>prima di quando ci sei: non conta</small>':'')+'</td>'+
       '<td class="fg">'+d+'<span class="fmo"> '+(d===1?'giorno':'giorni')+' da te'+(so?' · '+so+' da solo':'')+'</span></td><td class="fs">'+(so||'—')+'</td>'+
@@ -1109,7 +1110,7 @@ $('ff').addEventListener('submit',e=>{e.preventDefault();FF=null;
   if(m<S.inizio)return frSay('<p>Puoi inserire solo i mesi da '+esc(lab(S.inizio))+' in poi.</p>');
   if(ds==='')return frSay('<p>Scrivi i giorni da te, compresi quelli da solo.</p>');
   const fd=num(ds);if(!(Number.isInteger(fd)&&fd>=1&&fd<=days(m)))return frSay('<p>Giorni da te: un numero intero da 1 a '+days(m)+'. Per togliere un mese usa Elimina.</p>');
-  const fs=ss===''?0:num(ss);if(!(Number.isInteger(fs)&&fs>=0&&fs<=fd))return frSay('<p>Di cui da solo: un numero intero da 0 a '+fd+', perché sono una parte dei giorni da te.</p>');
+  const fs=ss===''?0:num(ss);if(!(Number.isInteger(fs)&&fs>=0&&fs<=fd))return frSay('<p>Da solo: un numero intero da 0 a '+fd+', perché sono una parte dei giorni da te.</p>');
   const ed=$('ff').dataset.k||'',vecchia=ed&&ed!==m&&S.fra[ed]?ed:null,x={m,fd,fs,vecchia};
   const o=S.fra[m]||0,os=S.fraS[m]||0,fT=(d,so)=>d+(d===1?' giorno':' giorni')+(so?' ('+so+' da solo)':'');
   if(o&&o===fd&&os===fs&&!vecchia){$('r-d').value='';$('r-s').value='';$('ff').dataset.k='';return frSay('<p>'+esc(cap(lab(m)))+' è già salvato con questi stessi giorni: non cambia niente.</p>')}
