@@ -168,6 +168,10 @@ button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid #0a
 form{margin:0}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end;max-width:900px}
 .f.f3{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:560px}.f.f3 label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f.f3 input{padding:8px 8px}
+#ffmsg:empty{display:none}
+input[type=month],input[type=date]{display:block;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+@supports(-webkit-touch-callout:none){input[type=month],input[type=date]{-webkit-appearance:none;appearance:none;line-height:1.4}}
 label{display:block;font-size:14px;font-weight:600;color:var(--sl);margin-bottom:4px}
 input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
@@ -406,7 +410,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 <section class="band" id="fratello"><div class="wrap">
   <h2>Permanenza fratello</h2>
-  <p class="sub">Scegli il mese e scrivi quanti giorni è stato da te: conta per gas, luce e acqua.</p>
+  <p class="sub" style="margin:0 0 14px">Quanti giorni è stato da te, mese per mese.</p>
   <form id="ff" novalidate>
     <div class="f f3">
       <div><label for="r-mese">Mese</label><input id="r-mese" type="month" min="2026-11" required></div>
@@ -414,10 +418,10 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
       <div><label for="r-s">Da solo</label><input id="r-s" inputmode="numeric" autocomplete="off" placeholder="0"></div>
     </div>
     <p class="sub" style="font-size:14px;margin:6px 0 0">Da solo: i giorni in cui c'era lui ma tu no.</p>
-    <div class="btns" style="margin-top:14px"><button type="submit">Salva</button></div>
+    <div class="btns" style="margin:12px 0 0"><button type="submit">Salva</button></div>
     <div class="msg" id="ffmsg" aria-live="polite"></div>
   </form>
-  <div class="ynav" id="ynav-fr" style="margin-top:18px"></div>
+  <div class="ynav" id="ynav-fr" style="margin:20px 0 4px"></div>
   <div class="scroll" id="frt"></div>
 </div></section>
 
