@@ -189,6 +189,8 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sl)}.stack td:empty{display:none}.stack .acts{justify-content:flex-start}}
 .actl{display:flex;flex-wrap:wrap;gap:10px 18px;margin:16px 0 8px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.arng{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.arng[hidden]{display:none}.arng label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.arng select{font:inherit;font-weight:700;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
 .seg[hidden]{display:none}
 .aleg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .aleg:empty{display:none}
@@ -249,6 +251,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   .row .d{grid-area:d}.row .v{grid-area:v}.row .bar{grid-area:b}.row .leg{grid-column:1/-1}
   .actl{gap:8px;flex-direction:column;align-items:stretch}
   .actl .seg{display:flex;flex-wrap:nowrap;gap:6px}
+  .arng label{flex:1 1 0}.arng select{flex:1;min-width:0}
   .actl .seg button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:14px;white-space:normal;line-height:1.15;min-height:42px;justify-content:center;text-align:center}
   .stab button{justify-content:center}
   .tip{white-space:normal;max-width:200px}
@@ -411,7 +414,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="seg" role="group" aria-label="Cosa mostrare"><button type="button" class="g" data-a="k" data-v="q">Consumo</button><button type="button" class="g" data-a="k" data-v="e">Spesa in €</button><button type="button" class="g" data-a="k" data-v="p">Prezzo</button></div>
     <div class="seg" role="group" aria-label="Gas o luce"><button type="button" class="g" data-a="t" data-v="gas">Gas</button><button type="button" class="g" data-a="t" data-v="luce">Luce</button></div>
     <div class="seg" role="group" aria-label="Vista"><button type="button" class="g" data-a="v" data-v="mesi">Mese per mese</button><button type="button" class="g" data-a="v" data-v="anni">Anni a confronto</button><button type="button" class="g" data-a="v" data-v="anno">Anno per anno</button></div>
-    <div class="seg" role="group" aria-label="Periodo" id="arng"><button type="button" class="g" data-a="r" data-v="1">1 anno</button><button type="button" class="g" data-a="r" data-v="2">2 anni</button><button type="button" class="g" data-a="r" data-v="3">3 anni</button><button type="button" class="g" data-a="r" data-v="0">Tutto</button></div>
+    <div class="arng" role="group" aria-label="Periodo" id="arng"><label>Dal <select id="ada"></select></label><label>al <select id="aal"></select></label></div>
   </div>
   <div class="aleg" id="aleg"></div>
   <div class="ach" id="ach"></div>
@@ -916,7 +919,7 @@ const boxHTML=(t,nav)=>{
 };
 
 // ---- grafico dell'andamento: mese per mese, anni a confronto, anno per anno ----
-const A={t:'gas',v:'mesi',r:'0',off:{},k:'q'};
+const A={t:'gas',v:'mesi',da:null,al:null,off:{},k:'q'};
 const NS='http://www.w3.org/2000/svg';
 const passo=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
 const scalaY=max=>{const mx=max>0?max:1,s=passo(mx/4),top=Math.ceil(mx/s)*s,t=[];for(let k=0;k*s<=top+1e-9;k++)t.push(k*s);return {top,t}};
@@ -995,7 +998,7 @@ const barChart=(host,W,o)=>{
 const disegnaAndamento=()=>{
   const host=$('ach');if(!host)return;
   for(const b of document.querySelectorAll('#actl [data-a]')){const on=String(A[b.dataset.a])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
-  $('arng').hidden=A.v!=='mesi';
+  $('arng').hidden=A.v==='anni';
   const t=A.t,K=A.k,del=t==='gas'?'del gas':'della luce',val={};
   // K: q consumo, e spesa (totale della bolletta), p prezzo (euro della bolletta ÷ consumo, canone TV escluso)
   const u=K==='q'?U(t):K==='e'?'€':'€/'+U(t),dp=K==='p'?(t==='gas'?2:3):0;
@@ -1010,17 +1013,21 @@ const disegnaAndamento=()=>{
   if(!ms.length){$('asub').textContent='Nessuna bolletta '+del+' ancora.';return}
   const notaP=K==='p'&&t==='gas'?' Senza i mesi estivi sotto 30 smc, quasi solo quota fissa.':'';
   const W=Math.max(320,Math.floor(host.clientWidth||600)),end=ms[ms.length-1];
-  const nota=(K!=='p'&&S.inizio<=end?' Da '+lab(S.inizio)+' sono le due case insieme.':'')+notaP;
+  const YS=[...new Set(ms.map(m=>m.slice(0,4)))];if(!YS.includes(A.da))A.da=null;if(!YS.includes(A.al))A.al=null;
+  let y1=A.da||YS[0],y2=A.al||YS[YS.length-1];if(y1>y2)[y1,y2]=[y2,y1];
+  for(const [id,v] of [['ada',y1],['aal',y2]])$(id).innerHTML=YS.map(y=>`<option${y===v?' selected':''}>${y}</option>`).join('');
+  const msR=ms.filter(m=>m.slice(0,4)>=y1&&m.slice(0,4)<=y2);
+  const nota=(K!=='p'&&S.inizio.slice(0,4)<=y2?' Da '+lab(S.inizio)+' sono le due case insieme.':'')+notaP;
   if(A.v==='mesi'){
-    let start=ms[0];if(A.r!=='0'){let s=end;for(let k=1;k<12*+A.r;k++)s=prevM(s);if(s>start)start=s}
-    const M=[];for(let m=start;m<=end;m=nextM(m))M.push(m);
+    const start=msR[0],fine=msR[msR.length-1];
+    const M=[];for(let m=start;m<=fine;m=nextM(m))M.push(m);
     const n=M.length,px=(W-(W<520?48:68))/Math.max(1,n-1),step=[1,2,3,6,12].find(k=>k*px>=38)||12,on=i=>(+M[i].slice(5)-1)%step===0;
     let first=-1;for(let i=0;i<n;i++)if(on(i)){first=i;break}
     const lbl0=first<0||first*px>=44;
     $('asub').textContent=COSA+' '+del+' di ogni mese, in '+u+'.'+nota;
-    lineChart(host,W,{n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(end)+'. I numeri sono nella tabella qui sotto.',
+    lineChart(host,W,{n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(fine)+'. I numeri sono nella tabella qui sotto.',
       tick:i=>{const lab0=i===0&&lbl0;if(!on(i)&&!lab0)return null;const yr=M[i].slice(5)==='01'||i===0||(i===first&&!lbl0);return [AB3[+M[i].slice(5)-1],yr?M[i].slice(0,4):'']},
-      ref:S.inizio>start&&S.inizio<=end?{i:M.indexOf(S.inizio),label:'da qui anche tu'}:null,
+      ref:S.inizio>start&&S.inizio<=fine?{i:M.indexOf(S.inizio),label:'da qui anche tu'}:null,
       series:[{col:'var(--c1)',v:M.map(m=>val[m]??null)}],
       tip:i=>{const m=M[i],v=val[m],rows=[];
         if(v==null)return {h:cap(lab(m)),rows:[{s:'nessuna bolletta'}]};
@@ -1041,7 +1048,7 @@ const disegnaAndamento=()=>{
       series:vis.map(y=>({col:colAnno(ys,y),v:AB3.map((_,k)=>val[key(y)(k)]??null)})),
       tip:i=>({h:cap(MESI[i]),rows:vis.slice().reverse().map(y=>{const v=val[key(y)(i)];return {col:colAnno(ys,y),v:v==null?'—':F(v),s:y}})})});
   } else {
-    const ys=anniTutti(t).filter(y=>ann(y).mm.length),bars=ys.map(y=>{const A1=ann(y),mm=A1.mm;return {y,tot:A1.v,n:mm.length,da:mm[0],a:mm[mm.length-1]}});
+    const ys=anniTutti(t).filter(y=>ann(y).mm.length&&y>=y1&&y<=y2),bars=ys.map(y=>{const A1=ann(y),mm=A1.mm;return {y,tot:A1.v,n:mm.length,da:mm[0],a:mm[mm.length-1]}});
     $('asub').textContent=(K==='p'?'Prezzo medio '+del+' di ogni anno, in '+u+'.':COSA+' '+del+' di ogni anno, in '+u+'. Sotto gli anni incompleti c\'è il numero di mesi.')+nota;
     barChart(host,W,{label:COSA+' '+del+' anno per anno. I numeri sono nella tabella qui sotto.',bars:bars.map(b=>({label:b.y,sub:b.n<12?b.n+(b.n===1?' mese':' mesi'):'',v:b.tot,txt:K==='p'?nq.format(b.tot):K==='e'?eu0.format(b.tot):n0.format(b.tot),
       tip:{h:b.y,rows:[{col:'var(--c1)',v:K==='q'?n0.format(b.tot)+' '+u:F(b.tot),s:(K==='p'?'prezzo medio, ':'')+(b.n<12?'da '+MESI[+b.da.slice(5)-1]+' a '+MESI[+b.a.slice(5)-1]:'tutto l\'anno')}].concat(K==='p'?[]:[{v:K==='q'?n0.format(b.tot/b.n)+' '+u:F(b.tot/b.n),s:'in media al mese'}])}}))});
@@ -1719,6 +1726,7 @@ $('cond').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(
 document.querySelector('.stab').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;$('stima').dataset.v=b.dataset.sv;
   for(const x of document.querySelectorAll('.stab [data-sv]')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}});
 $('actl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;A[b.dataset.a]=b.dataset.v;disegnaAndamento()});
+for(const [id,k] of [['ada','da'],['aal','al']])$(id).addEventListener('change',()=>{A[k]=$(id).value;disegnaAndamento()});
 $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(!b)return;const y=b.dataset.ay,k=A.t+y;A.off[k]=!A.off[k];disegnaAndamento();$('aleg').querySelector(`[data-ay="${y}"]`)?.focus()});
 
 $('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn()&&!GS.ascolta){GS.ascolta=1;addEventListener('online',()=>ghSync({check:true}));setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)}});
