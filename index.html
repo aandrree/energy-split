@@ -1179,17 +1179,14 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
   const nulla=c.tu<0.005&&!S.pag[m];
   L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna come pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]?'<button type="button" class="g" data-rp="unpag">Segna come da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia il riepilogo</button>':'')+'</div>';
-  // saldo di tutti i mesi e numeri dell'anno
-  let saldo=0;const aperti=[],y=m.slice(0,4),Y1=[];
-  for(const x of ms){const cx=conto(x),p=S.pag[x],d=p?cx.tu-p.e:cx.tu;if(Math.abs(d)>=0.5){saldo+=d;aperti.push(x)}if(x.slice(0,4)===y&&cx.tu>0.005)Y1.push([x,cx.tu])}
+  // saldo di tutti i mesi
+  let saldo=0;const aperti=[];
+  for(const x of ms){const cx=conto(x),p=S.pag[x],d=p?cx.tu-p.e:cx.tu;if(Math.abs(d)>=0.5){saldo+=d;aperti.push(x)}}
   let R='<div class="rps"><h3>Saldo</h3>';
   if(saldo>=0.5)R+=`<div class="figs"><div class="fig"><b>${E(saldo)}</b><span>ancora da pagare: ${esc(aperti.map(x=>MESI[+x.slice(5)-1]+(x.slice(0,4)!==ms[ms.length-1].slice(0,4)?' '+x.slice(0,4):'')).join(', '))}</span></div></div>`;
   else if(saldo<=-0.5)R+=`<p class="pari">Hai dato ${E(-saldo)} in più del dovuto.</p>`;
   else R+='<p class="pari"><span aria-hidden="true">✓ </span>Sei in pari: hai pagato tutti i mesi.</p>';
-  if(Y1.length){const tot=Y1.reduce((a,x)=>a+x[1],0),mx=Y1.reduce((a,x)=>x[1]>a[1]?x:a);
-    R+=`<h3>Il tuo ${esc(y)}</h3><div class="figs"><div class="fig"><b>${E(tot)}</b><span>in tutto (${Y1.length} ${Y1.length===1?'mese':'mesi'})</span></div>`+
-      (Y1.length>1?`<div class="fig"><b>${E(tot/Y1.length)}</b><span>in media al mese</span></div><div class="fig"><b>${E(mx[1])}</b><span>il mese più caro: ${esc(MESI[+mx[0].slice(5)-1])}</span></div>`:'')+'</div>'}
-  R+='<p class="sm sub">Gas e luce del mese, più l\'acqua della bolletta che finisce in quel mese.</p></div>';
+  R+='</div>';
   el.innerHTML='<div>'+L+'</div>'+R};
 $('riep').addEventListener('click',async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const ms=rpMonths(),m=RP&&ms.includes(RP)?RP:rpDef(ms),a=b.dataset.rp;
   if(a==='-1'||a==='1'){const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(m)+(+a)));RP=ms[i];riepRender();
