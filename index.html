@@ -1063,16 +1063,23 @@ const disegnaAndamento=()=>{
 // ---- tuo fratello: i mesi si aggiungono dal modulo, lo storico va per anno ----
 const fraMonths=()=>Object.keys(S.fra).filter(m=>S.fra[m]>0).sort();
 const frSay=h=>{$('ffmsg').innerHTML=h};
-// quanto paga lui per gas e luce di quel mese (se le bollette ci sono già)
-const fraEur=m=>{if(m<S.inizio)return 0;let e=0;for(const t of TT){const b0=store(t)[m];if(b0&&Q(t,b0)>0){const r=rec(t,b0);if(r)e+=r.eTu*fraF(m)}}return e};
+// quanto paga lui per quel mese: gas e luce del mese (se le bollette ci sono già)
+// più l'acqua dei suoi giorni di quel mese, presa dalle bollette dell'acqua che coprono il mese
+const fraEur=m=>{const o={gl:0,aq:0,e:0,mancaAq:false};if(m<S.inizio)return o;
+  for(const t of TT){const b0=store(t)[m];if(b0&&Q(t,b0)>0){const r=rec(t,b0);if(r)o.gl+=r.eTu*fraF(m)}}
+  const d1=m+'-01',d2=fineM(m),wf=fraDays(m)/days(m);let cop=0;
+  for(const b of Object.values(S.acqua)){if(b.a<d1||b.da>d2)continue;
+    const n=ggTra(b.da>d1?b.da:d1,b.a<d2?b.a:d2);cop+=n;o.aq+=b.euro*n*wf/aqDiv(b).T}
+  o.mancaAq=wf>0&&cop<days(m);o.e=o.gl+o.aq;return o};
 const fraRender=()=>{
   if(!$('r-mese').value){const p=ymd(new Date(Date.now()-864e5*28)).slice(0,7);$('r-mese').value=p>S.inizio?p:S.inizio}
   const ms=fraMonths(),y=yearNav('fr',ms);
   if(!y){$('frt').innerHTML='<p class="sub">Ancora nessun mese con tuo fratello.</p>';return}
   const L=ms.filter(m=>m.slice(0,4)===y);let tE=0;
-  let h='<table class="aq"><thead><tr><th>Mese</th><th>Giorni da te</th><th>Di cui da solo</th><th>Paga lui (gas e luce)</th><th></th></tr></thead><tbody>';
-  for(const m of L){const e=fraEur(m),f=fraF(m);tE+=e;
-    h+='<tr><td>'+esc(cap(MESI[+m.slice(5)-1]))+(m<S.inizio?'<small>prima di quando ci sei: non conta</small>':'')+'</td><td>'+fraDays(m)+'</td><td>'+(fraSolo(m)||'—')+'</td><td>'+(e>0.005?'<b>'+esc(eu.format(e))+'</b>':'—')+'<small>'+esc(n0.format(f*100))+'% della casa giù</small></td>'+
+  let h='<table class="aq"><thead><tr><th>Mese</th><th>Giorni da te</th><th>Di cui da solo</th><th>Paga lui (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
+  for(const m of L){const x=fraEur(m),e=x.e,f=fraF(m);tE+=e;
+    h+='<tr><td>'+esc(cap(MESI[+m.slice(5)-1]))+(m<S.inizio?'<small>prima di quando ci sei: non conta</small>':'')+'</td><td>'+fraDays(m)+'</td><td>'+(fraSolo(m)||'—')+'</td><td>'+(e>0.005?'<b>'+esc(eu.format(e))+'</b>':'—')+
+      (x.aq>0.005?'<small>di cui acqua '+esc(eu.format(x.aq))+'</small>':'')+(m>=S.inizio&&x.mancaAq?'<small>acqua: manca la bolletta</small>':'')+'<small>'+esc(n0.format(f*100))+'% della casa giù per gas e luce</small></td>'+
       '<td><div class="acts"><button type="button" class="g" data-fr="ed" data-m="'+m+'">Modifica</button><button type="button" class="g" data-fr="del" data-m="'+m+'">Elimina</button></div></td></tr>'}
   if(L.length>1)h+='<tr><th>Totale</th><th>'+L.reduce((a,m)=>a+fraDays(m),0)+'</th><th>'+L.reduce((a,m)=>a+fraSolo(m),0)+'</th><th>'+(tE>0.005?esc(eu.format(tE)):'—')+'</th><th></th></tr>';
   $('frt').innerHTML=h+'</tbody></table>'};
@@ -1109,7 +1116,7 @@ const aqDiv=b=>{const P={su:1,tu:1,fra:1};let su=0,tu=0,fr=0,n=0,gf=0;
   for(let t=Date.parse(b.da+'T00:00:00Z'),e=Date.parse(b.a+'T00:00:00Z');t<=e;t+=864e5){n++;const m=new Date(t).toISOString().slice(0,7);
     su+=P.su;if(m<S.inizio)continue;const dm=days(m),fb=fraDays(m)/dm,fa=fraSolo(m)/dm;
     tu+=P.tu*(1-fa);fr+=P.fra*fb;gf+=fb}
-  const T=su+tu+fr||1;return {n,su:b.euro*su/T,tu:b.euro*tu/T,fra:b.euro*fr/T,gf}};
+  const T=su+tu+fr||1;return {n,su:b.euro*su/T,tu:b.euro*tu/T,fra:b.euro*fr/T,gf,T}};
 const fineM=m=>m+'-'+String(days(m)).padStart(2,'0');
 const bimTxt=m=>{const n=nextM(m);return m.slice(0,4)===n.slice(0,4)?MESI[+m.slice(5)-1]+' – '+MESI[+n.slice(5)-1]+' '+n.slice(0,4):lab(m)+' – '+lab(n)};
 const aqPer=b=>{const m1=b.da.slice(0,7),m2=b.a.slice(0,7);
