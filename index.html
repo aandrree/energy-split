@@ -1065,12 +1065,15 @@ const fraMonths=()=>Object.keys(S.fra).filter(m=>S.fra[m]>0).sort();
 const frSay=h=>{$('ffmsg').innerHTML=h};
 // quanto paga lui per quel mese: gas e luce del mese (se le bollette ci sono già)
 // più l'acqua dei suoi giorni di quel mese, presa dalle bollette dell'acqua che coprono il mese
-const fraEur=m=>{const o={gl:0,aq:0,e:0,mancaAq:false};if(m<S.inizio)return o;
-  for(const t of TT){const b0=store(t)[m];if(b0&&Q(t,b0)>0){const r=rec(t,b0);if(r)o.gl+=r.eTu*fraF(m)}}
+const fraEur=m=>{const o={gl:0,aq:0,e:0,mancaAq:false,manca:[],nonDiv:[]};if(m<S.inizio)return o;
+  for(const t of TT){const b0=store(t)[m];if(!b0){o.manca.push(t);continue}const r=Q(t,b0)>0?rec(t,b0):null;if(r)o.gl+=r.eTu*fraF(m);else o.nonDiv.push(t)}
   const d1=m+'-01',d2=fineM(m),wf=fraDays(m)/days(m);let cop=0;
   for(const b of Object.values(S.acqua)){if(b.a<d1||b.da>d2)continue;
     const n=ggTra(b.da>d1?b.da:d1,b.a<d2?b.a:d2);cop+=n;o.aq+=b.euro*n*wf/aqDiv(b).T}
-  o.mancaAq=wf>0&&cop<days(m);o.e=o.gl+o.aq;return o};
+  o.mancaAq=wf>0&&cop<days(m);if(o.mancaAq)o.manca.push('acqua');o.e=o.gl+o.aq;return o};
+// "manca la bolletta del gas" / "mancano le bollette di gas, luce e acqua"
+const mancaTxt=a=>{if(!a.length)return '';const ART={gas:'del gas',luce:'della luce',acqua:"dell'acqua"};
+  return a.length===1?'manca la bolletta '+ART[a[0]]:'mancano le bollette di '+a.slice(0,-1).join(', ')+' e '+a[a.length-1]};
 const fraRender=()=>{
   if(!$('r-mese').value){const p=ymd(new Date(Date.now()-864e5*28)).slice(0,7);$('r-mese').value=p>S.inizio?p:S.inizio}
   const ms=fraMonths(),y=yearNav('fr',ms);
@@ -1079,7 +1082,7 @@ const fraRender=()=>{
   let h='<table class="aq"><thead><tr><th>Mese</th><th>Giorni da te</th><th>Di cui da solo</th><th>Paga lui (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
   for(const m of L){const x=fraEur(m),e=x.e,f=fraF(m);tE+=e;
     h+='<tr><td>'+esc(cap(MESI[+m.slice(5)-1]))+(m<S.inizio?'<small>prima di quando ci sei: non conta</small>':'')+'</td><td>'+fraDays(m)+'</td><td>'+(fraSolo(m)||'—')+'</td><td>'+(e>0.005?'<b>'+esc(eu.format(e))+'</b>':'—')+
-      (x.aq>0.005?'<small>di cui acqua '+esc(eu.format(x.aq))+'</small>':'')+(m>=S.inizio&&x.mancaAq?'<small>acqua: manca la bolletta</small>':'')+'<small>'+esc(n0.format(f*100))+'% della casa giù per gas e luce</small></td>'+
+      (x.aq>0.005?'<small>di cui acqua '+esc(eu.format(x.aq))+'</small>':'')+(x.manca.length?'<small>'+esc(cap(mancaTxt(x.manca)))+'</small>':'')+(x.nonDiv.length?'<small>'+esc(cap(x.nonDiv.join(' e ')))+' non ancora '+(x.nonDiv.length>1?'divisi':'diviso')+'</small>':'')+'<small>'+esc(n0.format(f*100))+'% della casa giù per gas e luce</small></td>'+
       '<td><div class="acts"><button type="button" class="g" data-fr="ed" data-m="'+m+'">Modifica</button><button type="button" class="g" data-fr="del" data-m="'+m+'">Elimina</button></div></td></tr>'}
   if(L.length>1)h+='<tr><th>Totale</th><th>'+L.reduce((a,m)=>a+fraDays(m),0)+'</th><th>'+L.reduce((a,m)=>a+fraSolo(m),0)+'</th><th>'+(tE>0.005?esc(eu.format(tE)):'—')+'</th><th></th></tr>';
   $('frt').innerHTML=h+'</tbody></table>'};
