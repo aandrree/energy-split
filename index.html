@@ -239,6 +239,19 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .aql .aqr b{font-size:17px}.aql .aqr span{white-space:nowrap;font-weight:600}
 .aql small{display:block;color:var(--sl);font-size:13.5px;margin-top:2px}.aql small b{color:var(--ink)}
 .aql .acts{justify-content:flex-start;margin-top:8px}
+.fr .fmo{display:none}
+.acts.fra{flex-wrap:nowrap}.acts.fra button{min-height:34px;padding:4px 12px;font-size:14px}
+@media(max-width:600px){
+  .fr,.fr tbody{display:block}.fr thead{display:none}
+  .fr tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"m p" "g p" "a a";column-gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .fr td{border:0;padding:0;white-space:normal;text-align:start}
+  .fr .fm{grid-area:m;font-weight:700;font-size:15px}
+  .fr .fg{grid-area:g;color:var(--sl);font-size:13.5px}.fr .fg .fmo{display:inline}
+  .fr .fs{display:none}
+  .fr .fp{grid-area:p;text-align:end;font-size:15px}.fr .fp small{font-size:12.5px}
+  .fr .fa{grid-area:a;margin-top:8px}.fr .acts{justify-content:flex-start}
+  .acts.fra button{min-height:32px;padding:2px 12px;font-size:13.5px}
+}
 .aql li:last-child{border-bottom:0}.acts.aqa{justify-content:flex-start;margin:2px 0 8px}.acts.aqa button{min-height:36px;padding:4px 12px;font-size:14px}
 @media(max-width:820px){
   .hero{grid-template-areas:"t" "gc";row-gap:14px;margin-top:22px}.hero[data-v="l"]{grid-template-areas:"t" "lc"}
@@ -1075,11 +1088,12 @@ const fraRender=()=>{
   const ms=fraMonths(),y=yearNav('fr',ms);
   if(!y){$('frt').innerHTML='<p class="sub">Ancora nessun mese con tuo fratello.</p>';return}
   const L=ms.filter(m=>m.slice(0,4)===y);
-  let h='<table class="aq"><thead><tr><th>Mese</th><th>Giorni da te</th><th>Di cui da solo</th><th>Paga lui (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
-  for(const m of L){const e=fraEur(m).e,f=fraF(m);
-    h+='<tr><td>'+esc(cap(MESI[+m.slice(5)-1]))+(m<S.inizio?'<small>prima di quando ci sei: non conta</small>':'')+'</td><td>'+fraDays(m)+'</td><td>'+(fraSolo(m)||'—')+'</td><td>'+(e>0.005?'<b>'+esc(eu.format(e))+'</b>':'—')+
-      '<small>'+esc(n0.format(f*100))+'% della casa giù</small></td>'+
-      '<td><div class="acts"><button type="button" class="g" data-fr="ed" data-m="'+m+'">Modifica</button><button type="button" class="g" data-fr="del" data-m="'+m+'">Elimina</button></div></td></tr>'}
+  let h='<table class="aq fr"><thead><tr><th>Mese</th><th>Giorni da te</th><th>Di cui da solo</th><th>Paga lui (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
+  for(const m of L){const e=fraEur(m).e,f=fraF(m),d=fraDays(m),so=fraSolo(m);
+    h+='<tr><td class="fm">'+esc(cap(MESI[+m.slice(5)-1]))+(m<S.inizio?'<small>prima di quando ci sei: non conta</small>':'')+'</td>'+
+      '<td class="fg">'+d+'<span class="fmo"> '+(d===1?'giorno':'giorni')+' da te'+(so?' · '+so+' da solo':'')+'</span></td><td class="fs">'+(so||'—')+'</td>'+
+      '<td class="fp">'+(e>0.005?'<b>'+esc(eu.format(e))+'</b>':'—')+'<small>'+esc(n0.format(f*100))+'% della casa giù</small></td>'+
+      '<td class="fa"><div class="acts fra"><button type="button" class="g" data-fr="ed" data-m="'+m+'">Modifica</button><button type="button" class="g" data-fr="del" data-m="'+m+'">Elimina</button></div></td></tr>'}
   $('frt').innerHTML=h+'</tbody></table>'};
 let FF=null;
 const ffSalva=x=>{FF=null;const {m,fd,fs,vecchia}=x;
@@ -1128,7 +1142,7 @@ const conto=m=>{const I=info(m),f=fraF(m),r={m,v:[],tu:0,fra:0,manca:[],mancaH:[
   for(const [t,b,x,er] of [['gas',I.gb,I.gr,I.ge],['luce',I.lb,I.lr,I.le]]){const nome=t==='gas'?'Gas':'Luce';
     if(x){const tu=x.eTu*(1-f);r.v.push({t,k:t,nome,e:tu,det:n0.format(x.tu)+' di '+n0.format(x.q)+' '+U(t)});r.tu+=tu;r.fra+=x.eTu*f}
     else if(b)r.manca.push(nome+' non ancora diviso'+(er&&er.err?': '+String(er.err).replace(/\.$/,'').replace(/^./,c=>c.toLowerCase()):'')+'.');
-    else{const txt=(t==='gas'?'La bolletta del gas':'La bolletta della luce')+' non c\'è ancora.';r.manca.push(txt);
+    else{const txt=(t==='gas'?'Manca la bolletta del gas':'Manca la bolletta della luce')+'.';r.manca.push(txt);
       const sm=m>=S.inizio?stima(t,m):{err:1};r.mancaH.push(sm.err?txt:txt.slice(0,-1)+': casa su da sola dovrebbe consumare circa '+n0.format(sm.mid)+' '+U(t)+' (tra '+n0.format(sm.lo)+' e '+n0.format(sm.hi)+'), il resto sarà tuo.');continue}
     if(b&&!x)r.mancaH.push(r.manca[r.manca.length-1])}
   for(const b of Object.values(S.acqua).filter(b=>b.a.slice(0,7)===m).sort((x,y)=>x.da<y.da?-1:1)){const a=aqDiv(b);if(a.tu<0.005&&a.fra<0.005)continue;
@@ -1173,19 +1187,19 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   if(RP&&!ms.includes(RP))RP=null;
   const m=RP||rpDef(ms),i=ms.indexOf(m),c=conto(m),st=statoPag(m,c.tu,c);
   let L=`<div class="rph"><h2>Quanto devi ai tuoi genitori</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
-  L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Ancora niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p>`;
+  L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p>`;
   if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>{const vp=vocePag(m,x);return `<li><span>${esc(x.nome)}${vp?`<span class="tg ${vp.k}">${vp.k==='ok'?'✓ ':''}${esc(vp.txt)}</span>`:''}<small>${esc(x.det)}</small></span><b>${E(x.e)}</b></li>`}).join('')+'</ul>';
-  if(c.fra>0.005)L+=`<p class="sm">Tuo fratello: <b>${E(c.fra)}</b> (${esc(fraTxt(m))}). Questa parte la paga lui.</p>`;
+  if(c.fra>0.005)L+=`<p class="sm">Tuo fratello paga <b>${E(c.fra)}</b> (${esc(fraTxt(m))}).</p>`;
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
   const nulla=c.tu<0.005&&!S.pag[m];
-  L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna come pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]?'<button type="button" class="g" data-rp="unpag">Segna come da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia il riepilogo</button>':'')+'</div>';
+  L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]?'<button type="button" class="g" data-rp="unpag">Segna da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
   // saldo di tutti i mesi
   let saldo=0;const aperti=[];
   for(const x of ms){const cx=conto(x),p=S.pag[x],d=p?cx.tu-p.e:cx.tu;if(Math.abs(d)>=0.5){saldo+=d;aperti.push(x)}}
   let R='<div class="rps"><h3>Saldo</h3>';
-  if(saldo>=0.5)R+=`<div class="figs"><div class="fig"><b>${E(saldo)}</b><span>ancora da pagare: ${esc(aperti.map(x=>MESI[+x.slice(5)-1]+(x.slice(0,4)!==ms[ms.length-1].slice(0,4)?' '+x.slice(0,4):'')).join(', '))}</span></div></div>`;
-  else if(saldo<=-0.5)R+=`<p class="pari">Hai dato ${E(-saldo)} in più del dovuto.</p>`;
-  else R+='<p class="pari"><span aria-hidden="true">✓ </span>Sei in pari: hai pagato tutti i mesi.</p>';
+  if(saldo>=0.5)R+=`<div class="figs"><div class="fig"><b>${E(saldo)}</b><span>da pagare: ${esc(aperti.map(lab).join(', '))}</span></div></div>`;
+  else if(saldo<=-0.5)R+=`<p class="pari">Hai dato ${E(-saldo)} in più.</p>`;
+  else R+='<p class="pari"><span aria-hidden="true">✓ </span>Sei in pari.</p>';
   R+='</div>';
   el.innerHTML='<div>'+L+'</div>'+R};
 $('riep').addEventListener('click',async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const ms=rpMonths(),m=RP&&ms.includes(RP)?RP:rpDef(ms),a=b.dataset.rp;
