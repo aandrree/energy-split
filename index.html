@@ -292,7 +292,8 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .tabbar button[aria-current="page"]{color:var(--ink)}
   .tabbar button[aria-current="page"] .ic{background:var(--y);color:#101418}
-  #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(78px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;max-width:none;margin:0;font-size:14.5px;padding:6px 6px 6px 14px}
+  #toast button{min-height:38px;padding:0 14px;flex:none}
 }
 @media(max-width:600px){
   #riep .btns button{flex:1 1 100%;justify-content:center}
