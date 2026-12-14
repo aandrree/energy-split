@@ -1079,7 +1079,7 @@ const fraRender=()=>{
   let h='<table class="aq"><thead><tr><th>Mese</th><th>Giorni da te</th><th>Di cui da solo</th><th>Paga lui (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
   for(const m of L){const x=fraEur(m),e=x.e,f=fraF(m);tE+=e;
     h+='<tr><td>'+esc(cap(MESI[+m.slice(5)-1]))+(m<S.inizio?'<small>prima di quando ci sei: non conta</small>':'')+'</td><td>'+fraDays(m)+'</td><td>'+(fraSolo(m)||'—')+'</td><td>'+(e>0.005?'<b>'+esc(eu.format(e))+'</b>':'—')+
-      (x.aq>0.005?'<small>di cui acqua '+esc(eu.format(x.aq))+'</small>':'')+'<small>'+esc(n0.format(f*100))+'% della casa giù per gas e luce</small></td>'+
+      (x.aq>0.005?'<small>di cui acqua '+esc(eu.format(x.aq))+'</small>':'')+'<small>'+esc(n0.format(f*100))+'% della casa giù</small></td>'+
       '<td><div class="acts"><button type="button" class="g" data-fr="ed" data-m="'+m+'">Modifica</button><button type="button" class="g" data-fr="del" data-m="'+m+'">Elimina</button></div></td></tr>'}
   if(L.length>1)h+='<tr><th>Totale</th><th>'+L.reduce((a,m)=>a+fraDays(m),0)+'</th><th>'+L.reduce((a,m)=>a+fraSolo(m),0)+'</th><th>'+(tE>0.005?esc(eu.format(tE)):'—')+'</th><th></th></tr>';
   $('frt').innerHTML=h+'</tbody></table>'};
