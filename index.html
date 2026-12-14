@@ -321,7 +321,6 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 <section class="band" id="bollette"><div class="wrap">
   <h2>Bollette da quando ci sei anche tu</h2>
   <p class="sub">Tutta la casa insieme, e come si divide ogni mese tra te e i tuoi genitori.</p>
-  <div class="figs" id="tot"></div>
   <div class="ynav" id="ynav-sh"></div>
   <div id="cond"></div>
   <details class="conto agg" id="aggiuntive"><summary>Impostazioni aggiuntive<small>Per rendere la divisione più precisa.</small></summary>
@@ -1222,7 +1221,6 @@ const render=()=>{
 
   const AN={gas:anomalie('gas'),luce:anomalie('luce')};
   // schede dei mesi da quando ci sei
-  let tT=0,tP=0,tB=0,ok=0;
   const shAll=shMonths(),ysh=yearNav('sh',shAll),cards=[];
   for(const m of shAll.slice().reverse()){
     const I=info(m),me=esc(m),fd=fraDays(m),fk=1-fraF(m);
@@ -1234,7 +1232,6 @@ const render=()=>{
     const WE=WA.reduce((a,x)=>a+x.b.euro,0),WM=WA.reduce((a,x)=>a+(x.b.mc||0),0);
     if(WA.length)P.acqua={tu:WA.reduce((a,x)=>a+x.r.tu,0),gen:WA.reduce((a,x)=>a+x.r.su,0),fra:WA.reduce((a,x)=>a+x.r.fra,0)};
     const sumK=k=>['gas','luce','acqua'].reduce((a,t)=>a+(P[t]?P[t][k]:0),0),any=!!(P.gas||P.luce||P.acqua),hasW=!!P.acqua,fraW=hasW&&P.acqua.fra>0.005;
-    if(any){ok++;tT+=sumK('tu');tP+=sumK('gen');tB+=sumK('fra')}
     if(m.slice(0,4)!==ysh) continue;
     const nd={gas:I.gb&&!I.gr?I.gb.euro:0,luce:I.lb&&!I.lr?I.lb.euro+(I.lb.canone||0):0},ndT=nd.gas+nd.luce;
     const E=x=>esc(eu.format(x)),cell=(t,k)=>P[t]&&!(k==='fra'&&P[t][k]<0.005)?E(P[t][k]):'—';
@@ -1269,7 +1266,6 @@ const render=()=>{
       </div></article>`);
   }
   $('cond').innerHTML=cards.length?cards.join(''):'<p class="sub">Ancora nessuna bolletta da '+esc(lab(S.inizio))+' in poi.</p>';
-  $('tot').innerHTML=ok?`<div class="fig"><b class="y">${esc(eu.format(tT))}</b><span>tu in totale</span></div><div class="fig"><b>${esc(eu.format(tP))}</b><span>i tuoi genitori</span></div>${tB>0?`<div class="fig"><b>${esc(eu.format(tB))}</b><span>tuo fratello</span></div>`:''}<div class="fig"><b>${esc(n0.format(tT/(tT+tP+tB)*100))}%</b><span>la tua quota sul totale</span></div>`:'';
 
   // tabella di riferimento
   const refAll=refMonths(),yref=yearNav('ref',refAll),refM=refAll.filter(m=>m.slice(0,4)===yref).reverse();
