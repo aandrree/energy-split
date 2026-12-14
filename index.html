@@ -1368,7 +1368,7 @@ const svuota=()=>{for(const id of ['f-smc','f-eur','f-kwh','f-leur'])$(id).value
 const applica=x=>{const {m,g,l}=x;FB=null;
   Y[m>=S.inizio?'sh':'ref']=m.slice(0,4);
   if(g)S.bills[m]=g;if(l)S.luce[m]=l;commit();
-  say('Salvato per '+lab(m)+': '+[g&&'gas',l&&('luce'+(l.canone?' (di cui canone TV '+eu.format(l.canone)+', alla casa su)':''))].filter(Boolean).join(', ')+'.');
+  say('Salvato per '+lab(m)+': '+[g&&'gas',l&&'luce'].filter(Boolean).join(', ')+'.');
   svuota()};
 $('fb').addEventListener('submit',e=>{
   e.preventDefault();FB=null;
@@ -1385,7 +1385,7 @@ $('fb').addEventListener('submit',e=>{
     const o=S.luce[m];let c=o?(o.canone||0):canAuto(m);if(c>b)c=0;
 l={mese:m,kwh:a,euro:Math.round((b-c)*100)/100,canone:c,escludi:o?!!o.escludi:false,ok:o&&o.kwh===a?!!o.ok:false}}
   // il mese c'è già? mostra cosa cambia e chiedi prima di sovrascrivere
-  const fG=b=>n1.format(b.smc)+' smc, '+eu.format(b.euro),fL=b=>n0.format(b.kwh)+' kWh, '+eu.format(b.euro+(b.canone||0))+(b.canone?' di cui canone TV '+eu.format(b.canone):''),cambia=[],uguali=[];
+  const fG=b=>n1.format(b.smc)+' smc, '+eu.format(b.euro),fL=b=>n0.format(b.kwh)+' kWh, '+eu.format(b.euro+(b.canone||0)),cambia=[],uguali=[];
   if(g){const o=S.bills[m];if(o){if(Math.abs(o.smc-g.smc)<1e-9&&Math.abs(o.euro-g.euro)<0.005){g=null;uguali.push('gas')}else cambia.push('Gas: ora '+fG(o)+(o.pdf?' (dal PDF)':'')+' → '+fG(g))}}
   if(l){const o=S.luce[m];if(o){if(Math.abs(o.kwh-l.kwh)<1e-9&&Math.abs(o.euro-l.euro)<0.005&&Math.abs((o.canone||0)-l.canone)<0.005){l=null;uguali.push('luce')}else cambia.push('Luce: ora '+fL(o)+(o.pdf?' (dal PDF)':'')+' → '+fL(l))}}
   if(!g&&!l){svuota();return say(cap(lab(m))+' è già salvato con questi stessi numeri: non cambia niente.')}
