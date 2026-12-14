@@ -1239,8 +1239,9 @@ const render=()=>{
     const totB=(I.gb?I.gb.euro:0)+(I.lb?I.lb.euro+(I.lb.canone||0):0)+WE;
     const G=gg(m);
     let det='';
-    if(I.gb) det+=`<p class="sm">Gas: ${I.gr?`casa giù ${esc(n0.format(I.gr.tu))} smc (${esc(n0.format(I.gr.pc))}%), casa su ${esc(n0.format(I.gr.par))} smc · `:''}${G==null?'gradi giorno in arrivo':G===0?'mese estivo':esc(n0.format(G))+' gradi giorno'}.</p>`+(I.gr?notaGas(m,'sm'):'');
-    if(I.lr) det+=`<p class="sm">Luce: casa giù ${esc(n0.format(I.lr.tu))} kWh (${esc(n0.format(I.lr.pc))}%), casa su ${esc(n0.format(I.lr.par))} kWh.</p>`+notaLuce(m,'sm');
+    if(I.gb){const ggT=G==null?'gradi giorno in arrivo':G===0?'mese estivo':esc(n0.format(G))+' gradi giorno';
+      det+=`<p class="sm">Gas: ${I.gr?`casa giù ${esc(n0.format(I.gr.tu))} smc (${esc(n0.format(I.gr.pc))}%), casa su ${esc(n0.format(I.gr.par))} smc (${ggT})`:ggT}.</p>`}
+    if(I.lr) det+=`<p class="sm">Luce: casa giù ${esc(n0.format(I.lr.tu))} kWh (${esc(n0.format(I.lr.pc))}%), casa su ${esc(n0.format(I.lr.par))} kWh.</p>`;
     if(I.lb&&I.lb.canone) det+=`<p class="sm">Canone TV ${E(I.lb.canone)}: non si divide, lo pagano i tuoi genitori.</p>`;
     const cW=k=>hasW?`<td>${cell('acqua',k)}</td>`:'';
     const rowP=(cls,dot,name,k)=>`<tr${cls?' class="'+cls+'"':''}><th><i class="dot ${dot}"></i>${name}</th><td>${cell('gas',k)}</td><td>${cell('luce',k)}</td>${cW(k)}<td>${any?E(sumK(k)):'—'}</td></tr>`;
