@@ -199,6 +199,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .seg[hidden]{display:none}
 .aleg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .aleg:empty{display:none}
+.aleg .li{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--sl);min-height:30px;margin-right:12px}
 .aleg button{gap:8px;min-height:40px}
 .aleg button[aria-pressed="false"]{color:var(--sl);text-decoration:line-through}
 .aleg button[aria-pressed="false"] .lk{opacity:.3}
@@ -227,6 +228,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .atab{margin-top:12px}
 .rec{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
 .rec h3{font-size:20px;margin:0 0 4px}
+.rnote{font-size:14px;margin-top:12px}
 .rtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
 .rt{background:var(--soft);border-radius:14px;padding:14px 16px}
 .rt .k{color:var(--sl);font-size:13.5px;font-weight:700}
@@ -445,8 +447,8 @@ table.ry td small.dn{color:light-dark(#0a7a32,#6fdc8c)}
   <p class="sub" id="asub"></p>
   <div class="actl" id="actl">
     <div class="seg" role="group" aria-label="Cosa mostrare"><button type="button" class="g" data-a="k" data-v="q">Consumo</button><button type="button" class="g" data-a="k" data-v="e">Spesa in €</button><button type="button" class="g" data-a="k" data-v="p">Prezzo</button></div>
-    <div class="seg" role="group" aria-label="Gas o luce"><button type="button" class="g" data-a="t" data-v="gas">Gas</button><button type="button" class="g" data-a="t" data-v="luce">Luce</button></div>
-    <div class="seg" role="group" aria-label="Vista"><button type="button" class="g" data-a="v" data-v="mesi">Mese per mese</button><button type="button" class="g" data-a="v" data-v="anni">Anni a confronto</button><button type="button" class="g" data-a="v" data-v="anno">Anno per anno</button></div>
+    <div class="seg" role="group" aria-label="Gas o luce"><button type="button" class="g" data-a="t" data-v="gas">Gas</button><button type="button" class="g" data-a="t" data-v="luce">Luce</button><button type="button" class="g" data-a="t" data-v="acqua">Acqua</button></div>
+    <div class="seg" role="group" aria-label="Vista" id="aview"><button type="button" class="g" data-a="v" data-v="mesi">Mese per mese</button><button type="button" class="g" data-a="v" data-v="anni">Anni a confronto</button><button type="button" class="g" data-a="v" data-v="anno">Anno per anno</button></div>
     <div class="arng" role="group" aria-label="Periodo" id="arng"><label>Dal <select id="ada"></select></label><label>al <select id="aal"></select></label></div>
   </div>
   <div class="aleg" id="aleg"></div>
@@ -1032,7 +1034,8 @@ const barChart=(host,W,o)=>{
 const disegnaAndamento=()=>{
   const host=$('ach');if(!host)return;recRender();
   for(const b of document.querySelectorAll('#actl [data-a]')){const on=String(A[b.dataset.a])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
-  $('arng').hidden=A.v==='anni';
+  $('aview').hidden=A.t==='acqua';$('arng').hidden=A.v==='anni'||A.t==='acqua';
+  if(A.t==='acqua'){aqStat();return}
   const t=A.t,K=A.k,del=t==='gas'?'del gas':'della luce',val={};
   // K: q consumo, e spesa (totale della bolletta), p prezzo (euro della bolletta ÷ consumo, canone TV escluso)
   const u=K==='q'?U(t):K==='e'?'€':'€/'+U(t),dp=K==='p'?(t==='gas'?2:3):0;
@@ -1059,16 +1062,19 @@ const disegnaAndamento=()=>{
     let first=-1;for(let i=0;i<n;i++)if(on(i)){first=i;break}
     const lbl0=first<0||first*px>=44;
     $('asub').textContent=COSA+' '+del+' di ogni mese, in '+u+'.'+nota;
+    // la tua parte (casa giù), dai mesi con le due case
+    const giu=M.map(m=>{if(K==='p'||m<S.inizio||val[m]==null)return null;const r=rec(t,store(t)[m]);return r?(K==='q'?r.tu:r.eTu):null});
+    if(giu.some(v=>v!=null))$('aleg').innerHTML='<span class="li"><i class="lk" style="--c:var(--c1)"></i>Bolletta intera</span><span class="li"><i class="lk" style="--c:var(--c2)"></i>Casa giù (la tua parte)</span>';
     lineChart(host,W,{n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(fine)+'. I numeri sono nella tabella qui sotto.',
       tick:i=>{const lab0=i===0&&lbl0;if(!on(i)&&!lab0)return null;const yr=M[i].slice(5)==='01'||i===0||(i===first&&!lbl0);return [AB3[+M[i].slice(5)-1],yr?M[i].slice(0,4):'']},
       ref:S.inizio>start&&S.inizio<=fine?{i:M.indexOf(S.inizio),label:'da qui anche tu'}:null,
-      series:[{col:'var(--c1)',v:M.map(m=>val[m]??null)}],
+      series:[{col:'var(--c1)',v:M.map(m=>val[m]??null)}].concat(giu.some(v=>v!=null)?[{col:'var(--c2)',v:giu}]:[]),
       tip:i=>{const m=M[i],v=val[m],rows=[];
         if(v==null)return {h:cap(lab(m)),rows:[{s:'nessuna bolletta'}]};
         rows.push({col:'var(--c1)',v:F(v),s:K==='p'?'prezzo medio':m>=S.inizio?'le due case':K==='q'?'consumo':'bolletta'});
         const b=store(t)[m];
         if(K==='p'){rows.push({v:(t==='gas'?n1:n0).format(Q(t,b))+' '+U(t),s:'consumo'});rows.push({v:eu.format(b.euro),s:'spesa'+(b.canone?' senza canone TV':'')})}
-        else if(m>=S.inizio){const r=rec(t,b);if(r){rows.push({v:K==='q'?n0.format(r.tu)+' '+u:eu0.format(r.eTu),s:'casa giù'});rows.push({v:K==='q'?n0.format(r.par)+' '+u:eu0.format(r.ePar+(b.canone||0)),s:'casa su'})}}
+        else if(m>=S.inizio){const r=rec(t,b);if(r){rows.push({col:'var(--c2)',v:K==='q'?n0.format(r.tu)+' '+u:eu0.format(r.eTu),s:'casa giù'});rows.push({v:K==='q'?n0.format(r.par)+' '+u:eu0.format(r.ePar+(b.canone||0)),s:'casa su'})}}
         else if(b.escludi)rows.push({s:'fuori dal calcolo'});
         return {h:cap(lab(m)),rows}}});
   } else if(A.v==='anni'){
@@ -1094,9 +1100,27 @@ const disegnaAndamento=()=>{
   $('atab').innerHTML='<p class="sub">In '+esc(u)+'.</p>'+h;
 };
 
+// ---- acqua nelle statistiche: una barra per bolletta, nel mese in cui finisce ----
+const aqBills=()=>Object.values(S.acqua).filter(b=>okD(b.da)&&okD(b.a)&&(b.euro>0||b.mc>0)).sort((x,y)=>x.a<y.a?-1:1);
+const aqStat=()=>{const host=$('ach'),K=A.k;host.textContent='';$('aleg').textContent='';$('atab').textContent='';
+  for(const b of document.querySelectorAll('#actl [data-a]')){const on=String(A[b.dataset.a])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
+  const L=aqBills();if(!L.length){$('asub').textContent='Nessuna bolletta dell\'acqua ancora: compariranno qui quando le aggiungi.';return}
+  const u=K==='q'?'m³':K==='e'?'€':'€/m³',v=b=>K==='q'?(b.mc||0):K==='e'?b.euro:(b.mc>0?b.euro/b.mc:0);
+  const LL=K==='p'?L.filter(b=>b.mc>0&&b.euro>0):K==='q'?L.filter(b=>b.mc>0):L.filter(b=>b.euro>0);
+  if(!LL.length){$('asub').textContent='Nelle bollette dell\'acqua mancano i '+(K==='e'?'euro':'metri cubi')+'.';return}
+  const fm=x=>K==='e'?eu0.format(x):K==='p'?n2.format(x):n0.format(x),fu=x=>K==='e'?eu.format(x):fm(x)+' '+u;
+  $('asub').textContent=(K==='q'?'Consumo':K==='e'?'Spesa':'Prezzo')+' di ogni bolletta dell\'acqua, in '+u+'. Sotto ogni barra il mese in cui finisce.';
+  const W=Math.max(320,Math.floor(host.clientWidth||600));
+  barChart(host,W,{label:'Acqua, una barra per bolletta. I numeri sono nella tabella qui sotto.',bars:LL.map(b=>{const g=ggTra(b.da,b.a),rows=[{col:'var(--c1)',v:fu(v(b)),s:K==='p'?'al metro cubo':K==='q'?'consumo':'spesa'},{v:g+' giorni',s:'periodo'}];
+    if(K!=='q'&&b.mc>0)rows.push({v:n0.format(b.mc)+' m³',s:'consumo'});if(K!=='e'&&b.euro>0)rows.push({v:eu.format(b.euro),s:'spesa'});if(b.mc>0)rows.push({v:n0.format(b.mc*1000/g)+' litri',s:'al giorno'});
+    return {label:AB3[+b.a.slice(5,7)-1],sub:b.a.slice(0,4),v:v(b),txt:fm(v(b)),tip:{h:aqPer(b),rows}}})});
+  let h='<table><thead><tr><th>Periodo</th><th>Giorni</th><th>m³</th><th>Litri al giorno</th><th>Spesa</th><th>€/m³</th></tr></thead><tbody>';
+  for(const b of L.slice().reverse()){const g=ggTra(b.da,b.a);h+='<tr><td>'+esc(aqPer(b))+'</td><td>'+g+'</td><td>'+(b.mc>0?esc(n0.format(b.mc)):'—')+'</td><td>'+(b.mc>0?esc(n0.format(b.mc*1000/g)):'—')+'</td><td>'+(b.euro>0?esc(eu.format(b.euro)):'—')+'</td><td>'+(b.mc>0&&b.euro>0?esc(n2.format(b.euro/b.mc)):'—')+'</td></tr>'}
+  $('atab').innerHTML=h+'</tbody></table>'};
+
 // ---- record: mese più alto e più basso di ogni anno, e i record di sempre (solo consumo) ----
 const recRender=()=>{
-  const box=$('rec');if(!box)return;const t=A.t,u=U(t),nq=n0,del=t==='gas'?'del gas':'della luce';
+  const box=$('rec');if(!box)return;if(A.t==='acqua'){recAcqua(box);return}const t=A.t,u=U(t),nq=n0,del=t==='gas'?'del gas':'della luce';
   const L=list(t);if(!L.length){box.innerHTML='';return}
   const F=v=>nq.format(v)+' '+u,ML=m=>MESI[+m.slice(5)-1];
   const ys=[...new Set(L.map(b=>b.mese.slice(0,4)))].sort(),Y={};
@@ -1107,7 +1131,9 @@ const recRender=()=>{
   const full=ys.filter(y=>Y[y].n===12),yb=(full.length?full:ys).reduce((a,y)=>Y[y].tot>Y[a].tot?y:a,(full.length?full:ys)[0]);
   // confronto con l'anno prima sugli stessi mesi
   const conf=y=>{const p=String(+y-1);if(!Y[p])return null;const mm=[...Y[y].mm];if(!mm.every(k=>Y[p].mm.has(k)))return null;
-    const a=Y[y].tot,b=Y[p].bb.filter(x=>Y[y].mm.has(x.mese.slice(5))).reduce((s,x)=>s+Q(t,x),0);if(!(b>0))return null;return {d:(a-b)/b,p,parz:Y[y].n<12}};
+    const a=Y[y].tot,b=Y[p].bb.filter(x=>Y[y].mm.has(x.mese.slice(5))).reduce((s,x)=>s+Q(t,x),0);if(!(b>0))return null;
+    let gy=0,gp=0;if(t==='gas')for(const k of mm){const x=gg(y+'-'+k),z=gg(p+'-'+k);if(x==null||z==null){gy=gp=0;break}gy+=x;gp+=z}
+    return {d:(a-b)/b,p,parz:Y[y].n<12,dg:gp>0?(gy-gp)/gp:null}};
   const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
   const vu=v=>esc(nq.format(v))+' <small>'+esc(u)+'</small>';
   let h='<h3>Record '+esc(del)+'</h3><p class="sub">Consumo di ogni mese, in '+esc(u)+'.'+(S.inizio.slice(0,4)<=ys[ys.length-1]?' Da '+esc(lab(S.inizio))+' sono le due case insieme.':'')+'</p>';
@@ -1116,12 +1142,27 @@ const recRender=()=>{
     (car?tile('Bolletta più cara',esc(eu0.format(car.euro+(car.canone||0))),cap(lab(car.mese))):'')+'</div>';
   h+='<div class="scroll"><table class="ry"><thead><tr><th>Anno</th><th>Mese più alto</th><th>Mese più basso</th><th>Totale</th></tr></thead><tbody>';
   for(const y of ys.slice().reverse()){const o=Y[y],c=conf(y);
-    const pari=c&&Math.abs(c.d)<0.005,cc=c?'<small class="'+(pari?'':c.d>0?'up':'dn')+'">'+(pari?'come il '+esc(c.p):(c.d>0?'+':'−')+esc(n0.format(Math.abs(c.d*100)))+'% sul '+esc(c.p))+(c.parz?', stessi mesi':'')+'</small>':'';
+    const pari=c&&Math.abs(c.d)<0.005,cc=c?'<small class="'+(pari?'':c.d>0?'up':'dn')+'">'+(pari?'come il '+esc(c.p):(c.d>0?'+':'−')+esc(n0.format(Math.abs(c.d*100)))+'% sul '+esc(c.p))+(c.parz?', stessi mesi':'')+'</small>'+(c.dg==null?'':'<small>'+(Math.abs(c.dg)<0.03?'freddo simile':c.dg>0?'più freddo del '+esc(n0.format(c.dg*100))+'%':'più mite del '+esc(n0.format(-c.dg*100))+'%')+'</small>'):'';
     h+='<tr><td><b>'+esc(y)+'</b>'+(o.n<12?'<small>'+o.n+(o.n===1?' mese':' mesi')+'</small>':'')+'</td>'+
       '<td><b>'+esc(F(Q(t,o.hi)))+'</b>'+(o.hi===hi?'<span class="star">record</span>':'')+'<small>'+esc(ML(o.hi.mese))+'</small></td>'+
       '<td>'+esc(F(Q(t,o.lo)))+'<small>'+esc(ML(o.lo.mese))+'</small></td>'+
       '<td><b>'+esc(F(o.tot))+'</b>'+cc+'</td></tr>'}
-  box.innerHTML=h+'</tbody></table></div>'};
+  box.innerHTML=h+'</tbody></table></div>'+(t==='gas'?'<p class="sub rnote">Più freddo o più mite: quanto ha fatto freddo a Milano negli stessi mesi rispetto all\'anno prima, misurato con i gradi giorno. Con un inverno più freddo è normale consumare più gas.</p>':'')};
+const recAcqua=box=>{const L=aqBills();if(!L.length){box.innerHTML='';return}
+  const M=L.filter(b=>b.mc>0),E=L.filter(b=>b.euro>0),per=b=>aqPer(b);
+  const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
+  let h='<h3>Record dell\'acqua</h3><p class="sub">Ogni bolletta copre un periodo diverso: per confrontarle conta il consumo al giorno.</p><div class="rtl">';
+  if(M.length){const lg=b=>b.mc*1000/ggTra(b.da,b.a),hi=M.reduce((a,b)=>lg(b)>lg(a)?b:a),lo=M.reduce((a,b)=>lg(b)<lg(a)?b:a),
+      tot=M.reduce((s,b)=>s+b.mc*1000,0)/M.reduce((s,b)=>s+ggTra(b.da,b.a),0);
+    h+=tile('Media al giorno',esc(n0.format(tot))+' <small>litri</small>','su '+M.length+(M.length===1?' bolletta':' bollette'),'top');
+    if(M.length>1)h+=tile('Periodo con più consumo',esc(n0.format(lg(hi)))+' <small>litri/giorno</small>',per(hi))+tile('Periodo con meno consumo',esc(n0.format(lg(lo)))+' <small>litri/giorno</small>',per(lo))}
+  if(E.length){const car=E.reduce((a,b)=>b.euro>a.euro?b:a);h+=tile('Bolletta più cara',esc(eu0.format(car.euro)),per(car))}
+  h+='</div>';
+  const ys=[...new Set(L.map(b=>b.a.slice(0,4)))].sort().reverse();
+  h+='<div class="scroll"><table class="ry"><thead><tr><th>Anno</th><th>Bollette</th><th>Consumo</th><th>Spesa</th></tr></thead><tbody>';
+  for(const y of ys){const bb=L.filter(b=>b.a.slice(0,4)===y),mc=bb.reduce((s,b)=>s+(b.mc||0),0),eur=bb.reduce((s,b)=>s+(b.euro||0),0);
+    h+='<tr><td><b>'+esc(y)+'</b></td><td>'+bb.length+'</td><td><b>'+(mc>0?esc(n0.format(mc))+' m³':'—')+'</b></td><td>'+(eur>0?esc(eu0.format(eur)):'—')+'</td></tr>'}
+  box.innerHTML=h+'</tbody></table></div><p class="sub rnote">Ogni bolletta conta nell\'anno in cui finisce il periodo.</p>'};
 
 // ---- tuo fratello: i mesi si aggiungono dal modulo, lo storico va per anno ----
 const fraMonths=()=>Object.keys(S.fra).filter(m=>S.fra[m]>0).sort();
