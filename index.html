@@ -94,7 +94,7 @@ section[id],#riep,#stima{scroll-margin-top:58px}
 .lst .it{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 .lst .it input{min-width:0}.lst .it .nm{flex:1 1 100px}.lst .it .q{width:84px;flex:none}.lst .it .mo{width:180px;flex:none}
 .lst .it label{font-size:14px;color:var(--sl);display:flex;align-items:center;gap:6px;margin:0}
-.lst select,#fpers select{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;max-width:100%}
+.lst select,#fpers select,select.sel{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;max-width:100%}
 .lst .it .x{margin-left:auto}
 .ospsel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.ospsel:empty{display:none}
 .ospsel button.on{background:var(--y);color:#101418;border-color:var(--y)}
@@ -531,6 +531,9 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="lst" id="c-pers"></div>
     <form id="fpers" class="cerca" novalidate><input id="c-pn" autocomplete="off" placeholder="es. tua moglie" aria-label="Nome" maxlength="40"><select id="c-pt" aria-label="Come"><option value="fisso">Vive con te</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>
     <p class="sub" style="margin-top:8px"><b>Vive con te</b>: la tua parte si divide in parti uguali, dal mese che scegli. <b>A giorni</b>: chi passa da te ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
+    <h3 style="margin-top:18px;font-size:16px">Chi paga le bollette</h3>
+    <div class="f"><div><label for="c-resp">Chi paga il fornitore</label><select id="c-resp" class="sel"></select></div></div>
+    <p class="sub" style="margin-top:8px">Gli altri gli danno la loro parte: il riepilogo ti dice quanto devi dare tu, o quanto ti devono.</p>
     <div class="msg sub" id="cnmsg" aria-live="polite"></div>
     </div>
     <h3 style="margin-top:24px">Città</h3>
@@ -773,7 +776,7 @@ const GC0={"2021-06":96,"2021-07":84,"2021-08":80,"2021-09":27,"2022-05":27,"202
 const SEED=[];
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const TT=['gas','luce'];
-const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:'i tuoi genitori',casaT:'la casa giù',casaA:'la casa su'};
+const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:'i tuoi genitori',casaT:'la casa giù',casaA:'la casa su',resp:'al'};
 const OSP0=[{id:'fra',nome:'tuo fratello',tipo:'giorni'}];
 const SP0=(fr=300,mie={g:5,l:50})=>[{id:'frigo',nome:'Frigorifero della casa giù',t:'luce',q:fr,per:'anno',verso:'tuo'},{id:'mieg',nome:"Le tue docce e l'acqua calda di quando vivevi su",t:'gas',q:mie.g,per:'mese',verso:'tuo'},{id:'miel',nome:'I tuoi consumi di luce di quando vivevi su',t:'luce',q:mie.l,per:'mese',verso:'tuo'}];
 const cfgNuova=()=>JSON.parse(JSON.stringify(CFG0));
@@ -840,6 +843,9 @@ const mio=k=>xmio(NMX(k));
 // case: «casa giù» e «casa su» senza articolo, per le etichette
 const hT=()=>xb(S.cfg.casaT).toLowerCase(),hA=()=>xb(S.cfg.casaA).toLowerCase();
 const PERC=()=>S.cfg.metodo==='perc';
+// chi paga le bollette al fornitore: l'altra casa ('al'), tu ('tu') o una persona della tua casa; gli altri gli danno la loro parte
+const RESP=()=>{const r=S.cfg.resp;return r==='tu'?'tu':r!=='al'&&S.osp.some(p=>p.id===r)?r:'al'};
+const respN=()=>{const r=RESP();return r==='al'?nn('al'):r==='tu'?'tu':S.osp.find(p=>p.id===r).nome};
 const svgL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const svgR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
@@ -867,7 +873,7 @@ const clean=o=>{
   const frig=o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300,mieC=mieClean(o&&o.mie);
   return {cfg:cfgClean(o&&o.cfg),tm:tmClean(o&&o.tm),osp:ospClean(o&&o.osp,o&&o.cfg),gio:gioClean(o&&o.gio,31),gioS:gioClean(o&&o.gioS,31),sp:spClean(o&&o.sp,frig,mieC,!!o&&(o.frigo!=null||o.mie!=null)),bills,luce,gg:g,inizio:o&&okM(o.inizio)?o.inizio:'2026-11',backup:o&&typeof o.backup==='string'?o.backup:'',bkSig:o&&typeof o.bkSig==='string'?o.bkSig:'',sto,stoL,fra,fraS,acqua:aqClean(o&&o.acqua),mie:mieClean(o&&o.mie),pag:pagClean(o&&o.pag),pers:persClean(o&&o.pers),gc:gcl,frigo:o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300};
 };
-const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;
+const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typeof c.resp==='string'&&/^[a-z0-9]{1,12}$/.test(c.resp))o.resp=c.resp;
   if(c.modo==='raccolta')o.modo='raccolta';if(c.metodo==='perc')o.metodo='perc';if(Number.isFinite(+c.perc)&&+c.perc>=0&&+c.perc<=100&&c.perc!==''&&c.perc!=null)o.perc=Math.round(+c.perc*10)/10;
   for(const k of ['casaT','casaA'])if(typeof c[k]==='string'&&c[k].trim())o[k]=c[k].trim().replace(/\s+/g,' ').slice(0,40);for(const k of ['gas','luce','acqua'])if(c[k]===false)o[k]=false;if(!o.gas&&!o.luce)o.gas=true;
   const ci=c.citta;if(ci&&typeof ci==='object'&&typeof ci.n==='string'&&ci.n.trim()&&Number.isFinite(+ci.lat)&&Number.isFinite(+ci.lon)&&Math.abs(+ci.lat)<=90&&Math.abs(+ci.lon)<=180)o.citta={n:ci.n.trim().slice(0,60),lat:+ci.lat,lon:+ci.lon};
@@ -1421,6 +1427,10 @@ const rpTesto=m=>{const c=conto(m),E=x=>eu.format(x);let t=cap(hT())+' – '+lab
   const p=S.pag[m];let gia=0;
   for(const x of c.v){const vp=vocePag(m,x);if(vp&&vp.k==='ok')gia+=x.e;t+=(x.t==='acqua'?'Acqua ('+x.det+')':x.nome)+': '+E(x.e)+(x.t==='acqua'?'':' ('+x.det+')')+(vp&&vp.k==='ok'?' – già pagato':'')+'\n'}
   t+='Totale: '+E(c.tu);if(p&&p.v&&gia>0.005&&c.tu-gia>0.005)t+='\nGià pagato: '+E(gia)+' – da dare ora: '+E(c.tu-gia);for(const p of altri(m,c))t+='\n'+cap(xmio(p.nome))+': '+E(c.alt[p.id])+' ('+gTxt(p,m,true)+')';
+  const RS=RESP();
+  if(RS==='tu'){t=cap(hT())+' – '+lab(m)+'\nLe bollette le pago io. Le vostre parti:';
+    if(c.gen>0.005)t+='\n'+cap(xmio(nn('al')))+': '+E(c.gen);for(const p of altri(m,c))t+='\n'+cap(xmio(p.nome))+': '+E(c.alt[p.id])+' ('+gTxt(p,m,true)+')'}
+  else t+='\nDa dare '+xp('a',xmio(respN()))+'.';
   if(c.manca.length)t+='\n'+c.manca.join(' ');return t};
 const copiaTesto=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){
   const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
@@ -1428,17 +1438,20 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   if(!ms.length){el.innerHTML='<div><h2>Quanto devi pagare</h2><p class="sub" style="margin-top:8px">Comparirà con la prima bolletta da '+esc(lab(S.inizio))+' in poi.</p></div>';return}
   if(RP&&!ms.includes(RP))RP=null;
   const m=RP||rpDef(ms),i=ms.indexOf(m),c=conto(m),st=statoPag(m,c.tu,c);
-  let L=`<div class="rph"><h2>Quanto devi pagare</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
-  L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p>`;
+  const RS=RESP(),io=RS==='tu',rn=respN(),dov=io?c.gen+Object.values(c.alt).reduce((a,x)=>a+x,0):c.tu;
+  let L=`<div class="rph"><h2>${io?'Quanto ti devono':'Quanto devi pagare'}</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
+  if(io)L+=`<div class="rpk">${E(dov)}</div><p class="sm sub">Le bollette le paghi tu: ognuno ti dà la sua parte.</p>`;
+  else L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p><p class="sm sub">Da dare ${esc(xp('a',rn))}, che ${xpl(rn)?'pagano':'paga'} le bollette.</p>`;
+  if(!io)
   if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>{const vp=vocePag(m,x);return `<li><span>${esc(x.nome)}${vp?`<span class="tg ${vp.k}">${vp.k==='ok'?'✓ ':''}${esc(vp.txt)}</span>`:''}<small>${esc(x.det)}</small></span><b>${E(x.e)}</b></li>`}).join('')+'</ul>';
   // chi paga le bollette del mese: tu, chi vive con te, gli ospiti, e la parte dell'altra casa
   {const ps=altri(m,c).sort((a,b)=>(a.tipo==='fisso'?0:1)-(b.tipo==='fisso'?0:1)),tot=c.tu+ps.reduce((a,p)=>a+c.alt[p.id],0)+c.gen,ri=(n,d,v,k)=>`<li${k?' class="'+k+'"':''}><span>${esc(n)}${d?`<small>${esc(d)}</small>`:''}</span><b>${E(v)}</b></li>`;
-    if(c.v.length&&(ps.length||c.gen>0.005))L+='<div class="rpc"><h3>Chi paga le bollette di '+esc(lab(m))+'</h3><ul class="rpl">'+ri('Tu','la tua parte',c.tu)+
-      ps.map(p=>ri(cap(p.nome),gTxt(p,m),c.alt[p.id])).join('')+
-      ri(cap(nn('al')),vb('al','la sua parte','la loro parte')+' ('+hA()+')',c.gen)+ri('Totale','tutte le bollette del mese',tot,'tot')+'</ul></div>'}
+    if(c.v.length&&(ps.length||c.gen>0.005))L+='<div class="rpc"><h3>Chi paga le bollette di '+esc(lab(m))+'</h3><ul class="rpl">'+ri('Tu','la tua parte'+(io?' · paghi le bollette':''),c.tu)+
+      ps.map(p=>ri(cap(p.nome),gTxt(p,m)+(RS===p.id?' · '+(xpl(p.nome)?'pagano':'paga')+' le bollette':''),c.alt[p.id])).join('')+
+      ri(cap(nn('al')),vb('al','la sua parte','la loro parte')+' ('+hA()+')'+(RS==='al'?' · '+(plur('al')?'pagano':'paga')+' le bollette':''),c.gen)+ri('Totale','tutte le bollette del mese',tot,'tot')+'</ul></div>'}
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
-  const nulla=c.tu<0.005&&!S.pag[m];
-  L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]?'<button type="button" class="g" data-rp="unpag">Segna da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
+  const nulla=io||c.tu<0.005&&!S.pag[m];
+  L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]&&!io?'<button type="button" class="g" data-rp="unpag">Segna da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
   // saldo di tutti i mesi
   let saldo=0;const aperti=[];
   for(const x of ms){const cx=conto(x),p=S.pag[x],d=p?cx.tu-p.e:cx.tu;if(Math.abs(d)>=0.5){saldo+=d;aperti.push(x)}}
@@ -1448,7 +1461,7 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   else if(saldo<=-0.5)R+=`<p class="pari">Hai dato ${E(-saldo)} in più.</p>`;
   else R+='<p class="pari"><span aria-hidden="true">✓ </span>Sei in pari.</p>';
   R+='</div>';
-  el.classList.toggle('solo',doppio);el.innerHTML='<div>'+L+'</div>'+(doppio?'':R)};
+  el.classList.toggle('solo',doppio||io);el.innerHTML='<div>'+L+'</div>'+(doppio||io?'':R)};
 $('riep').addEventListener('click',async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const ms=rpMonths(),m=RP&&ms.includes(RP)?RP:rpDef(ms),a=b.dataset.rp;
   if(a==='-1'||a==='1'){const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(m)+(+a)));RP=ms[i];riepRender();
     ($('riep').querySelector(`[data-rp="${a}"]:not([disabled])`)||$('riep').querySelector('.rpn button:not([disabled])'))?.focus();return}
@@ -1516,6 +1529,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   B.classList.toggle('no-osp',!ospiti().length);
   const g=curG();$('ospsel').innerHTML=ospiti().length>1?ospiti().map(p=>`<button type="button" class="g${p.id===g.id?' on':''}" aria-pressed="${p.id===g.id}" data-osp="${esc(p.id)}">${esc(xb(p.nome))}</button>`).join(''):'';
   if(!$('c-pers').contains(document.activeElement))$('c-pers').innerHTML=persHTML();
+  if(document.activeElement!==$('c-resp')){const o=[['al',cap(nn('al'))],['tu','Tu'],...S.osp.map(p=>[p.id,cap(p.nome)])];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
   if(!$('c-sp').contains(document.activeElement))$('c-sp').innerHTML=spHTML();
   $('c-cit').textContent=c.citta.n};
 const persHTML=()=>S.osp.map(p=>`<div class="it" data-id="${esc(p.id)}"><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome">
@@ -1726,6 +1740,7 @@ $('f-mese').addEventListener('change',()=>{if(FB){FB=null;say('')}});
 const nuovoId=p=>{let i;do{i=p+Math.random().toString(36).slice(2,8)}while(S.osp.some(x=>x.id===i)||S.sp.some(x=>x.id===i));return i};
 const prima=()=>JSON.parse(JSON.stringify(snapshot()));
 const RIC=' Le bollette già divise mostrano Ricalcola: premilo per aggiornarle.';
+$('c-resp').addEventListener('change',()=>{S.cfg.resp=$('c-resp').value;commit();$('cnmsg').textContent='Salvato: le bollette le '+(RESP()==='tu'?'paghi tu.':(xpl(respN())?'pagano ':'paga ')+respN()+'.')});
 $('fpers').addEventListener('submit',e=>{e.preventDefault();const n=nomeOk($('c-pn').value),t=$('c-pt').value==='giorni'?'giorni':'fisso';
   if(!n)return $('cnmsg').textContent='Scrivi il nome, per esempio «tua moglie».';if(S.osp.length>=8)return $('cnmsg').textContent='Al massimo 8 persone.';
   const p={id:nuovoId('p'),nome:n,tipo:t};if(t==='fisso'){const sm=months(m=>m>=S.inizio);p.dal=sm.length?sm[sm.length-1]:S.inizio}
