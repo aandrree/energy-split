@@ -537,7 +537,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="lst">
       <div class="it"><input class="nm" id="c-al" autocomplete="off" placeholder="per esempio i genitori" maxlength="40" aria-label="Chi vive nella casa che c'era già"><span class="sub cr">un nome per tutta la famiglia</span></div>
     </div>
-    <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive o sta in Appartamento 2</span></h3>
+    <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive in Appartamento 2</span></h3>
     <div class="lst" id="c-pers"></div>
     <form id="fpers" class="cerca" novalidate><input id="c-pn" autocomplete="off" placeholder="Nome" aria-label="Nome" maxlength="40"><select id="c-pt" aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>
     <p class="sub" style="margin-top:8px"><b>Vive qui</b>: divide in parti uguali la parte della casa, dal mese che scegli. <b>A giorni</b>: chi passa ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
@@ -1505,7 +1505,7 @@ const menuOn=()=>{const L=[...document.querySelectorAll('.menu a')];let cur=L[0]
 let menuR=0;addEventListener('scroll',()=>{if(!menuR)menuR=requestAnimationFrame(()=>{menuR=0;menuOn()})},{passive:true});
 const servizi=()=>['gas','luce','acqua'].filter(k=>S.cfg[k]);
 const glTxt=()=>S.cfg.gas&&S.cfg.luce?'gas e luce':S.cfg.gas?'gas':'luce';
-const NF={inT:()=>xp('in',S.cfg.casaT),dcT:()=>xp('di',S.cfg.casaT),cTc:()=>cap(S.cfg.casaT),pcT:()=>'Parte '+xp('di',S.cfg.casaT)+' (%)',pcA:()=>'Parte '+xp('di',S.cfg.casaA)+' (%)',cAs:()=>S.cfg.casaA+' '+xsolo(S.cfg.casaA),chiT:()=>'Chi vive o sta '+xp('in',S.cfg.casaT),chiA:()=>'Chi vive '+xp('in',S.cfg.casaA),daI:()=>'da '+lab(S.inizio),contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nbl('os'),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nbl('os'),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
+const NF={inT:()=>xp('in',S.cfg.casaT),dcT:()=>xp('di',S.cfg.casaT),cTc:()=>cap(S.cfg.casaT),pcT:()=>'Parte '+xp('di',S.cfg.casaT)+' (%)',pcA:()=>'Parte '+xp('di',S.cfg.casaA)+' (%)',cAs:()=>S.cfg.casaA+' '+xsolo(S.cfg.casaA),chiT:()=>'Chi vive '+xp('in',S.cfg.casaT),chiA:()=>'Chi vive '+xp('in',S.cfg.casaA),daI:()=>'da '+lab(S.inizio),contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nbl('os'),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nbl('os'),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
   glM:()=>cap(glTxt()),pdfT:()=>'Bollette '+glTxt(),bolT:()=>RAC()?'Bollette':'Bollette divise',
   bolS:()=>RAC()?'Tutte le bollette, mese per mese.':'Le bollette di ogni mese, e come si dividono tra '+S.cfg.casaT+' e '+S.cfg.casaA+'.',
   sottot:()=>RAC()?'Le bollette di '+elenco(servizi())+' in un posto solo.':'Come si dividono le bollette di '+elenco(servizi())+' tra '+S.cfg.casaT+' e '+S.cfg.casaA+', e quanto paga ciascuno.'};
