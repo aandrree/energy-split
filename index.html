@@ -95,7 +95,7 @@ section[id],#riep,#stima{scroll-margin-top:58px}
 .lst .it input{min-width:0}.lst .it .nm{flex:1 1 100px}.lst .it .q{width:84px;flex:none}.lst .it .mo{width:180px;flex:none}
 .lst .it label{font-size:14px;color:var(--sl);display:flex;align-items:center;gap:6px;margin:0}
 .lst select,#fpers select,select.sel{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;max-width:100%}
-.lst .it .x{margin-left:auto}.lst .it .pd{display:flex;gap:8px;flex:1 1 100%}.lst .it .pd label{flex:1 1 0;min-width:0}.lst .it .pd input{flex:1;min-width:0;width:100%}.lst .it .cr{font-size:14px;flex:1 1 160px}
+.lst .it .x{margin-left:auto}.lst .it .pd{display:flex;gap:8px;flex:1 1 100%}.lst .it .pd label{flex:1 1 0;min-width:0}.lst .it .pd input,.lst .it .pd select{flex:1;min-width:0;width:100%}.lst .it .pd .ps{flex:none;padding:6px 10px;font-size:14px}.lst .it .cr{font-size:14px;flex:1 1 160px}
 .ospsel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.ospsel:empty{display:none}
 .ospsel button.on{background:var(--y);color:#101418;border-color:var(--y)}
 body.no-osp #permanenza{display:none!important}
@@ -538,7 +538,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive in Appartamento 2</span></h3>
     <div class="lst" id="c-pers"></div>
     <form id="fpers" class="cerca" novalidate><input id="c-pn" autocomplete="off" placeholder="Nome" aria-label="Nome" maxlength="40"><select id="c-pt" aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>
-    <p class="sub" style="margin-top:8px">Per ogni nome scegli quante persone sono. <b>Vive qui</b>: dal mese al mese che scegli; lascia vuoto «al» se ci vive ancora. Così chi arriva o se ne va non cambia i mesi già divisi. <b>A giorni</b>: chi passa ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
+    <p class="sub" style="margin-top:8px">Per ogni nome scegli quante persone sono. <b>Vive qui</b>: dal mese al mese che scegli; in «al» lascia <b>presente</b> se ci vive ancora. Così chi arriva o se ne va non cambia i mesi già divisi. <b>A giorni</b>: chi passa ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
     <h3 style="margin-top:18px;font-size:16px">Chi paga le bollette</h3>
     <div class="f"><div><label for="c-resp">Chi paga il fornitore</label><select id="c-resp" class="sel"></select></div></div>
     <p class="sub" style="margin-top:8px">Gli altri gli danno la loro parte: il riepilogo dice quanto deve dare ciascuno.</p>
@@ -1618,7 +1618,9 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
 const pRow=(p,x)=>{const n=p.n||1,F=p.tipo==='fisso';return `<div class="it" data-id="${esc(p.id)}"><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome" placeholder="${p.id==='al'?'Famiglia 1':p.id==='tu'?'Persona 1':'Nome'}">
   <label><input class="q" type="number" inputmode="numeric" data-k="n" min="1" max="20" step="1" value="${n}" aria-label="Quante persone">${n===1?'persona':'persone'}</label>
   <select data-k="tipo" aria-label="Come"><option value="fisso"${F?' selected':''}>Vive qui</option><option value="giorni"${F?'':' selected'}>A giorni</option></select>
-  ${x?`<button type="button" class="g x" data-k="x" aria-label="Togli ${esc(p.nome)}">Togli</button>`:''}${F?`<div class="pd"><label>dal <input type="month" data-k="dal" value="${esc(p.dal||'')}"></label><label>al <input type="month" data-k="al" value="${esc(p.al||'')}"></label></div>`:''}</div>`};
+  ${x?`<button type="button" class="g x" data-k="x" aria-label="Togli ${esc(p.nome)}">Togli</button>`:''}${F?`<div class="pd"><label>dal <input type="month" data-k="dal" value="${esc(p.dal||'')}"></label><label>al ${p.al||EDAL[p.id]?`<input type="month" data-k="al" value="${esc(p.al||'')}"><button type="button" class="g ps" data-k="alx" aria-label="Ci vive ancora">Presente</button>`:`<select data-k="alsel" aria-label="Fino a quando"><option value="">presente</option><option value="mese">fino a…</option></select>`}</label></div>`:''}</div>`};
+// «al»: presente (ci vive ancora) oppure un mese; EDAL tiene aperto il mese finché non lo scegli
+const EDAL={};
 const persHTML=()=>PT().map(p=>pRow(p,p.id!=='tu')).join('');
 const spHTML=()=>S.sp.map(x=>`<div class="it" data-id="${esc(x.id)}"><input class="nm" data-k="nome" value="${esc(x.nome)}" maxlength="60" aria-label="Cosa" style="flex-basis:100%">
   <select data-k="t" aria-label="Bolletta"><option value="luce"${x.t==='luce'?' selected':''}>Luce</option><option value="gas"${x.t==='gas'?' selected':''}>Gas</option></select>
@@ -1842,13 +1844,17 @@ const persChange=e=>{const el=e.target.closest('[data-k]'),it=e.target.closest('
   else if(k==='tipo'){const t=el.value==='giorni'?'giorni':'fisso';set('tipo',t);
     if(!cfgK){if(t==='fisso'&&!o.dal){const sm=months(m=>m>=S.inizio);set('dal',sm.length?sm[sm.length-1]:S.inizio)}if(t==='giorni'){set('dal',null);set('al',null)}}
     if(t==='giorni'){if(id!=='al'||S.cfg.alTipo==='giorni'){OSP=id;$('ff').dataset.k='';$('r-d').value='';$('r-s').value=''}}}
-  else if(k==='dal'||k==='al'){const v=el.value;if(v&&!okM(v))return back();const da=k==='dal'?v:o.dal,a=k==='al'?v:o.al;
+  else if(k==='alsel'){if(el.value==='mese'){EDAL[id]=true;renderPers();const i=document.querySelector('.it[data-id="'+id+'"] [data-k="al"]');if(i){i.focus();try{i.showPicker()}catch(_){}}}return}
+  else if(k==='dal'||k==='al'){const v=el.value;if(k==='al')delete EDAL[id];if(v&&!okM(v))return back();const da=k==='dal'?v:o.dal,a=k==='al'?v:o.al;
     if(da&&a&&a<da)return back('«al» viene prima di «dal»: controlla i mesi.');set(k,v||null)}
   commit();renderPers();
   const q=id==='tu'?pIo():id==='al'?pAl():S.osp.find(x=>x.id===id);
   $('cnmsg').textContent='Salvato: '+q.nome+((q.n||1)>1?', '+q.n+' persone':'')+(q.tipo==='giorni'?', a giorni: i giorni li scrivi in Aggiungi › Permanenza.':(q.dal||q.al?', vive qui'+(q.dal?' da '+lab(q.dal):'')+(q.al?' fino a '+lab(q.al):''):', vive qui')+'.')};
 const renderPers=()=>{$('c-pers').innerHTML=persHTML();$('c-persA').innerHTML=pRow(pAl(),false)};
 $('c-pers').addEventListener('change',persChange);$('c-persA').addEventListener('change',persChange);
+for(const c of ['c-pers','c-persA'])$(c).addEventListener('click',e=>{const b=e.target.closest('[data-k="alx"]'),it=e.target.closest('.it');if(!b||!it)return;e.preventDefault();
+  const id=it.dataset.id;delete EDAL[id];if(PK[id])S.cfg[PK[id].al]='';else{const p=S.osp.find(x=>x.id===id);if(!p)return;delete p.al}
+  commit();renderPers();$('cnmsg').textContent='Salvato: ci vive ancora (presente).'});
 $('c-pers').addEventListener('click',e=>{const el=e.target.closest('[data-k="x"]'),it=e.target.closest('.it');if(!el||!it)return;const p=S.osp.find(x=>x.id===it.dataset.id);if(!p)return;
   const ha=gMonths(p.id).length;if(ha&&!confirm('Togliere '+p.nome+'? Si cancellano anche i giorni che hai scritto in Aggiungi › Permanenza ('+ha+(ha===1?' mese':' mesi')+').'))return;
   const prev=prima();S.osp=S.osp.filter(x=>x!==p);if(p.id==='fra'){S.fra={};S.fraS={}}else{delete S.gio[p.id];delete S.gioS[p.id]}
