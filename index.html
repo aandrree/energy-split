@@ -124,6 +124,10 @@ body.no-gas .hero{grid-template-areas:"lc"!important}body.no-luce .hero{grid-tem
 .rpl li:first-child{border-top:1px solid var(--line)}
 .rpl small{display:block;color:var(--sl);font-size:13px}
 .rpl b{font-size:18px;white-space:nowrap}
+.rpkl{margin:14px 0 0;font-weight:700;color:var(--sl);font-size:14.5px}.rpkl+.rpk{margin-top:4px}
+.rpa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rpc .rpl li{align-items:center}
+.rpc .tg{display:inline-block;margin-top:3px}
+button.sm2{min-height:34px;padding:4px 10px;font-size:13.5px}
 .rpc{margin-top:18px}.rpc h3{margin:0;font-size:16px}.rpc .rpl{margin-top:8px}.rpc .rpl b{font-size:16px}.rpc li.tot{border-bottom:0}.rpc li.tot span{font-weight:700}.rpc li.tot small{font-weight:400}
 a.bl{display:inline-flex;align-items:center;padding:10px 18px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
 .tg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
@@ -360,7 +364,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f3d26"/><path d="M32 12a20 20 0 0 0 0 40z" fill="#4ade80"/><path d="M32 12a20 20 0 0 1 0 40z" fill="#16a34a"/><path d="M35.4 17.5 23.8 35.2h7.6l-3.3 12.3 12.1-18.4h-7.7l2.9-11.6z" fill="#fff" stroke="#0f3d26" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Energy <span class="lt">Split</span></span></h1>
-  <p class="sub" data-n="sottot">Quanto delle bollette di gas, luce e acqua è tuo e quanto dei tuoi genitori.</p>
+  <p class="sub" data-n="sottot">Come si dividono le bollette tra due case, e quanto paga ciascuno.</p>
   <div id="st"></div>
   <div id="warn" role="alert"></div>
   <div id="bkbar"></div>
@@ -384,7 +388,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 <section class="band" id="bollette"><div class="wrap">
   <h2 data-n="bolT">Bollette divise</h2>
-  <p class="sub" data-n="bolS">Tutta la casa insieme, e come si divide ogni mese tra te e i tuoi genitori.</p>
+  <p class="sub" data-n="bolS">Le bollette di ogni mese, e come si dividono tra le due case.</p>
   <div class="ynav" id="ynav-sh"></div>
   <div id="cond"></div>
 </div></section>
@@ -440,14 +444,14 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 <section class="band" id="fratello"><div class="wrap">
   <h2 data-n="permT">Permanenza fratello</h2>
   <div class="seg ospsel" id="ospsel" role="group" aria-label="Chi"></div>
-  <p class="sub" style="margin:0 0 14px">Quanti giorni è <span data-n="stato">stato</span> da te, mese per mese.</p>
+  <p class="sub" style="margin:0 0 14px">Quanti giorni è <span data-n="stato">stato</span> <span data-n="inT">nella casa giù</span>, mese per mese.</p>
   <form id="ff" novalidate>
     <div class="f f3">
       <div><label for="r-mese">Mese</label><input id="r-mese" type="month" required></div>
-      <div><label for="r-d">Giorni da te</label><input id="r-d" inputmode="numeric" autocomplete="off" placeholder="20"></div>
+      <div><label for="r-d">Giorni in casa</label><input id="r-d" inputmode="numeric" autocomplete="off" placeholder="20"></div>
       <div><label for="r-s" data-n="Solo">Da solo</label><input id="r-s" inputmode="numeric" autocomplete="off" placeholder="0"></div>
     </div>
-    <p class="sub" style="font-size:14px;margin:6px 0 0"><span data-n="Solo">Da solo</span>: i giorni in cui c'era <span data-n="lui">lui</span> ma tu no.</p>
+    <p class="sub" style="font-size:14px;margin:6px 0 0"><span data-n="Solo">Da solo</span>: i giorni in cui c'era solo <span data-n="lui">lui</span>.</p>
     <div class="btns" style="margin:12px 0 0"><button type="submit">Salva</button></div>
     <div class="msg" id="ffmsg" aria-live="polite"></div>
   </form>
@@ -487,17 +491,17 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 
 <section class="band" id="riferimento" hidden><div class="wrap">
-  <h2>Bollette di riferimento: solo <span data-n="al">i tuoi genitori</span></h2>
+  <h2>Bollette di riferimento: solo <span data-n="al">l'altra famiglia</span></h2>
   <p class="sub">Togli dal calcolo i mesi strani, per esempio un conguaglio. Gas e luce si tolgono separatamente.</p>
   <div class="ynav" id="ynav-ref"></div>
   <div class="scroll"><table class="stack" id="sto"></table></div>
 </div></section>
 
 <section class="band" id="impost"><div class="wrap">
-  <details class="conto" id="aggiuntive"><summary>Impostazioni<small>Cosa usi, come dividi, chi vive con te, città e consumi da spostare.</small></summary>
+  <details class="conto" id="aggiuntive"><summary>Impostazioni<small>Cosa usi, come dividi, chi vive in casa, città e consumi da spostare.</small></summary>
     <h3 style="margin-top:18px">Cosa vuoi fare</h3>
     <div class="opz opm" role="radiogroup" aria-label="Cosa vuoi fare">
-      <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette con un'altra persona o famiglia<small>Adesso con <span data-n="al">i tuoi genitori</span>: il nome lo cambi in «Case e persone».</small></span></label>
+      <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette con un'altra persona o famiglia<small>Adesso con <span data-n="al">l'altra famiglia</span>: il nome lo cambi in «Case e persone».</small></span></label>
       <label><input type="radio" name="c-modo" value="raccolta"> <span>Solo raccogliere le bollette<small>Nessuna divisione: tieni le bollette in un posto solo e vedi le statistiche.</small></span></label>
     </div>
     <h3 style="margin-top:24px">Bollette che usi</h3>
@@ -510,30 +514,30 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="split">
     <h3 style="margin-top:24px">Come dividere</h3>
     <div class="opz opm" role="radiogroup" aria-label="Come dividere">
-      <label><input type="radio" name="c-met" value="stima"> <span>Due case con un solo contatore<small>Carica anche le bollette di prima della divisione: da quelle l'app capisce quanto consuma da sola l'altra casa. Nelle bollette nuove, quello che consuma in più è della tua casa.</small></span></label>
-      <label><input type="radio" name="c-met" value="perc"> <span>Percentuale fissa<small>Paghi sempre la stessa parte di ogni bolletta.</small></span></label>
+      <label><input type="radio" name="c-met" value="stima"> <span>Due case con un solo contatore<small>Carica anche le bollette di prima della divisione: da quelle l'app capisce quanto consuma da sola l'altra casa. Nelle bollette nuove, quello che consuma in più è <span data-n="dcT">della casa giù</span>.</small></span></label>
+      <label><input type="radio" name="c-met" value="perc"> <span>Percentuale fissa<small><span data-n="cTc">La casa giù</span> paga sempre la stessa parte di ogni bolletta.</small></span></label>
     </div>
     <div class="f" style="margin-top:10px">
-      <div id="c-percw"><label for="c-perc">La tua parte (%)</label><input id="c-perc" inputmode="decimal" autocomplete="off" placeholder="50"></div>
+      <div id="c-percw"><label for="c-perc" data-n="pcT">Parte della casa giù (%)</label><input id="c-perc" inputmode="decimal" autocomplete="off" placeholder="50"></div>
       <div><label for="c-ini">Dividi da</label><input id="c-ini" type="month"></div>
     </div>
-    <p class="sub" style="margin-top:8px">Il primo mese da dividere. Le bollette di prima sono tutte <span data-n="dial">dei tuoi genitori</span><span class="c-stx">: l'app le usa per capire quanto <span data-n="cons">consumano</span> da soli, quindi più ne aggiungi, meglio stima</span>.</p>
+    <p class="sub" style="margin-top:8px">Il primo mese da dividere. Le bollette di prima sono tutte <span data-n="dial">dell'altra famiglia</span><span class="c-stx">: l'app le usa per capire quanto <span data-n="cons">consumano</span> da soli, quindi più ne aggiungi, meglio stima</span>.</p>
     <div class="msg sub" id="cmmsg" aria-live="polite"></div>
 
     <h3 style="margin-top:24px">Case e persone</h3>
     <div class="f">
-      <div><label for="c-al">Chi abita nell'altra casa</label><input id="c-al" autocomplete="off" placeholder="i tuoi genitori" maxlength="40"></div>
-      <div><label for="c-casaT">La tua casa</label><input id="c-casaT" autocomplete="off" placeholder="la casa giù" maxlength="40"></div>
-      <div><label for="c-casaA">L'altra casa</label><input id="c-casaA" autocomplete="off" placeholder="la casa su" maxlength="40"></div>
+      <div><label for="c-casaA">La casa che c'era già</label><input id="c-casaA" autocomplete="off" placeholder="la casa su" maxlength="40"></div>
+      <div><label for="c-al">Chi ci abita</label><input id="c-al" autocomplete="off" placeholder="per esempio i genitori" maxlength="40"></div>
+      <div><label for="c-casaT">La casa che si aggiunge</label><input id="c-casaT" autocomplete="off" placeholder="la casa giù" maxlength="40"></div>
     </div>
-    <p class="sub" style="margin-top:8px">Scrivili come li diresti in una frase, per esempio «i tuoi genitori», «la casa su».</p>
-    <h3 style="margin-top:18px;font-size:16px">Chi vive o sta con te</h3>
+    <p class="sub" style="margin-top:8px">Scrivili come li diresti in una frase, per esempio «i genitori», «la casa su».</p>
+    <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive o sta nella casa giù</span></h3>
     <div class="lst" id="c-pers"></div>
-    <form id="fpers" class="cerca" novalidate><input id="c-pn" autocomplete="off" placeholder="es. tua moglie" aria-label="Nome" maxlength="40"><select id="c-pt" aria-label="Come"><option value="fisso">Vive con te</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>
-    <p class="sub" style="margin-top:8px"><b>Vive con te</b>: la tua parte si divide in parti uguali, dal mese che scegli. <b>A giorni</b>: chi passa da te ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
+    <form id="fpers" class="cerca" novalidate><input id="c-pn" autocomplete="off" placeholder="Nome" aria-label="Nome" maxlength="40"><select id="c-pt" aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>
+    <p class="sub" style="margin-top:8px"><b>Vive qui</b>: divide in parti uguali la parte della casa, dal mese che scegli. <b>A giorni</b>: chi passa ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
     <h3 style="margin-top:18px;font-size:16px">Chi paga le bollette</h3>
     <div class="f"><div><label for="c-resp">Chi paga il fornitore</label><select id="c-resp" class="sel"></select></div></div>
-    <p class="sub" style="margin-top:8px">Gli altri gli danno la loro parte: il riepilogo ti dice quanto devi dare tu, o quanto ti devono.</p>
+    <p class="sub" style="margin-top:8px">Gli altri gli danno la loro parte: il riepilogo dice quanto deve dare ciascuno.</p>
     <div class="msg sub" id="cnmsg" aria-live="polite"></div>
     </div>
     <h3 style="margin-top:24px">Città</h3>
@@ -543,7 +547,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="msg sub" id="ccmsg" aria-live="polite"></div>
     <div class="split c-stw">
     <h3 style="margin-top:24px">Spostare consumi</h3>
-    <p class="sub" style="margin-bottom:4px">Consumi che nelle bollette di prima erano <span data-n="dial">dei tuoi genitori</span> ma da quando dividi sono tuoi, per esempio un frigorifero che ora usi tu. O il contrario: consumi che passano all'altra casa. Il consumo di un elettrodomestico è sull'etichetta (kWh/annum).</p>
+    <p class="sub" style="margin-bottom:4px">Consumi che nelle bollette di prima erano <span data-n="dial">dell'altra famiglia</span> ma da quando dividi sono <span data-n="dcT">della casa giù</span>, per esempio un frigorifero che ora è lì. O il contrario: consumi che passano all'altra casa. Il consumo di un elettrodomestico è sull'etichetta (kWh/annum).</p>
     <div class="lst" id="c-sp"></div>
     <div class="btns" style="margin:4px 0 0"><button type="button" class="g" id="c-spadd">Aggiungi una voce</button></div>
     <div class="msg sub" id="cspmsg" aria-live="polite"></div>
@@ -776,11 +780,11 @@ const GC0={"2021-06":96,"2021-07":84,"2021-08":80,"2021-09":27,"2022-05":27,"202
 const SEED=[];
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const TT=['gas','luce'];
-const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:'i tuoi genitori',casaT:'la casa giù',casaA:'la casa su',resp:'al'};
-const OSP0=[{id:'fra',nome:'tuo fratello',tipo:'giorni'}];
-const SP0=(fr=300,mie={g:5,l:50})=>[{id:'frigo',nome:'Frigorifero della casa giù',t:'luce',q:fr,per:'anno',verso:'tuo'},{id:'mieg',nome:"Le tue docce e l'acqua calda di quando vivevi su",t:'gas',q:mie.g,per:'mese',verso:'tuo'},{id:'miel',nome:'I tuoi consumi di luce di quando vivevi su',t:'luce',q:mie.l,per:'mese',verso:'tuo'}];
+const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:"l'altra famiglia",casaT:'la casa giù',casaA:'la casa su',resp:'al',io:'Persona 1'};
+const OSP0=[{id:'fra',nome:'Ospite',tipo:'giorni'}];
+const SP0=(fr=300,mie={g:5,l:50})=>[{id:'frigo',nome:'Frigorifero della casa giù',t:'luce',q:fr,per:'anno',verso:'tuo'},{id:'mieg',nome:"Docce e acqua calda passate alla casa giù",t:'gas',q:mie.g,per:'mese',verso:'tuo'},{id:'miel',nome:'Luce passata alla casa giù',t:'luce',q:mie.l,per:'mese',verso:'tuo'}];
 const cfgNuova=()=>JSON.parse(JSON.stringify(CFG0));
-const S={cfg:cfgNuova(),tm:{},osp:JSON.parse(JSON.stringify(OSP0)),gio:{},gioS:{},sp:[],bills:{},luce:{},gg:{},gc:{},inizio:'2026-11',backup:'',bkSig:'',sto:{},stoL:{},fra:{},fraS:{},frigo:300,mie:{g:5,l:50},acqua:{},pag:{},pers:{su:2,tu:2,fra:2}};
+const S={pagX:{},cfg:cfgNuova(),tm:{},osp:JSON.parse(JSON.stringify(OSP0)),gio:{},gioS:{},sp:[],bills:{},luce:{},gg:{},gc:{},inizio:'2026-11',backup:'',bkSig:'',sto:{},stoL:{},fra:{},fraS:{},frigo:300,mie:{g:5,l:50},acqua:{},pag:{},pers:{su:2,tu:2,fra:2}};
 let ripHide=false;
 let sel=null,heroM=null,undoFn=null,toastT=0,busy=false;
 const Y={sh:null,ref:null,g:null,l:null,fr:null};
@@ -819,7 +823,7 @@ const ggKeys=()=>(MIL()?Object.keys(GG0):[]).concat(Object.keys(S.gg)).filter(ok
 const lastGG=()=>{const k=ggKeys();return k[k.length-1]};
 const ARTI=[['il ',['al ','del ','dal ','nel ']],['lo ',['allo ','dello ','dallo ','nello ']],['la ',['alla ','della ','dalla ','nella ']],["l'",["all'","dell'","dall'","nell'"]],['i ',['ai ','dei ','dai ','nei ']],['gli ',['agli ','degli ','dagli ','negli ']],['le ',['alle ','delle ','dalle ','nelle ']]];
 // parole: x è il nome così come lo scrivi in una frase («i tuoi genitori», «tua sorella», «la casa su»)
-const xp=(p,x)=>{const lo=x.toLowerCase(),j={a:0,di:1,da:2,in:3}[p];for(const [a,v] of ARTI)if(lo.startsWith(a))return v[j]+x.slice(a.length);return p+' '+x};
+const xp=(p,x)=>{const lo=x.toLowerCase(),j={a:0,di:1,da:2,in:3}[p];for(const [a,v] of ARTI)if(lo.startsWith(a))return v[j]+x.slice(a.length);return (p==='a'&&/^a/i.test(x)?'ad':p)+' '+x};
 const xb=x=>{const w=x.split(' ');while(w.length>1&&/^(il|lo|la|i|gli|le|tuo|tua|tuoi|tue|mio|mia|miei|mie|suo|sua|suoi|sue)$/i.test(w[0]))w.shift();if(/^l'/i.test(w[0])&&w[0].length>2)w[0]=w[0].slice(2);return cap(w.join(' '))};
 const xpl=x=>{x=x.toLowerCase();return /^(i|gli|le|tuoi|tue|miei|mie|suoi|sue)\s/.test(x)||/\se\s/.test(x)};
 const xf=x=>{x=x.toLowerCase();if(/^(la|le|tua|tue|mia|mie|sua|sue)\s/.test(x))return true;if(/^(il|lo|i|gli|tuo|tuoi|mio|miei|suo|suoi)\s/.test(x))return false;return /a$/.test(x)};
@@ -829,11 +833,13 @@ const xmio=x=>x.replace(/^(tuo|tua|tuoi|tue)\b/i,w=>({tuo:'mio',tua:'mia',tuoi:'
 // ospite scelto nella sezione Permanenza (o il primo)
 let OSP=null;
 const ospiti=()=>S.osp.filter(p=>p.tipo==='giorni');
-const curG=()=>ospiti().find(p=>p.id===OSP)||ospiti()[0]||{id:'fra',nome:'tuo fratello',tipo:'giorni'};
+const curG=()=>ospiti().find(p=>p.id===OSP)||ospiti()[0]||{id:'fra',nome:'Ospite',tipo:'giorni'};
 const NMX=k=>k==='os'?curG().nome:S.cfg[k];
 const nn=k=>NMX(k);
 const np=(p,k)=>xp(p,NMX(k));
 const nb=k=>xb(NMX(k));
+// «tuo fratello» → «fratello», «Fabio» → «Fabio»
+const nbl=k=>{const n=NMX(k),b=xb(n);return b.toLowerCase()===n.toLowerCase()?b:b.toLowerCase()};
 const plur=k=>xpl(NMX(k));
 const fem=k=>xf(NMX(k));
 const vb=(k,sg,pl)=>plur(k)?pl:sg;
@@ -845,7 +851,8 @@ const hT=()=>xb(S.cfg.casaT).toLowerCase(),hA=()=>xb(S.cfg.casaA).toLowerCase();
 const PERC=()=>S.cfg.metodo==='perc';
 // chi paga le bollette al fornitore: l'altra casa ('al'), tu ('tu') o una persona della tua casa; gli altri gli danno la loro parte
 const RESP=()=>{const r=S.cfg.resp;return r==='tu'?'tu':r!=='al'&&S.osp.some(p=>p.id===r)?r:'al'};
-const respN=()=>{const r=RESP();return r==='al'?nn('al'):r==='tu'?'tu':S.osp.find(p=>p.id===r).nome};
+const ME=()=>S.cfg.io;
+const respN=()=>{const r=RESP();return r==='al'?nn('al'):r==='tu'?ME():S.osp.find(p=>p.id===r).nome};
 const svgL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const svgR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
@@ -871,14 +878,17 @@ const clean=o=>{
     let ok=Number.isFinite(r.q);for(const k of K){r[k]=+v[k];if(!Number.isFinite(r[k]))ok=false}if(ok)dst[v.mese]=r}};
   rd(o&&o.sto,sto);rd(o&&o.stoL,stoL);
   const frig=o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300,mieC=mieClean(o&&o.mie);
-  return {cfg:cfgClean(o&&o.cfg),tm:tmClean(o&&o.tm),osp:ospClean(o&&o.osp,o&&o.cfg),gio:gioClean(o&&o.gio,31),gioS:gioClean(o&&o.gioS,31),sp:spClean(o&&o.sp,frig,mieC,!!o&&(o.frigo!=null||o.mie!=null)),bills,luce,gg:g,inizio:o&&okM(o.inizio)?o.inizio:'2026-11',backup:o&&typeof o.backup==='string'?o.backup:'',bkSig:o&&typeof o.bkSig==='string'?o.bkSig:'',sto,stoL,fra,fraS,acqua:aqClean(o&&o.acqua),mie:mieClean(o&&o.mie),pag:pagClean(o&&o.pag),pers:persClean(o&&o.pers),gc:gcl,frigo:o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300};
+  return {pagX:pagXClean(o&&o.pagX),cfg:cfgClean(o&&o.cfg),tm:tmClean(o&&o.tm),osp:ospClean(o&&o.osp,o&&o.cfg),gio:gioClean(o&&o.gio,31),gioS:gioClean(o&&o.gioS,31),sp:spClean(o&&o.sp,frig,mieC,!!o&&(o.frigo!=null||o.mie!=null)),bills,luce,gg:g,inizio:o&&okM(o.inizio)?o.inizio:'2026-11',backup:o&&typeof o.backup==='string'?o.backup:'',bkSig:o&&typeof o.bkSig==='string'?o.bkSig:'',sto,stoL,fra,fraS,acqua:aqClean(o&&o.acqua),mie:mieClean(o&&o.mie),pag:pagClean(o&&o.pag),pers:persClean(o&&o.pers),gc:gcl,frigo:o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300};
 };
 const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typeof c.resp==='string'&&/^[a-z0-9]{1,12}$/.test(c.resp))o.resp=c.resp;
   if(c.modo==='raccolta')o.modo='raccolta';if(c.metodo==='perc')o.metodo='perc';if(Number.isFinite(+c.perc)&&+c.perc>=0&&+c.perc<=100&&c.perc!==''&&c.perc!=null)o.perc=Math.round(+c.perc*10)/10;
   for(const k of ['casaT','casaA'])if(typeof c[k]==='string'&&c[k].trim())o[k]=c[k].trim().replace(/\s+/g,' ').slice(0,40);for(const k of ['gas','luce','acqua'])if(c[k]===false)o[k]=false;if(!o.gas&&!o.luce)o.gas=true;
   const ci=c.citta;if(ci&&typeof ci==='object'&&typeof ci.n==='string'&&ci.n.trim()&&Number.isFinite(+ci.lat)&&Number.isFinite(+ci.lon)&&Math.abs(+ci.lat)<=90&&Math.abs(+ci.lon)<=180)o.citta={n:ci.n.trim().slice(0,60),lat:+ci.lat,lon:+ci.lon};
-  if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);
+  if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);if(typeof c.io==='string'&&c.io.trim())o.io=c.io.trim().replace(/\s+/g,' ').slice(0,40);
   return o};
+// pagamenti delle altre persone: {mese:{id:{d,e}}}
+const pagXClean=a=>{const o={};if(a&&typeof a==='object')for(const [m,v] of Object.entries(a)){if(!okM(m)||!v||typeof v!=='object')continue;const w={};
+  for(const [id,x] of Object.entries(v))if(/^[a-z0-9]{1,12}$/.test(id)&&x&&okD(x.d)&&Number.isFinite(+x.e))w[id]={d:x.d,e:+x.e};if(Object.keys(w).length)o[m]=w}return o};
 const nomeOk=v=>typeof v==='string'&&v.trim()?v.trim().replace(/\s+/g,' ').slice(0,40):'';
 const ospClean=(a,c)=>{if(!Array.isArray(a)){const o=JSON.parse(JSON.stringify(OSP0));const n=c&&nomeOk(c.os);if(n)o[0].nome=n;return o}
   const out=[],ids=new Set();for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'';const nome=nomeOk(x.nome);
@@ -896,12 +906,12 @@ const spVecchie=sp=>sp.length===3&&sp[0].id==='frigo'&&sp[0].t==='luce'&&sp[0].p
   &&stab(sp.map(x=>x.nome))===stab(SP0().map(x=>x.nome));
 const spSync=()=>{if(spVecchie(S.sp)){S.frigo=Math.round(S.sp[0].q);S.mie={g:S.sp[1].q,l:S.sp[2].q}}};
 const tmClean=t=>{const o={};if(t&&typeof t==='object')for(const [k,v] of Object.entries(t))if(okM(k)&&Number.isFinite(+v)&&Math.abs(+v)<60)o[k]=+v;return o};
-const snapshot=()=>({app:'divisione-metano',v:2,cfg:S.cfg,tm:S.tm,osp:S.osp,gio:S.gio,gioS:S.gioS,sp:S.sp,bills:S.bills,luce:S.luce,gg:S.gg,inizio:S.inizio,backup:S.backup,bkSig:S.bkSig,sto:S.sto,stoL:S.stoL,fra:S.fra,fraS:S.fraS,acqua:S.acqua,pers:S.pers,gc:S.gc,frigo:S.frigo,mie:S.mie,pag:S.pag});
+const snapshot=()=>({app:'divisione-metano',v:2,pagX:S.pagX,cfg:S.cfg,tm:S.tm,osp:S.osp,gio:S.gio,gioS:S.gioS,sp:S.sp,bills:S.bills,luce:S.luce,gg:S.gg,inizio:S.inizio,backup:S.backup,bkSig:S.bkSig,sto:S.sto,stoL:S.stoL,fra:S.fra,fraS:S.fraS,acqua:S.acqua,pers:S.pers,gc:S.gc,frigo:S.frigo,mie:S.mie,pag:S.pag});
 const stab=v=>v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':String(JSON.stringify(v));
 const sig=(X=S)=>{const o={bills:X.bills,luce:X.luce,inizio:X.inizio,fra:X.fra,fraS:X.fraS,acqua:X.acqua,pers:X.pers,sto:X.sto,stoL:X.stoL,frigo:X.frigo,mie:X.mie,pag:X.pag};
   if(X.cfg&&stab(X.cfg)!==stab(CFG0))o.cfg=X.cfg;
   if(X.osp&&stab(X.osp)!==stab(OSP0))o.osp=X.osp;if(X.gio&&Object.keys(X.gio).length)o.gio=X.gio;if(X.gioS&&Object.keys(X.gioS).length)o.gioS=X.gioS;
-  if(X.sp&&!spVecchie(X.sp))o.sp=X.sp;const s=stab(o);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length.toString(36)};
+  if(X.sp&&!spVecchie(X.sp))o.sp=X.sp;if(X.pagX&&Object.keys(X.pagX).length)o.pagX=X.pagX;const s=stab(o);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length.toString(36)};
 const AUTO={h:null,stato:'no',err:'',ult:'',busy:false,again:false,srv:false};
 const VUOTO=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
 const GKEY='divisione-metano-gh',GPATH='dati/dati.json';
@@ -998,12 +1008,12 @@ const quote=m=>{const D=days(m),k=conv(m).length,o={};let alt=0;
   for(const p of ospiti()){const d=gD(p.id,m);if(!d)continue;const so=gS(p.id,m),f=(so+(d-so)/(2+k))/D;o[p.id]=f;alt+=f}
   if(alt>1){for(const id in o)o[id]/=alt;alt=1}
   const r=(1-alt)/(1+k);o.tu=r;for(const p of conv(m))o[p.id]=r;return o};
-const gTxt=(p,m,me)=>{if(p.tipo==='fisso')return 'vive con '+(me?'me':'te');const d=gD(p.id,m),so=gS(p.id,m);return d+(d===1?' giorno':' giorni')+' da '+(me?'me':'te')+(so?', '+so+' '+xsolo(p.nome):'')};
+const gTxt=(p,m)=>{if(p.tipo==='fisso')return 'vive qui';const d=gD(p.id,m),so=gS(p.id,m);return d+(d===1?' giorno':' giorni')+' in casa'+(so?', '+so+' '+xsolo(p.nome):'')};
 const fraDays=m=>gD(curG().id,m);
 const fraSolo=m=>gS(curG().id,m);
 // parte della tua casa pagata dagli altri (ospiti nei loro giorni, chi vive con te)
 const fraF=m=>1-quote(m).tu;
-const fraTxt=m=>{const d=fraDays(m),so=fraSolo(m);return d+(d===1?' giorno':' giorni')+' da te'+(so?', '+so+' '+solo():'')};
+const fraTxt=m=>{const d=fraDays(m),so=fraSolo(m);return d+(d===1?' giorno':' giorni')+' in casa'+(so?', '+so+' '+solo():'')};
 const completa=()=>{let ch=false;
   for(const t of TT){const so=stoOf(t);
     for(const b of list(t)) if(b.mese>=S.inizio){const s=so[b.mese];
@@ -1015,6 +1025,7 @@ const completa=()=>{let ch=false;
     if(p.v){let tolto=false;for(const k of Object.keys(p.v))if(!vocePresente(m,k)){delete p.v[k];tolto=true}
       if(tolto){ch=true;if(!Object.keys(p.v).length)delete S.pag[m];else p.e=c3(Object.values(p.v).reduce((a,w)=>a+w.e,0))}}
     else if(!S.bills[m]&&!S.luce[m]&&!Object.values(S.acqua).some(b=>b.a.slice(0,7)===m)){delete S.pag[m];ch=true}}
+  for(const m of Object.keys(S.pagX))if(!S.bills[m]&&!S.luce[m]&&!Object.values(S.acqua).some(b=>b.a.slice(0,7)===m)){delete S.pagX[m];ch=true}
   return ch};
 const vocePresente=(m,k)=>k==='gas'?!!S.bills[m]:k==='luce'?!!S.luce[m]:k.startsWith('acqua|')?!!S.acqua[k.slice(6)]:true;
 const info=m=>{
@@ -1084,17 +1095,17 @@ const boxHTML=(t,nav)=>{
   if(!list(t).length) return h+`<div class="k">0 bollette</div><p>Inserisci le bollette ${del} degli anni passati, quando ${vb('al','consumava','consumavano')} solo ${esc(nn('al'))}. Poi quelle da ${esc(lab(S.inizio))} in poi.</p>`;
   const b0=store(t)[m],b=b0&&Q(t,b0)>0?b0:null,r=b?rec(t,b):null,cn=!gas&&b?(b.canone||0):0;
   if(r){
-    const f=fraF(m),bro=r.eTu*f,qt=quote(m),bl=S.osp.filter(p=>(qt[p.id]||0)>0).map(p=>`${esc(p.nome)}: ${esc(eu.format(r.eTu*qt[p.id]))} (${esc(gTxt(p,m))})`).join('; ');
-    h+=`<div class="l2">La tua parte ${del}</div><div class="k">${esc(eu.format(r.eTu-bro))}</div>
-      <p>${esc(cap(hT()))}: <b>${esc(n0.format(r.tu))} ${u} su ${esc(nq.format(r.q))}</b> (${esc(n0.format(r.pc))}%), ${esc(eu.format(r.eTu))} su ${esc(eu.format(r.euro))}${cn?' (la bolletta senza canone TV)':''}.${bro>0?` Di cui ${bl}.`:''}</p>
+    const qt=quote(m),ps=pagOrd(S.osp.filter(p=>(qt[p.id]||0)>0)),bro=ps.length,bl=[esc(ME())+' '+esc(eu.format(r.eTu*qt.tu)),...ps.map(p=>`${esc(p.nome)} ${esc(eu.format(r.eTu*qt[p.id]))}`)].join(', ');
+    h+=`<div class="l2">Parte ${esc(xp('di',S.cfg.casaT))} ${del}</div><div class="k">${esc(eu.format(r.eTu))}</div>
+      <p>${esc(cap(hT()))}: <b>${esc(n0.format(r.tu))} ${u} su ${esc(nq.format(r.q))}</b> (${esc(n0.format(r.pc))}%), ${esc(eu.format(r.eTu))} su ${esc(eu.format(r.euro))}${cn?' (la bolletta senza canone TV)':''}.${bro?` Di cui ${bl}.`:''}</p>
       <p>${esc(cap(hA()))}: ${esc(n0.format(r.par))} ${u}, ${esc(eu.format(r.ePar+cn))}${cn?`, compreso il canone TV (${esc(eu.format(cn))}), che non si divide`:''}.</p>${gas?notaGas(m,'m'):notaLuce(m,'m')}
-      <p class="m">Margine: tra ${esc(eu0.format(r.lo*(1-f)))} e ${esc(eu0.format(r.hi*(1-f)))}.</p>`;
+      <p class="m">Margine: tra ${esc(eu0.format(r.lo))} e ${esc(eu0.format(r.hi))}.</p>`;
   } else if(b){
     h+=`<div class="k">?</div><p>${esc(split(t,b).err)}</p>`;
   } else {
     const sm=stima(t,m);
     h+=sm.err?`<div class="k">?</div><p>${esc(sm.err)}</p>`
-      :`<div class="l2">${esc(cap(hA()))} ${xsolo(S.cfg.casaA)} (${esc(nn('al'))})</div><div class="k">≈ ${esc(n0.format(sm.mid))} ${u}</div><p>${gas?'Visto il freddo del mese':'Come negli stessi mesi degli anni passati'+esc(caldoTxt(sm))} (tra ${esc(n0.format(sm.lo))} e ${esc(n0.format(sm.hi))}).</p>${sm.sp&&sm.sp.length?`<p>${esc(spFrase(sm.sp,u,gas?n1:n0).join(' '))}</p>`:''}<p>Inserisci la bolletta ${del} di ${esc(lab(m))}: quello che c'è in più è tuo.</p>`;
+      :`<div class="l2">${esc(cap(hA()))} ${xsolo(S.cfg.casaA)} (${esc(nn('al'))})</div><div class="k">≈ ${esc(n0.format(sm.mid))} ${u}</div><p>${gas?'Visto il freddo del mese':'Come negli stessi mesi degli anni passati'+esc(caldoTxt(sm))} (tra ${esc(n0.format(sm.lo))} e ${esc(n0.format(sm.hi))}).</p>${sm.sp&&sm.sp.length?`<p>${esc(spFrase(sm.sp,u,gas?n1:n0).join(' '))}</p>`:''}<p>Inserisci la bolletta ${del} di ${esc(lab(m))}: quello che c'è in più è ${esc(xp('di',S.cfg.casaT))}.</p>`;
   }
   return h;
 };
@@ -1225,10 +1236,10 @@ const disegnaAndamento=()=>{
     $('asub').textContent=COSA+' '+del+' di ogni mese, in '+u+'.'+nota;
     // la tua parte (casa giù), dai mesi con le due case
     const giu=M.map(m=>{if(RAC()||K==='p'||m<S.inizio||val[m]==null)return null;const r=rec(t,store(t)[m]);return r?(K==='q'?r.tu:r.eTu):null});
-    if(giu.some(v=>v!=null))$('aleg').innerHTML='<span class="li"><i class="lk" style="--c:var(--c1)"></i>Bolletta intera</span><span class="li"><i class="lk" style="--c:var(--c2)"></i>'+esc(cap(hT()))+' (la tua parte)</span>';
+    if(giu.some(v=>v!=null))$('aleg').innerHTML='<span class="li"><i class="lk" style="--c:var(--c1)"></i>Bolletta intera</span><span class="li"><i class="lk" style="--c:var(--c2)"></i>'+esc(cap(hT()))+'</span>';
     lineChart(host,W,{n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(fine)+'. I numeri sono nella tabella qui sotto.',
       tick:i=>{const lab0=i===0&&lbl0;if(!on(i)&&!lab0)return null;const yr=M[i].slice(5)==='01'||i===0||(i===first&&!lbl0);return [AB3[+M[i].slice(5)-1],yr?M[i].slice(0,4):'']},
-      ref:!RAC()&&S.inizio>start&&S.inizio<=fine?{i:M.indexOf(S.inizio),label:'da qui anche tu'}:null,
+      ref:!RAC()&&S.inizio>start&&S.inizio<=fine?{i:M.indexOf(S.inizio),label:'da qui si divide'}:null,
       series:[{col:'var(--c1)',v:M.map(m=>val[m]??null)}].concat(giu.some(v=>v!=null)?[{col:'var(--c2)',v:giu}]:[]),
       tip:i=>{const m=M[i],v=val[m],rows=[];
         const tc=tm(m),tr=tc==null?[]:[{col:'var(--c8)',v:n1.format(tc)+' °C',s:'temperatura'}];
@@ -1325,10 +1336,10 @@ const fraRender=()=>{
   const ms=fraMonths(),y=yearNav('fr',ms);
   if(!y){$('frt').innerHTML='<p class="sub">Ancora nessun mese con '+esc(nn('os'))+'.</p>';return}
   const L=ms.filter(m=>m.slice(0,4)===y);
-  let h='<table class="aq fr"><thead><tr><th>Mese</th><th>Giorni da te</th><th>'+esc(cap(solo()))+'</th><th>Paga '+lui()+' (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
+  let h='<table class="aq fr"><thead><tr><th>Mese</th><th>Giorni in casa</th><th>'+esc(cap(solo()))+'</th><th>Paga '+lui()+' (gas, luce e acqua)</th><th></th></tr></thead><tbody>';
   for(const m of L){const e=fraEur(m).e,f=quote(m)[curG().id]||0,d=fraDays(m),so=fraSolo(m);
     h+='<tr><td class="fm">'+esc(cap(MESI[+m.slice(5)-1]))+(m<S.inizio?'<small>prima della divisione: non conta</small>':'')+'</td>'+
-      '<td class="fg">'+d+'<span class="fmo"> '+(d===1?'giorno':'giorni')+' da te'+(so?' · '+so+' '+solo():'')+'</span></td><td class="fs">'+(so||'—')+'</td>'+
+      '<td class="fg">'+d+'<span class="fmo"> '+(d===1?'giorno':'giorni')+' in casa'+(so?' · '+so+' '+solo():'')+'</span></td><td class="fs">'+(so||'—')+'</td>'+
       '<td class="fp">'+(e>0.005?'<b>'+esc(eu.format(e))+'</b>':'—')+'<small>'+esc(n0.format(f*100))+'% '+esc(xp('di',S.cfg.casaT))+'</small></td>'+
       '<td class="fa"><div class="acts fra"><button type="button" class="g" data-fr="ed" data-m="'+m+'">Modifica</button><button type="button" class="g" data-fr="del" data-m="'+m+'">Elimina</button></div></td></tr>'}
   $('frt').innerHTML=h+'</tbody></table>'};
@@ -1344,9 +1355,9 @@ $('ff').addEventListener('submit',e=>{e.preventDefault();FF=null;
   const m=$('r-mese').value,ds=$('r-d').value.trim(),ss=$('r-s').value.trim();
   if(!okM(m))return frSay('<p>Scegli il mese.</p>');
   if(m<S.inizio)return frSay('<p>Puoi inserire solo i mesi da '+esc(lab(S.inizio))+' in poi.</p>');
-  if(ds==='')return frSay('<p>Scrivi i giorni da te, compresi quelli '+solo()+'.</p>');
-  const fd=num(ds);if(!(Number.isInteger(fd)&&fd>=1&&fd<=days(m)))return frSay('<p>Giorni da te: un numero intero da 1 a '+days(m)+'. Per togliere un mese usa Elimina.</p>');
-  const fs=ss===''?0:num(ss);if(!(Number.isInteger(fs)&&fs>=0&&fs<=fd))return frSay('<p>'+cap(solo())+': un numero intero da 0 a '+fd+', perché sono una parte dei giorni da te.</p>');
+  if(ds==='')return frSay('<p>Scrivi i giorni in casa, compresi quelli '+solo()+'.</p>');
+  const fd=num(ds);if(!(Number.isInteger(fd)&&fd>=1&&fd<=days(m)))return frSay('<p>Giorni in casa: un numero intero da 1 a '+days(m)+'. Per togliere un mese usa Elimina.</p>');
+  const fs=ss===''?0:num(ss);if(!(Number.isInteger(fs)&&fs>=0&&fs<=fd))return frSay('<p>'+cap(solo())+': un numero intero da 0 a '+fd+', perché sono una parte dei giorni in casa.</p>');
   const ed=$('ff').dataset.k||'',vecchia=ed&&ed!==m&&fraDays(ed)?ed:null,x={m,fd,fs,vecchia};
   const o=fraDays(m),os=fraSolo(m),fT=(d,so)=>d+(d===1?' giorno':' giorni')+(so?' ('+so+' '+solo()+')':'');
   if(o&&o===fd&&os===fs&&!vecchia){$('r-d').value='';$('r-s').value='';$('ff').dataset.k='';return frSay('<p>'+esc(cap(lab(m)))+' è già salvato con questi stessi giorni: non cambia niente.</p>')}
@@ -1386,13 +1397,13 @@ let RP=null;
 const conto=m=>{const I=info(m),qt=quote(m),f=1-qt.tu,r={m,v:[],tu:0,fra:0,gen:0,alt:{},manca:[],mancaH:[]};
   const addA=(id,v)=>{r.alt[id]=(r.alt[id]||0)+v};
   for(const [t,b,x,er] of [['gas',I.gb,I.gr,I.ge],['luce',I.lb,I.lr,I.le]]){const nome=t==='gas'?'Gas':'Luce';
-    if(x){const tu=x.eTu*qt.tu;r.v.push({t,k:t,nome,e:tu,det:n0.format(x.tu)+' di '+n0.format(x.q)+' '+U(t)});r.tu+=tu;r.fra+=x.eTu*f;r.gen+=x.ePar+(t==='luce'&&b?b.canone||0:0);for(const id in qt)if(id!=='tu')addA(id,x.eTu*qt[id])}
+    if(x){const tu=x.eTu*qt.tu;r.v.push({t,k:t,nome,e:tu,eh:x.eTu,det:n0.format(x.tu)+' di '+n0.format(x.q)+' '+U(t)});r.tu+=tu;r.fra+=x.eTu*f;r.gen+=x.ePar+(t==='luce'&&b?b.canone||0:0);for(const id in qt)if(id!=='tu')addA(id,x.eTu*qt[id])}
     else if(b)r.manca.push(nome+' non ancora diviso'+(er&&er.err?': '+String(er.err).replace(/\.$/,'').replace(/^./,c=>c.toLowerCase()):'')+'.');
     else{const txt=(t==='gas'?'Manca la bolletta del gas':'Manca la bolletta della luce')+'.';r.manca.push(txt);
-      const sm=m>=S.inizio?stima(t,m):{err:1};r.mancaH.push(sm.err?txt:txt.slice(0,-1)+': '+hA()+' '+xsolo(S.cfg.casaA)+' dovrebbe consumare circa '+n0.format(sm.mid)+' '+U(t)+' (tra '+n0.format(sm.lo)+' e '+n0.format(sm.hi)+'), il resto sarà tuo.');continue}
+      const sm=m>=S.inizio?stima(t,m):{err:1};r.mancaH.push(sm.err?txt:txt.slice(0,-1)+': '+hA()+' '+xsolo(S.cfg.casaA)+' dovrebbe consumare circa '+n0.format(sm.mid)+' '+U(t)+' (tra '+n0.format(sm.lo)+' e '+n0.format(sm.hi)+'), il resto sarà '+xp('di',S.cfg.casaT)+'.');continue}
     if(b&&!x)r.mancaH.push(r.manca[r.manca.length-1])}
   for(const b of Object.values(S.acqua).filter(b=>b.a.slice(0,7)===m).sort((x,y)=>x.da<y.da?-1:1)){const a=aqDiv(b);if(a.tu<0.005&&a.fra<0.005)continue;
-    r.v.push({t:'acqua',k:'acqua|'+b.da+'|'+b.a,nome:'Acqua',e:a.tu,det:aqPer(b).toLowerCase()});r.tu+=a.tu;r.fra+=a.fra;r.gen+=a.su;for(const id in a.alt)addA(id,a.alt[id])}
+    r.v.push({t:'acqua',k:'acqua|'+b.da+'|'+b.a,nome:'Acqua',e:a.tu,eh:a.tu+Object.values(a.alt).reduce((s,x)=>s+x,0),det:aqPer(b).toLowerCase()});r.tu+=a.tu;r.fra+=a.fra;r.gen+=a.su;for(const id in a.alt)addA(id,a.alt[id])}
   return r};
 const rpMonths=()=>{const o=new Set(months(m=>m>=S.inizio));for(const b of Object.values(S.acqua)){const m=b.a.slice(0,7);if(m>=S.inizio)o.add(m)}return [...o].sort()};
 const rpDef=ms=>{for(let i=ms.length-1;i>=0;i--)if(conto(ms[i]).v.length)return ms[i];return ms[ms.length-1]};
@@ -1417,60 +1428,66 @@ const statoPag=(m,due,c)=>{const p=S.pag[m];if(!p)return {k:'da',txt:'Da pagare'
       if(camb.length){const n=voci(camb).map(t=>NM[t][0]);pz.push(elenco(n)+(n.length>1?' sono ':' è ')+agg(camb,'cambiat')+' dopo il pagamento')}
       if(tolti.length&&!nuovi.length&&!camb.length)pz.push('una voce pagata è stata tolta');
       let t=cap(pz.join(' · '));
-      if(Math.abs(d)>=0.5)t+=d>0?': '+eu.format(d)+' da dare':': hai dato '+eu.format(-d)+' in più';
+      if(Math.abs(d)>=0.5)t+=d>0?': '+eu.format(d)+' da dare':': dato '+eu.format(-d)+' in più';
       return {k:Math.abs(d)<0.5?'ok':'dif',txt:t}}}
   if(Math.abs(d)<0.5)return {k:'ok',txt:'Pagato il '+dmy(p.d)};
-  return {k:'dif',txt:'Pagato '+eu.format(p.e)+' il '+dmy(p.d)+(d>0?': mancano '+eu.format(d):': hai dato '+eu.format(-d)+' in più')}};
+  return {k:'dif',txt:'Pagato '+eu.format(p.e)+' il '+dmy(p.d)+(d>0?': mancano '+eu.format(d):': dato '+eu.format(-d)+' in più')}};
 // le altre persone della tua casa che pagano qualcosa nel mese
 const altri=(m,c)=>S.osp.filter(p=>(c.alt[p.id]||0)>0.005);
-const rpTesto=m=>{const c=conto(m),E=x=>eu.format(x);let t=cap(hT())+' – '+lab(m)+'\n';
-  const p=S.pag[m];let gia=0;
-  for(const x of c.v){const vp=vocePag(m,x);if(vp&&vp.k==='ok')gia+=x.e;t+=(x.t==='acqua'?'Acqua ('+x.det+')':x.nome)+': '+E(x.e)+(x.t==='acqua'?'':' ('+x.det+')')+(vp&&vp.k==='ok'?' – già pagato':'')+'\n'}
-  t+='Totale: '+E(c.tu);if(p&&p.v&&gia>0.005&&c.tu-gia>0.005)t+='\nGià pagato: '+E(gia)+' – da dare ora: '+E(c.tu-gia);for(const p of altri(m,c))t+='\n'+cap(xmio(p.nome))+': '+E(c.alt[p.id])+' ('+gTxt(p,m,true)+')';
-  const RS=RESP();
-  if(RS==='tu'){t=cap(hT())+' – '+lab(m)+'\nLe bollette le pago io. Le vostre parti:';
-    if(c.gen>0.005)t+='\n'+cap(xmio(nn('al')))+': '+E(c.gen);for(const p of altri(m,c))t+='\n'+cap(xmio(p.nome))+': '+E(c.alt[p.id])+' ('+gTxt(p,m,true)+')'}
-  else t+='\nDa dare '+xp('a',xmio(respN()))+'.';
+// chi deve dare soldi nel mese: tutti tranne chi paga le bollette
+const pagOrd=a=>a.slice().sort((x,y)=>(x.tipo==='fisso'?0:1)-(y.tipo==='fisso'?0:1));
+const quoteM=(m,c)=>{const o=[{id:'tu',nome:ME(),det:'vive qui',e:c.tu}];for(const p of pagOrd(altri(m,c)))o.push({id:p.id,nome:p.nome,det:gTxt(p,m),e:c.alt[p.id]});
+  o.push({id:'al',nome:nn('al'),det:vb('al','la sua parte','la loro parte')+' ('+hA()+')',e:c.gen});return o};
+const paganti=(m,c)=>quoteM(m,c).filter(x=>x.id!==RESP()&&x.e>0.005);
+const pagOf=(m,id)=>id==='tu'?S.pag[m]:(S.pagX[m]||{})[id];
+const statoX=(m,x,c)=>{if(x.id==='tu')return statoPag(m,x.e,c);const p=pagOf(m,x.id);if(!p)return {k:'da',txt:'Da pagare'};const d=x.e-p.e;
+  return Math.abs(d)<0.5?{k:'ok',txt:'Pagato il '+dmy(p.d)}:{k:'dif',txt:'Pagato '+eu.format(p.e)+' il '+dmy(p.d)+(d>0?': mancano '+eu.format(d):': dato '+eu.format(-d)+' in più')}};
+const casaE=c=>c.tu+Object.values(c.alt).reduce((a,x)=>a+x,0);
+const rpTesto=m=>{const c=conto(m),E=x=>eu.format(x),rn=respN();let t=cap(hT())+' – '+lab(m)+'\n';
+  for(const x of c.v)t+=x.nome+' ('+x.det+'): '+E(x.eh)+'\n';
+  t+='Parte '+xp('di',S.cfg.casaT)+': '+E(casaE(c))+'\n';
+  for(const x of paganti(m,c)){const st=statoX(m,x,c);t+='\n'+cap(x.nome)+': '+E(x.e)+' ('+x.det+')'+(st.k==='ok'?' – pagato':'')}
+  t+='\n\nDa dare '+xp('a',rn)+', che '+(xpl(rn)?'pagano':'paga')+' le bollette.';
   if(c.manca.length)t+='\n'+c.manca.join(' ');return t};
 const copiaTesto=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){
   const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
-  if(!ms.length){el.innerHTML='<div><h2>Quanto devi pagare</h2><p class="sub" style="margin-top:8px">Comparirà con la prima bolletta da '+esc(lab(S.inizio))+' in poi.</p></div>';return}
+  if(!ms.length){el.innerHTML='<div><h2>Quanto paga ciascuno</h2><p class="sub" style="margin-top:8px">Comparirà con la prima bolletta da '+esc(lab(S.inizio))+' in poi.</p></div>';return}
   if(RP&&!ms.includes(RP))RP=null;
-  const m=RP||rpDef(ms),i=ms.indexOf(m),c=conto(m),st=statoPag(m,c.tu,c);
-  const RS=RESP(),io=RS==='tu',rn=respN(),dov=io?c.gen+Object.values(c.alt).reduce((a,x)=>a+x,0):c.tu;
-  let L=`<div class="rph"><h2>${io?'Quanto ti devono':'Quanto devi pagare'}</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
-  if(io)L+=`<div class="rpk">${E(dov)}</div><p class="sm sub">Le bollette le paghi tu: ognuno ti dà la sua parte.</p>`;
-  else L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p><p class="sm sub">Da dare ${esc(xp('a',rn))}, che ${xpl(rn)?'pagano':'paga'} le bollette.</p>`;
-  if(!io)
-  if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>{const vp=vocePag(m,x);return `<li><span>${esc(x.nome)}${vp?`<span class="tg ${vp.k}">${vp.k==='ok'?'✓ ':''}${esc(vp.txt)}</span>`:''}<small>${esc(x.det)}</small></span><b>${E(x.e)}</b></li>`}).join('')+'</ul>';
-  // chi paga le bollette del mese: tu, chi vive con te, gli ospiti, e la parte dell'altra casa
-  {const ps=altri(m,c).sort((a,b)=>(a.tipo==='fisso'?0:1)-(b.tipo==='fisso'?0:1)),tot=c.tu+ps.reduce((a,p)=>a+c.alt[p.id],0)+c.gen,ri=(n,d,v,k)=>`<li${k?' class="'+k+'"':''}><span>${esc(n)}${d?`<small>${esc(d)}</small>`:''}</span><b>${E(v)}</b></li>`;
-    if(c.v.length&&(ps.length||c.gen>0.005))L+='<div class="rpc"><h3>Chi paga le bollette di '+esc(lab(m))+'</h3><ul class="rpl">'+ri('Tu','la tua parte'+(io?' · paghi le bollette':''),c.tu)+
-      ps.map(p=>ri(cap(p.nome),gTxt(p,m)+(RS===p.id?' · '+(xpl(p.nome)?'pagano':'paga')+' le bollette':''),c.alt[p.id])).join('')+
-      ri(cap(nn('al')),vb('al','la sua parte','la loro parte')+' ('+hA()+')'+(RS==='al'?' · '+(plur('al')?'pagano':'paga')+' le bollette':''),c.gen)+ri('Totale','tutte le bollette del mese',tot,'tot')+'</ul></div>'}
+  const m=RP||rpDef(ms),i=ms.indexOf(m),c=conto(m),RS=RESP(),rn=respN(),PG=paganti(m,c),Q=quoteM(m,c);
+  let L=`<div class="rph"><h2>Quanto paga ciascuno</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
+  L+=`<p class="rpkl">Parte ${esc(xp('di',S.cfg.casaT))}</p><div class="rpk">${E(casaE(c))}</div>`;
+  if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>`<li><span>${esc(x.nome)}<small>${esc(x.det)}</small></span><b>${E(x.eh)}</b></li>`).join('')+'</ul>';
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
-  const nulla=io||c.tu<0.005&&!S.pag[m];
-  L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]&&!io?'<button type="button" class="g" data-rp="unpag">Segna da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
-  // saldo di tutti i mesi
-  let saldo=0;const aperti=[];
-  for(const x of ms){const cx=conto(x),p=S.pag[x],d=p?cx.tu-p.e:cx.tu;if(Math.abs(d)>=0.5){saldo+=d;aperti.push(x)}}
-  const pm=S.pag[m],dm=pm?c.tu-pm.e:c.tu,doppio=aperti.length===1&&aperti[0]===m&&Math.abs(saldo-dm)<0.5;
+  if(c.v.length){const tot=Q.reduce((a,x)=>a+x.e,0),rq=Q.find(x=>x.id===RS);
+    L+='<div class="rpc"><h3>Chi paga</h3><p class="sm sub">Si dà tutto '+esc(xp('a',rn))+', che '+(xpl(rn)?'pagano':'paga')+' le bollette.</p><ul class="rpl">';
+    for(const x of PG){const st=statoX(m,x,c),p=pagOf(m,x.id);
+      L+=`<li><span>${esc(cap(x.nome))}<small>${esc(x.det)}</small><span class="tg ${st.k}">${st.k==='ok'?'✓ ':''}${esc(st.txt)}</span></span><span class="rpa"><b>${E(x.e)}</b>${st.k!=='ok'?`<button type="button" class="sm2" data-rp="pag" data-id="${esc(x.id)}">Segna pagato</button>`:''}${p?`<button type="button" class="g sm2" data-rp="unpag" data-id="${esc(x.id)}">Annulla</button>`:''}</span></li>`}
+    if(rq&&rq.e>0.005)L+=`<li><span>${esc(cap(rq.nome))}<small>${esc(rq.det)} · ${xpl(rq.nome)?'pagano':'paga'} le bollette</small></span><span class="rpa"><b>${E(rq.e)}</b></span></li>`;
+    L+=`<li class="tot"><span>Totale<small>tutte le bollette del mese</small></span><span class="rpa"><b>${E(tot)}</b></span></li></ul></div>`}
+  L+='<div class="btns">'+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
+  // saldo: quanto manca a ognuno, su tutti i mesi
+  const open={};
+  for(const x of ms){const cx=conto(x);for(const y of paganti(x,cx)){const p=pagOf(x,y.id),d=p?y.e-p.e:y.e;if(Math.abs(d)<0.5)continue;const o=open[y.id]=open[y.id]||{nome:y.nome,s:0,ms:[]};o.s+=d;o.ms.push(x)}}
+  const O=Object.values(open),altriMesi=O.some(o=>o.ms.some(x=>x!==m));
   let R='<div class="rps"><h3>Saldo</h3>';
-  if(saldo>=0.5)R+=`<div class="figs"><div class="fig"><b>${E(saldo)}</b><span>da pagare: ${esc(aperti.map(lab).join(', '))}</span></div></div>`;
-  else if(saldo<=-0.5)R+=`<p class="pari">Hai dato ${E(-saldo)} in più.</p>`;
-  else R+='<p class="pari"><span aria-hidden="true">✓ </span>Sei in pari.</p>';
+  if(!O.length)R+='<p class="pari"><span aria-hidden="true">✓ </span>Tutti in pari.</p>';
+  else R+='<div class="figs">'+O.map(o=>`<div class="fig"><b>${E(o.s)}</b><span>${esc(cap(o.nome))}${o.s>0?': '+esc(o.ms.map(lab).join(', ')):': dato in più'}</span></div>`).join('')+'</div>';
   R+='</div>';
-  el.classList.toggle('solo',doppio||io);el.innerHTML='<div>'+L+'</div>'+(doppio||io?'':R)};
+  el.classList.toggle('solo',!altriMesi);el.innerHTML='<div>'+L+'</div>'+(altriMesi?R:'')};
 $('riep').addEventListener('click',async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const ms=rpMonths(),m=RP&&ms.includes(RP)?RP:rpDef(ms),a=b.dataset.rp;
   if(a==='-1'||a==='1'){const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(m)+(+a)));RP=ms[i];riepRender();
     ($('riep').querySelector(`[data-rp="${a}"]:not([disabled])`)||$('riep').querySelector('.rpn button:not([disabled])'))?.focus();return}
   const foc=()=>$('riep').querySelector('[data-rp="pag"],[data-rp="unpag"]')?.focus();
-  if(a==='pag'){const prev=S.pag[m],c=conto(m),oggi=ymd(new Date()),v={};
+  const id=b.dataset.id,c0=conto(m),x0=quoteM(m,c0).find(x=>x.id===id),chi=x0?cap(x0.nome)+', '+lab(m):cap(lab(m));
+  if(a==='pag'&&id==='tu'){const prev=S.pag[m],c=c0,oggi=ymd(new Date()),v={};
     for(const x of c.v){const w=prev&&prev.v&&prev.v[x.k];v[x.k]=w&&Math.abs(w.e-x.e)<0.5?w:{d:oggi,e:Math.round(x.e*100)/100}}
     S.pag[m]={d:oggi,e:Math.round(c.tu*100)/100,v};commit();foc();
-    toast(cap(lab(m))+': segnato come pagato.',()=>{if(prev)S.pag[m]=prev;else delete S.pag[m];commit()});return}
-  if(a==='unpag'){const prev=S.pag[m];delete S.pag[m];commit();foc();toast(cap(lab(m))+': di nuovo da pagare.',()=>{S.pag[m]=prev;commit()});return}
+    toast(chi+': segnato come pagato.',()=>{if(prev)S.pag[m]=prev;else delete S.pag[m];commit()});return}
+  if(a==='unpag'&&id==='tu'){const prev=S.pag[m];delete S.pag[m];commit();foc();toast(chi+': di nuovo da pagare.',()=>{S.pag[m]=prev;commit()});return}
+  if((a==='pag'||a==='unpag')&&id&&x0){const prev=JSON.parse(JSON.stringify(S.pagX[m]||null)),o=S.pagX[m]=S.pagX[m]||{};
+    if(a==='pag')o[id]={d:ymd(new Date()),e:Math.round(x0.e*100)/100};else delete o[id];if(!Object.keys(o).length)delete S.pagX[m];
+    commit();foc();toast(chi+(a==='pag'?': segnato come pagato.':': di nuovo da pagare.'),()=>{if(prev)S.pagX[m]=prev;else delete S.pagX[m];commit()});return}
   if(a==='copia'){const ok=await copiaTesto(rpTesto(m));toast(ok?'Riepilogo copiato: incollalo su WhatsApp.':'Non riesco a copiare il riepilogo.')}});
 // menu: evidenzia la sezione in cui sei
 const menuOn=()=>{const L=[...document.querySelectorAll('.menu a')];let cur=L[0];for(const a of L){const t=document.querySelector(a.getAttribute('href'));if(t&&t.getBoundingClientRect().top<90)cur=a}
@@ -1478,39 +1495,39 @@ const menuOn=()=>{const L=[...document.querySelectorAll('.menu a')];let cur=L[0]
 let menuR=0;addEventListener('scroll',()=>{if(!menuR)menuR=requestAnimationFrame(()=>{menuR=0;menuOn()})},{passive:true});
 const servizi=()=>['gas','luce','acqua'].filter(k=>S.cfg[k]);
 const glTxt=()=>S.cfg.gas&&S.cfg.luce?'gas e luce':S.cfg.gas?'gas':'luce';
-const NF={contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nb('os').toLowerCase(),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nb('os').toLowerCase(),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
+const NF={inT:()=>xp('in',S.cfg.casaT),dcT:()=>xp('di',S.cfg.casaT),cTc:()=>cap(S.cfg.casaT),pcT:()=>'Parte '+xp('di',S.cfg.casaT)+' (%)',chiT:()=>'Chi vive o sta '+xp('in',S.cfg.casaT),contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nbl('os'),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nbl('os'),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
   glM:()=>cap(glTxt()),pdfT:()=>'Bollette '+glTxt(),bolT:()=>RAC()?'Bollette':'Bollette divise',
-  bolS:()=>RAC()?'Tutte le bollette, mese per mese.':'Tutta la casa insieme, e come si divide ogni mese tra te e '+nn('al')+'.',
-  sottot:()=>RAC()?'Le tue bollette di '+elenco(servizi())+' in un posto solo.':'Quanto delle bollette di '+elenco(servizi())+' è tuo e quanto '+np('di','al')+'.'};
+  bolS:()=>RAC()?'Tutte le bollette, mese per mese.':'Le bollette di ogni mese, e come si dividono tra '+S.cfg.casaT+' e '+S.cfg.casaA+'.',
+  sottot:()=>RAC()?'Le bollette di '+elenco(servizi())+' in un posto solo.':'Come si dividono le bollette di '+elenco(servizi())+' tra '+S.cfg.casaT+' e '+S.cfg.casaA+', e quanto paga ciascuno.'};
 // «Come fa il conto»: si scrive in base al modo di dividere, alle bollette usate e alle persone che ci sono
-const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,G=S.cfg.gas,Lu=S.cfg.luce,Aq=S.cfg.acqua,pc=fmt(S.cfg.perc)+'%',L=[];
+const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,cT=S.cfg.casaT,G=S.cfg.gas,Lu=S.cfg.luce,Aq=S.cfg.acqua,pc=fmt(S.cfg.perc)+'%',L=[];
   const it=(t,x)=>L.push('<li><b>'+esc(t)+'</b> '+esc(x)+'</li>');
-  const fi=S.osp.filter(p=>p.tipo==='fisso'),os=ospiti(),ve=(x,sg,pl)=>xpl(x)?pl:sg;
+  const fi=S.osp.filter(p=>p.tipo==='fisso'),os=ospiti(),ve=(x,sg,pl)=>xpl(x)?pl:sg,inT=xp('in',cT),diT=xp('di',cT);
   const can=Lu?' Il canone TV non si divide: resta '+xp('a',cA)+'.':'';
-  it('Da quando.','Dividi da '+lab(S.inizio)+'. Prima le bollette sono tutte '+np('di','al')+(PERC()?'.':': servono a capire quanto '+vb('al','consuma','consumano')+' da '+(plur('al')?(fem('al')?'sole':'soli'):fem('al')?'sola':'solo')+'.'));
-  if(PERC())it(cap(glTxt())+'.','Paghi il '+pc+' di ogni bolletta, il resto '+vb('al','lo paga','lo pagano')+' '+al+'.'+can);
+  it('Da quando.','Si divide da '+lab(S.inizio)+'. Prima le bollette sono tutte '+np('di','al')+(PERC()?'.':': servono a capire quanto consuma '+cA+' '+xsolo(cA)+'.'));
+  if(PERC())it(cap(glTxt())+'.',cap(cT)+' paga il '+pc+' di ogni bolletta, il resto '+vb('al','lo paga','lo pagano')+' '+al+'.'+can);
   else{
-    if(G)it('Gas.','Dagli anni passati l\'app ricava quanti smc '+vb('al','usa','usano')+' '+al+' per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è tuo.');
-    if(Lu)it('Luce.',cap(vb('al','il suo','il loro'))+' consumo atteso è la media dello stesso mese negli anni passati, corretta per il caldo (i condizionatori). Il resto è tuo.');
+    if(G)it('Gas.','Dagli anni passati l\'app ricava quanti smc '+vb('al','usa','usano')+' '+al+' per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è '+diT+'.');
+    if(Lu)it('Luce.',cap(vb('al','il suo','il loro'))+' consumo atteso è la media dello stesso mese negli anni passati, corretta per il caldo (i condizionatori). Il resto è '+diT+'.');
     const sp=S.sp.filter(x=>x.q>0&&S.cfg[x.t]),v=x=>x.nome.charAt(0).toLowerCase()+x.nome.slice(1)+' ('+fmt(x.q)+' '+U(x.t)+(x.per==='anno'?" all'anno":' al mese')+')';
     const a=sp.filter(x=>x.verso==='tuo'),b=sp.filter(x=>x.verso==='altri');
-    if(sp.length)it('Consumi spostati.',[a.length&&'Passano a te: '+elenco(a.map(v))+". L'app li toglie dalla stima "+np('di','al')+' e li mette nella tua parte.',b.length&&'Passano '+xp('a',cA)+': '+elenco(b.map(v))+". L'app li aggiunge alla "+vb('al','sua','loro')+' stima.'].filter(Boolean).join(' '));
-    it('Euro.','Paghi la stessa percentuale del consumo.'+can)}
-  if(Aq){const chi=[...fi.map(p=>p.nome),...os.map(p=>p.nome+' nei giorni in cui '+ve(p.nome,'è','sono')+' da te')];
-    it('Acqua.','Va nel mese in cui finisce il periodo della bolletta e si divide giorno per giorno. '+(PERC()?'Ogni giorno la tua casa paga il '+pc+(chi.length?', diviso tra chi c\'è: tu, '+elenco(chi)+'.':'.'):
-      'Ogni giorno '+cA+' conta come una persona; nella tua casa conti '+elenco(['tu',...chi])+'.'))}
-  if(fi.length)it(cap(elenco(fi.map(p=>p.nome)))+'.',(fi.length>1?'Vivono':'Vive')+' con te'+(fi.length===1&&fi[0].dal?' da '+lab(fi[0].dal):'')+': la tua parte si divide in parti uguali tra te e '+(fi.length>1?'loro':xlui(fi[0].nome))+'.');
+    if(sp.length)it('Consumi spostati.',[a.length&&'Passano '+xp('a',cT)+': '+elenco(a.map(v))+". L'app li toglie dalla stima "+np('di','al')+' e li mette nella parte '+diT+'.',b.length&&'Passano '+xp('a',cA)+': '+elenco(b.map(v))+". L'app li aggiunge alla "+vb('al','sua','loro')+' stima.'].filter(Boolean).join(' '));
+    it('Euro.',cap(cT)+' paga la stessa percentuale del consumo.'+can)}
+  const casa=[ME(),...fi.map(p=>p.nome)],chi=[...casa,...os.map(p=>p.nome+' nei giorni in cui '+ve(p.nome,'è','sono')+' lì')];
+  if(Aq)it('Acqua.','Va nel mese in cui finisce il periodo della bolletta e si divide giorno per giorno. '+(PERC()?'Ogni giorno '+cT+' paga il '+pc+', diviso tra chi c\'è: '+elenco(chi)+'.':
+      'Ogni giorno '+cA+' conta come una persona; '+inT+' conta ogni persona presente: '+elenco(chi)+'.'));
+  it(cap(elenco(casa))+'.',casa.length>1?'Vivono '+inT+' e dividono in parti uguali la parte della casa'+(fi.some(p=>p.dal)?' ('+elenco(fi.filter(p=>p.dal).map(p=>p.nome+' da '+lab(p.dal)))+')':'')+'.':cap(ve(casa[0],'vive','vivono'))+' '+inT+' e paga tutta la parte della casa, salvo i giorni degli ospiti.');
   os.forEach((p,i)=>{const lu=xlui(p.nome);
-    it(cap(p.nome)+'.','Nei giorni in cui '+ve(p.nome,'è','sono')+' da te, la tua parte si divide in parti uguali anche con '+lu+'; nei giorni in cui '+ve(p.nome,'c\'è','ci sono')+' solo '+lu+', la '+ve(p.nome,'paga','pagano')+' tutta '+lu+'.'+(i===os.length-1?' La parte '+np('di','al')+' non cambia.':''))});
-  if(!fi.length&&!os.length)it('Persone.','Nella tua casa ci sei solo tu, quindi la tua parte è tutta tua. Se qualcuno vive con te o passa qualche giorno da te, aggiungilo in Altro › Impostazioni.');
-  else{const ms=rpMonths().filter(m=>{const c=conto(m);return c.tu+Object.values(c.alt).reduce((a,x)=>a+x,0)>0.005});
-    if(ms.length){const m=ms[ms.length-1],c=conto(m),ps=S.osp.filter(p=>(c.alt[p.id]||0)>0.005),tot=c.tu+ps.reduce((a,p)=>a+c.alt[p.id],0);
-      if(ps.length)it('Esempio.','A '+lab(m)+' la parte della tua casa è '+eu.format(tot)+': tu '+eu.format(c.tu)+', '+elenco(ps.map(p=>p.nome+' '+eu.format(c.alt[p.id])+(p.tipo==='giorni'?' ('+gTxt(p,m)+')':'')))+'.')}}
+    it(cap(p.nome)+'.','Nei giorni in cui '+ve(p.nome,'è','sono')+' '+inT+', la parte della casa si divide in parti uguali anche con '+lu+'; nei giorni in cui '+ve(p.nome,'c\'è','ci sono')+' solo '+lu+', la '+ve(p.nome,'paga','pagano')+' tutta '+lu+'.'+(i===os.length-1?' La parte '+np('di','al')+' non cambia.':''))});
+  const rn=respN();it('Chi paga.','Le bollette le '+(xpl(rn)?'pagano ':'paga ')+rn+': gli altri '+(xpl(rn)?'gli':'gli')+' danno la loro parte.');
+  const ms=rpMonths().filter(m=>casaE(conto(m))>0.005);
+  if(ms.length&&(fi.length||os.length)){const m=ms[ms.length-1],c=conto(m),ps=pagOrd(S.osp.filter(p=>(c.alt[p.id]||0)>0.005));
+    if(ps.length)it('Esempio.','A '+lab(m)+' la parte '+diT+' è '+eu.format(casaE(c))+': '+elenco([ME()+' '+eu.format(c.tu),...ps.map(p=>p.nome+' '+eu.format(c.alt[p.id])+(p.tipo==='giorni'?' ('+gTxt(p,m)+')':''))])+'.')}
   if(!PERC()){
     it('Anomalie.','Se una bolletta vecchia è diversa di almeno il 30% dagli altri anni, compare un avviso in alto: puoi escluderla dal calcolo o tenerla.');
     it('Margine.',"Nasce dalla differenza tra un anno e l'altro, quindi più anni ci sono, più la stima è precisa.");
     it('Gradi giorno.','Temperature di '+S.cfg.citta.n+" da Open-Meteo, scaricate da sole quando apri l'app. Un mese si aggiunge pochi giorni dopo la fine.")}
-  it('Mesi fissati.','Ogni mese si fissa quando inserisci la bolletta.'+(PERC()?'':' Se poi cambiano le bollette vecchie o i consumi spostati, compare il bottone Ricalcola.')+(fi.length||os.length?' Chi vive con te e i giorni degli ospiti contano subito.':''));
+  it('Mesi fissati.','Ogni mese si fissa quando inserisci la bolletta.'+(PERC()?'':' Se poi cambiano le bollette vecchie o i consumi spostati, compare il bottone Ricalcola.')+' Chi vive in casa e i giorni degli ospiti contano subito.');
   return L.join('')};
 const applicaCfg=()=>{const c=S.cfg,B=document.body;
   B.classList.toggle('raccolta',RAC());B.classList.toggle('no-gas',!c.gas);B.classList.toggle('no-luce',!c.luce);B.classList.toggle('no-acqua',!c.acqua);
@@ -1529,17 +1546,17 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   B.classList.toggle('no-osp',!ospiti().length);
   const g=curG();$('ospsel').innerHTML=ospiti().length>1?ospiti().map(p=>`<button type="button" class="g${p.id===g.id?' on':''}" aria-pressed="${p.id===g.id}" data-osp="${esc(p.id)}">${esc(xb(p.nome))}</button>`).join(''):'';
   if(!$('c-pers').contains(document.activeElement))$('c-pers').innerHTML=persHTML();
-  if(document.activeElement!==$('c-resp')){const o=[['al',cap(nn('al'))],['tu','Tu'],...S.osp.map(p=>[p.id,cap(p.nome)])];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
+  if(document.activeElement!==$('c-resp')){const o=[['al',cap(nn('al'))],['tu',cap(ME())],...S.osp.map(p=>[p.id,cap(p.nome)])];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
   if(!$('c-sp').contains(document.activeElement))$('c-sp').innerHTML=spHTML();
   $('c-cit').textContent=c.citta.n};
-const persHTML=()=>S.osp.map(p=>`<div class="it" data-id="${esc(p.id)}"><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome">
-  <select data-k="tipo" aria-label="Come"><option value="fisso"${p.tipo==='fisso'?' selected':''}>Vive con te</option><option value="giorni"${p.tipo==='giorni'?' selected':''}>A giorni</option></select>
+const persHTML=()=>`<div class="it" data-id="tu"><input class="nm" data-k="nome" value="${esc(ME())}" maxlength="40" aria-label="Nome"><span class="sub" style="font-size:14px">vive qui, sempre</span></div>`+S.osp.map(p=>`<div class="it" data-id="${esc(p.id)}"><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome">
+  <select data-k="tipo" aria-label="Come"><option value="fisso"${p.tipo==='fisso'?' selected':''}>Vive qui</option><option value="giorni"${p.tipo==='giorni'?' selected':''}>A giorni</option></select>
   ${p.tipo==='fisso'?`<label>dal <input class="mo" type="month" data-k="dal" value="${esc(p.dal||'')}"></label>`:''}<button type="button" class="g x" data-k="x" aria-label="Togli ${esc(p.nome)}">Togli</button></div>`).join('');
 const spHTML=()=>S.sp.map(x=>`<div class="it" data-id="${esc(x.id)}"><input class="nm" data-k="nome" value="${esc(x.nome)}" maxlength="60" aria-label="Cosa" style="flex-basis:100%">
   <select data-k="t" aria-label="Bolletta"><option value="luce"${x.t==='luce'?' selected':''}>Luce</option><option value="gas"${x.t==='gas'?' selected':''}>Gas</option></select>
   <input class="q" data-k="q" inputmode="decimal" value="${esc(fmt(x.q))}" aria-label="Quantità">
   <select data-k="per" aria-label="Ogni quanto"><option value="anno"${x.per==='anno'?' selected':''}>${U(x.t)} all'anno</option><option value="mese"${x.per==='mese'?' selected':''}>${U(x.t)} al mese</option></select>
-  <select data-k="verso" aria-label="Verso"><option value="tuo"${x.verso==='tuo'?' selected':''}>a te (${esc(hT())})</option><option value="altri"${x.verso==='altri'?' selected':''}>${esc(xp('a',S.cfg.casaA))}</option></select>
+  <select data-k="verso" aria-label="Verso"><option value="tuo"${x.verso==='tuo'?' selected':''}>${esc(xp('a',S.cfg.casaT))}</option><option value="altri"${x.verso==='altri'?' selected':''}>${esc(xp('a',S.cfg.casaA))}</option></select>
   <button type="button" class="g x" data-k="x" aria-label="Togli ${esc(x.nome)}">Togli</button></div>`).join('');
 const render=()=>{
   applicaCfg();
@@ -1582,20 +1599,21 @@ const render=()=>{
     const rowP=(cls,dot,name,k)=>`<tr${cls?' class="'+cls+'"':''}><th><i class="dot ${dot}"></i>${name}</th><td class="sv-g">${cell('gas',k)}</td><td class="sv-l">${cell('luce',k)}</td>${cW(k)}<td>${any?E(sumK(k)):'—'}</td></tr>`;
     if(I.gb||I.lb) det+=`<div class="acts aqa"><button type="button" class="g" data-act="ed" data-m="${me}">Modifica gas e luce</button><button type="button" class="g" data-act="del" data-m="${me}">Elimina gas e luce</button></div>`;
     for(const x of WA) det+=`<p class="sm">Acqua: ${esc(aqPer(x.b).toLowerCase())}, ${x.r.n} giorni${x.b.mc?' · '+esc(n1.format(x.b.mc))+' m³':''}.</p><div class="acts aqa"><button type="button" class="g" data-aq="ed" data-k="${esc(x.b.da+'|'+x.b.a)}">Modifica acqua</button><button type="button" class="g" data-aq="del" data-k="${esc(x.b.da+'|'+x.b.a)}">Elimina acqua</button></div>`;
-    let pay=rowP('me','t2','Tu','tu')+rowP('','p2',esc(nb('al')),'gen');
-    for(const p of S.osp){const gd=p.tipo==='giorni'?gD(p.id,m):0,ha=sumK(p.id)>0.005;if(!(gd>0||ha))continue;
+    let pay=rowP('me','t2',esc(cap(ME())),'tu');
+    for(const p of pagOrd(S.osp)){const gd=p.tipo==='giorni'?gD(p.id,m):0,ha=sumK(p.id)>0.005;if(!(gd>0||ha))continue;
       pay+=`<tr><th><i class="dot f2"></i>${esc(xb(p.nome))}${gd>0||p.tipo==='fisso'?`<small>${esc(gTxt(p,m))}</small>`:''}</th><td class="sv-g">${cell('gas',p.id)}</td><td class="sv-l">${cell('luce',p.id)}</td>${cW(p.id)}<td>${any?E(sumK(p.id)):'—'}</td></tr>`}
+    pay+=rowP('','p2',esc(nb('al')),'gen');
     if(ndT>0) pay+=`<tr class="nd"><th><i class="dot n2"></i>Da dividere</th><td class="sv-g">${nd.gas?E(nd.gas):''}</td><td class="sv-l">${nd.luce?E(nd.luce):''}</td>${hasW?'<td></td>':''}<td>${E(ndT)}</td></tr>`;
     const tot=sumK('tu')+sumK('gen')+sumK('fra')+ndT||1,seg=(c,v,lbl)=>v>0?`<i class="${c}" style="width:${v/tot*100}%" title="${lbl}"></i>`:'';
-    const bar=`<div class="pbar" aria-hidden="true">${seg('t2',sumK('tu'),'tu')}${seg('p2',sumK('gen'),esc(nb('al').toLowerCase()))}${S.osp.map(p=>seg('f2',sumK(p.id),esc(xb(p.nome).toLowerCase()))).join('')}${seg('n2',ndT,'da dividere')}</div>`;
+    const bar=`<div class="pbar" aria-hidden="true">${seg('t2',sumK('tu'),esc(ME()))}${seg('p2',sumK('gen'),esc(nb('al').toLowerCase()))}${S.osp.map(p=>seg('f2',sumK(p.id),esc(xb(p.nome).toLowerCase()))).join('')}${seg('n2',ndT,'da dividere')}</div>`;
     let notes='';
-    if(!PERC()&&(I.gr||I.lr)){const lo=(I.gr?I.gr.lo:0)+(I.lr?I.lr.lo:0),hi=(I.gr?I.gr.hi:0)+(I.lr?I.lr.hi:0);tec+=`<p class="sm">Margine sulla tua parte: tra ${esc(eu0.format(lo*fk))} e ${esc(eu0.format(hi*fk))}: la stima può sbagliare di tanto.</p>`}
+    if(!PERC()&&(I.gr||I.lr)){const lo=(I.gr?I.gr.lo:0)+(I.lr?I.lr.lo:0),hi=(I.gr?I.gr.hi:0)+(I.lr?I.lr.hi:0);tec+=`<p class="sm">Margine sulla parte ${esc(xp('di',S.cfg.casaT))}: tra ${esc(eu0.format(lo))} e ${esc(eu0.format(hi))}: la stima può sbagliare di tanto.</p>`}
     for(const [t,b,r] of [['gas',I.gb,I.gr],['luce',I.lb,I.lr]]){if(!b)continue;const a=AN[t][m],del=t==='gas'?'del gas':'della luce';
-      if(a&&a.p) notes+=`<p class="wl">Prezzo insolito ${del}: ${esc(anP(t,a.p).slice(7))}. Controlla gli euro: qui contano, perché decidono quanto paghi.</p>`;
-      if(r&&r.tu<0.5){const sm=stima(t,m);if(!sm.err) notes+=`<p class="wl">La bolletta ${del} (${esc(n0.format(r.q))} ${U(t)}) è più bassa di quanto consuma di solito ${esc(S.cfg.casaA)} ${xsolo(S.cfg.casaA)} (≈ ${esc(n0.format(sm.mid))} ${U(t)}): la tua parte risulta 0. Controlla i numeri.</p>`}}
+      if(a&&a.p) notes+=`<p class="wl">Prezzo insolito ${del}: ${esc(anP(t,a.p).slice(7))}. Controlla gli euro: qui contano, perché decidono quanto si paga.</p>`;
+      if(r&&r.tu<0.5){const sm=stima(t,m);if(!sm.err) notes+=`<p class="wl">La bolletta ${del} (${esc(n0.format(r.q))} ${U(t)}) è più bassa di quanto consuma di solito ${esc(S.cfg.casaA)} ${xsolo(S.cfg.casaA)} (≈ ${esc(n0.format(sm.mid))} ${U(t)}): la parte ${esc(xp('di',S.cfg.casaT))} risulta 0. Controlla i numeri.</p>`}}
     if(I.ge) notes+=`<p class="wl">Gas non ancora diviso. ${esc(I.ge.err)}</p>`;
     if(I.le) notes+=`<p class="wl">Luce non ancora divisa. ${esc(I.le.err)}</p>`;
-    if(dG||dL){const lT=((I.gr?(liveG||I.gr).eTu:0)+(I.lr?(liveL||I.lr).eTu:0))*fk;notes+=`<p class="wl">Con i dati di oggi la tua parte sarebbe ${E(lT)}: premi Ricalcola per aggiornarla.</p>`}
+    if(dG||dL){const lT=(I.gr?(liveG||I.gr).eTu:0)+(I.lr?(liveL||I.lr).eTu:0);notes+=`<p class="wl">Con i dati di oggi la parte ${esc(xp('di',S.cfg.casaT))} sarebbe ${E(lT)}: premi Ricalcola per aggiornarla.</p>`}
     cards.push(`<article class="mc"><div class="mch"><h3>${esc(cap(lab(m)))}</h3><div class="acts">${dG||dL?`<button type="button" class="g" data-act="rc" data-m="${me}">Ricalcola</button>`:''}</div></div>
       <div class="mcg">
         <div><h4>Bollette</h4><table class="mt"><tbody><tr class="sv-g"><th>Gas</th>${bill('gas',I.gb)}</tr><tr class="sv-l"><th>Luce</th>${bill('luce',I.lb)}</tr>${hasW?`<tr><th>Acqua</th><td>${WM?esc(n1.format(WM))+' m³':''}</td><td>${E(WE)}</td></tr>`:''}<tr class="tot"><th>Totale</th><td></td><td>${E(totB)}</td></tr></tbody></table>${det}</div>
@@ -1622,7 +1640,7 @@ const render=()=>{
   }
   const anIn=[];for(const t of TT) for(const [m,a] of Object.entries(AN[t])){const b=store(t)[m];if(a.c&&m<S.inizio&&!b.escludi&&!b.ok) anIn.push([t,m,a.c])}
   w+=anIn.map(([t,m,a])=>{const nm=(t==='gas'?'gas':'luce')+' di '+lab(m);
-    return '<div class="anw"><p>'+esc('La bolletta '+(t==='gas'?'del gas':'della luce')+' di '+lab(m)+' sembra anomala: '+anC(store(t)[m],a)+'. '+(t==='gas'?'Se è un errore, un conguaglio o un mese strano, escludila dal calcolo.':"È una lettura vera: escludila solo se quel mese c'era qualcosa di insolito, per esempio eri già tu "+xp('in',S.cfg.casaT)+", c'erano ospiti o lavori. Se no tienila."))+'</p>'
+    return '<div class="anw"><p>'+esc('La bolletta '+(t==='gas'?'del gas':'della luce')+' di '+lab(m)+' sembra anomala: '+anC(store(t)[m],a)+'. '+(t==='gas'?'Se è un errore, un conguaglio o un mese strano, escludila dal calcolo.':"È una lettura vera: escludila solo se quel mese c'era qualcosa di insolito, per esempio qualcuno viveva già "+xp('in',S.cfg.casaT)+", c'erano ospiti o lavori. Se no tienila."))+'</p>'
       +`<div class="btns"><button type="button" data-act="x" data-t="${t}" data-m="${esc(m)}">Escludi ${esc(nm)}</button><button type="button" class="g" data-act="k" data-t="${t}" data-m="${esc(m)}" aria-label="Tieni ${esc(nm)} nel calcolo">Tienila</button></div></div>`}).join('');
   $('warn').innerHTML=w;
   const cambiata=S.bkSig!==sig(),mieiMesi=months(m=>m>=S.inizio).length>0;
@@ -1740,13 +1758,14 @@ $('f-mese').addEventListener('change',()=>{if(FB){FB=null;say('')}});
 const nuovoId=p=>{let i;do{i=p+Math.random().toString(36).slice(2,8)}while(S.osp.some(x=>x.id===i)||S.sp.some(x=>x.id===i));return i};
 const prima=()=>JSON.parse(JSON.stringify(snapshot()));
 const RIC=' Le bollette già divise mostrano Ricalcola: premilo per aggiornarle.';
-$('c-resp').addEventListener('change',()=>{S.cfg.resp=$('c-resp').value;commit();$('cnmsg').textContent='Salvato: le bollette le '+(RESP()==='tu'?'paghi tu.':(xpl(respN())?'pagano ':'paga ')+respN()+'.')});
+$('c-resp').addEventListener('change',()=>{S.cfg.resp=$('c-resp').value;commit();$('cnmsg').textContent='Salvato: le bollette le '+(xpl(respN())?'pagano ':'paga ')+respN()+'.'});
 $('fpers').addEventListener('submit',e=>{e.preventDefault();const n=nomeOk($('c-pn').value),t=$('c-pt').value==='giorni'?'giorni':'fisso';
-  if(!n)return $('cnmsg').textContent='Scrivi il nome, per esempio «tua moglie».';if(S.osp.length>=8)return $('cnmsg').textContent='Al massimo 8 persone.';
+  if(!n)return $('cnmsg').textContent='Scrivi il nome.';if(S.osp.length>=8)return $('cnmsg').textContent='Al massimo 8 persone.';
   const p={id:nuovoId('p'),nome:n,tipo:t};if(t==='fisso'){const sm=months(m=>m>=S.inizio);p.dal=sm.length?sm[sm.length-1]:S.inizio}
   S.osp.push(p);if(t==='giorni'){OSP=p.id;$('ff').dataset.k='';$('r-d').value='';$('r-s').value=''}$('c-pn').value='';commit();$('c-pers').innerHTML=persHTML();
-  $('cnmsg').textContent=t==='fisso'?'Aggiunto: '+n+' vive con te da '+lab(p.dal)+'. Puoi cambiare il mese qui sopra.':'Aggiunto: i giorni di '+n+' li scrivi in Aggiungi › Permanenza.'});
-$('c-pers').addEventListener('change',e=>{const el=e.target.closest('[data-k]'),it=e.target.closest('.it');if(!el||!it)return;const p=S.osp.find(x=>x.id===it.dataset.id);if(!p)return;const k=el.dataset.k;
+  $('cnmsg').textContent=t==='fisso'?'Aggiunto: '+n+' vive '+xp('in',S.cfg.casaT)+' da '+lab(p.dal)+'. Puoi cambiare il mese qui sopra.':'Aggiunto: i giorni di '+n+' li scrivi in Aggiungi › Permanenza.'});
+$('c-pers').addEventListener('change',e=>{const el=e.target.closest('[data-k]'),it=e.target.closest('.it');if(!el||!it)return;
+  if(it.dataset.id==='tu'){const n=nomeOk(el.value);if(!n){el.value=ME();return}S.cfg.io=n;commit();$('c-pers').innerHTML=persHTML();$('cnmsg').textContent='Salvato: '+n+'.';return}const p=S.osp.find(x=>x.id===it.dataset.id);if(!p)return;const k=el.dataset.k;
   if(k==='nome'){const n=nomeOk(el.value);if(!n){el.value=p.nome;return}p.nome=n}
   else if(k==='tipo'){p.tipo=el.value==='giorni'?'giorni':'fisso';if(p.tipo==='fisso'&&!p.dal)p.dal=S.inizio;if(p.tipo==='giorni')delete p.dal}
   else if(k==='dal'){if(okM(el.value))p.dal=el.value;else{el.value=p.dal||'';return}}
@@ -1770,9 +1789,9 @@ $('c-sp').addEventListener('click',e=>{const el=e.target.closest('[data-k="x"]')
 const rifai=(fn,t)=>{const prev=prima();fn();S.sto={};S.stoL={};commit();toast(t,()=>{Object.assign(S,clean(prev));commit()})};
 document.querySelectorAll('[name="c-met"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked||r.value===S.cfg.metodo)return;const v=r.value==='perc'?'perc':'stima';
   if(months(m=>m>=S.inizio).length&&!confirm('Cambiare il modo di dividere?\n\nTutti i mesi già divisi si rifanno con il modo nuovo. Puoi annullare subito dopo.')){r.checked=false;applicaCfg();return}
-  rifai(()=>{S.cfg.metodo=v},v==='perc'?'Ora paghi il '+fmt(S.cfg.perc)+'% di ogni bolletta.':'Ora la divisione usa la stima dei consumi.');$('cmmsg').textContent=''}));
+  rifai(()=>{S.cfg.metodo=v},v==='perc'?'Ora '+S.cfg.casaT+' paga il '+fmt(S.cfg.perc)+'% di ogni bolletta.':'Ora la divisione usa la stima dei consumi.');$('cmmsg').textContent=''}));
 $('c-perc').addEventListener('change',()=>{const v=num($('c-perc').value);if(!(v>=0&&v<=100)){$('cmmsg').textContent='Scrivi un numero da 0 a 100.';$('c-perc').value=fmt(S.cfg.perc);return}
-  const r=Math.round(v*10)/10;if(r===S.cfg.perc)return;rifai(()=>{S.cfg.perc=r},'Ora paghi il '+fmt(r)+'% di ogni bolletta.');$('cmmsg').textContent=''});
+  const r=Math.round(v*10)/10;if(r===S.cfg.perc)return;rifai(()=>{S.cfg.perc=r},'Ora '+S.cfg.casaT+' paga il '+fmt(r)+'% di ogni bolletta.');$('cmmsg').textContent=''});
 $('c-ini').addEventListener('change',()=>{const v=$('c-ini').value;if(!okM(v)){$('c-ini').value=S.inizio;return}if(v===S.inizio)return;
   if(!confirm('Dividere da '+lab(v)+'?\n\nLe bollette di prima diventano tutte '+np('di','al')+' e servono per le stime; i mesi da '+lab(v)+' in poi si dividono di nuovo. Puoi annullare subito dopo.')){$('c-ini').value=S.inizio;return}
   rifai(()=>{S.inizio=v;$('f-mese').value=''},'Ora dividi da '+lab(v)+'.');$('cmmsg').textContent='Fatto: le bollette prima di '+lab(v)+' servono per le stime.'});
@@ -2099,7 +2118,7 @@ const aqBim=()=>{const da=$('a-da').value,a=$('a-al').value;$('a-al').min=okD(da
   $('abim').textContent=okD(da)&&okD(a)&&a>=da?ggTra(da,a)+' giorni. Va con gas e luce di '+lab(a.slice(0,7))+'.':''};
 for(const id of ['a-da','a-al'])$(id).addEventListener('change',()=>{aqBim();if(FA){FA=null;asay('')}});
 const aqSalva=x=>{FA=null;$('aqpmsg').textContent='';if(x.vecchia)delete S.acqua[x.vecchia];S.acqua[x.b.da+'|'+x.b.a]=x.b;Y.sh=x.b.a.slice(0,4);commit();
-  const r=aqDiv(x.b);asay('Salvata l\'acqua di '+aqPer(x.b).toLowerCase()+': a te '+eu.format(r.tu)+', '+xp('a',S.cfg.casaA)+' '+eu.format(r.su)+S.osp.filter(p=>(r.alt[p.id]||0)>0.005).map(p=>', '+xp('a',p.nome)+' '+eu.format(r.alt[p.id])).join('')+'. La trovi in Bollette, insieme a gas e luce di '+lab(x.b.a.slice(0,7))+'.');
+  const r=aqDiv(x.b);asay('Salvata l\'acqua di '+aqPer(x.b).toLowerCase()+': '+xp('a',S.cfg.casaT)+' '+eu.format(r.tu+Object.values(r.alt).reduce((a,x)=>a+x,0))+', '+xp('a',S.cfg.casaA)+' '+eu.format(r.su)+'. La trovi in Bollette, insieme a gas e luce di '+lab(x.b.a.slice(0,7))+'.');
   for(const id of ['a-da','a-al','a-eur','a-mc'])$(id).value='';$('fa').dataset.k='';aqBim()};
 $('fa').addEventListener('submit',e=>{e.preventDefault();FA=null;
   const da=$('a-da').value,a=$('a-al').value,es=$('a-eur').value.trim(),ms=$('a-mc').value.trim();
