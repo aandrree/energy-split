@@ -124,6 +124,7 @@ body.no-gas .hero{grid-template-areas:"lc"!important}body.no-luce .hero{grid-tem
 .rpl li:first-child{border-top:1px solid var(--line)}
 .rpl small{display:block;color:var(--sl);font-size:13px}
 .rpl b{font-size:18px;white-space:nowrap}
+.rpc{margin-top:18px}.rpc h3{margin:0;font-size:16px}.rpc .rpl{margin-top:8px}.rpc .rpl b{font-size:16px}.rpc li.tot{border-bottom:0}.rpc li.tot span{font-weight:700}.rpc li.tot small{font-weight:400}
 a.bl{display:inline-flex;align-items:center;padding:10px 18px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
 .tg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
 .tg.ok{background:light-dark(#dcfce7,#163a22);color:light-dark(#14532d,#86efac)}
@@ -1376,16 +1377,16 @@ const okD=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&new Date(d+'T00
 const ggTra=(da,a)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(da+'T00:00:00Z'))/864e5)+1;
 // ---- riepilogo: quanto devi ai tuoi genitori, mese per mese (gas, luce e l'acqua della bolletta che finisce in quel mese) ----
 let RP=null;
-const conto=m=>{const I=info(m),qt=quote(m),f=1-qt.tu,r={m,v:[],tu:0,fra:0,alt:{},manca:[],mancaH:[]};
+const conto=m=>{const I=info(m),qt=quote(m),f=1-qt.tu,r={m,v:[],tu:0,fra:0,gen:0,alt:{},manca:[],mancaH:[]};
   const addA=(id,v)=>{r.alt[id]=(r.alt[id]||0)+v};
   for(const [t,b,x,er] of [['gas',I.gb,I.gr,I.ge],['luce',I.lb,I.lr,I.le]]){const nome=t==='gas'?'Gas':'Luce';
-    if(x){const tu=x.eTu*qt.tu;r.v.push({t,k:t,nome,e:tu,det:n0.format(x.tu)+' di '+n0.format(x.q)+' '+U(t)});r.tu+=tu;r.fra+=x.eTu*f;for(const id in qt)if(id!=='tu')addA(id,x.eTu*qt[id])}
+    if(x){const tu=x.eTu*qt.tu;r.v.push({t,k:t,nome,e:tu,det:n0.format(x.tu)+' di '+n0.format(x.q)+' '+U(t)});r.tu+=tu;r.fra+=x.eTu*f;r.gen+=x.ePar+(t==='luce'&&b?b.canone||0:0);for(const id in qt)if(id!=='tu')addA(id,x.eTu*qt[id])}
     else if(b)r.manca.push(nome+' non ancora diviso'+(er&&er.err?': '+String(er.err).replace(/\.$/,'').replace(/^./,c=>c.toLowerCase()):'')+'.');
     else{const txt=(t==='gas'?'Manca la bolletta del gas':'Manca la bolletta della luce')+'.';r.manca.push(txt);
       const sm=m>=S.inizio?stima(t,m):{err:1};r.mancaH.push(sm.err?txt:txt.slice(0,-1)+': '+hA()+' '+xsolo(S.cfg.casaA)+' dovrebbe consumare circa '+n0.format(sm.mid)+' '+U(t)+' (tra '+n0.format(sm.lo)+' e '+n0.format(sm.hi)+'), il resto sarà tuo.');continue}
     if(b&&!x)r.mancaH.push(r.manca[r.manca.length-1])}
   for(const b of Object.values(S.acqua).filter(b=>b.a.slice(0,7)===m).sort((x,y)=>x.da<y.da?-1:1)){const a=aqDiv(b);if(a.tu<0.005&&a.fra<0.005)continue;
-    r.v.push({t:'acqua',k:'acqua|'+b.da+'|'+b.a,nome:'Acqua',e:a.tu,det:aqPer(b).toLowerCase()});r.tu+=a.tu;r.fra+=a.fra;for(const id in a.alt)addA(id,a.alt[id])}
+    r.v.push({t:'acqua',k:'acqua|'+b.da+'|'+b.a,nome:'Acqua',e:a.tu,det:aqPer(b).toLowerCase()});r.tu+=a.tu;r.fra+=a.fra;r.gen+=a.su;for(const id in a.alt)addA(id,a.alt[id])}
   return r};
 const rpMonths=()=>{const o=new Set(months(m=>m>=S.inizio));for(const b of Object.values(S.acqua)){const m=b.a.slice(0,7);if(m>=S.inizio)o.add(m)}return [...o].sort()};
 const rpDef=ms=>{for(let i=ms.length-1;i>=0;i--)if(conto(ms[i]).v.length)return ms[i];return ms[ms.length-1]};
@@ -1430,7 +1431,12 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   let L=`<div class="rph"><h2>Quanto devi ${esc(np('a','al'))}</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
   L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p>`;
   if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>{const vp=vocePag(m,x);return `<li><span>${esc(x.nome)}${vp?`<span class="tg ${vp.k}">${vp.k==='ok'?'✓ ':''}${esc(vp.txt)}</span>`:''}<small>${esc(x.det)}</small></span><b>${E(x.e)}</b></li>`}).join('')+'</ul>';
-  for(const p of altri(m,c))L+=`<p class="sm">In più ${esc(p.nome)} ${xpl(p.nome)?'danno':'dà'} <b>${E(c.alt[p.id])}</b> ${esc(np('a','al'))} (${esc(gTxt(p,m))}).</p>`;
+  // chi paga le bollette del mese: tu, chi vive con te, gli ospiti, e la parte dell'altra casa
+  {const ps=altri(m,c).sort((a,b)=>(a.tipo==='fisso'?0:1)-(b.tipo==='fisso'?0:1)),tot=c.tu+ps.reduce((a,p)=>a+c.alt[p.id],0)+c.gen,ri=(n,d,v,k)=>`<li${k?' class="'+k+'"':''}><span>${esc(n)}${d?`<small>${esc(d)}</small>`:''}</span><b>${E(v)}</b></li>`;
+    if(c.v.length&&(ps.length||c.gen>0.005))L+='<div class="rpc"><h3>Chi paga le bollette di '+esc(lab(m))+'</h3><ul class="rpl">'+ri('Tu','la tua parte',c.tu)+
+      ps.map(p=>ri(cap(p.nome),gTxt(p,m),c.alt[p.id])).join('')+
+      ri(cap(nn('al')),vb('al','la sua parte','la loro parte')+' ('+hA()+')',c.gen)+ri('Totale','tutte le bollette del mese',tot,'tot')+'</ul>'+
+      (ps.length?'<p class="sm sub">'+esc('Anche '+elenco(ps.map(p=>p.nome))+' '+(ps.length>1||xpl(ps[0].nome)?'pagano':'paga')+' '+np('a','al')+'.')+'</p>':'')+'</div>'}
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
   const nulla=c.tu<0.005&&!S.pag[m];
   L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]?'<button type="button" class="g" data-rp="unpag">Segna da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
