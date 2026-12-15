@@ -524,7 +524,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="f" style="margin-top:10px">
       <div><label for="c-ini">Dividi da</label><input id="c-ini" type="month"></div>
     </div>
-    <p class="sub" style="margin-top:8px">Il primo mese da dividere. Le bollette di prima sono tutte <span data-n="dial">di Famiglia 1</span><span class="c-stx">: l'app le usa per capire quanto <span data-n="cons">consumano</span> da soli, quindi più ne aggiungi, meglio stima</span>.</p>
+    <p class="sub" style="margin-top:8px">Il primo mese da dividere. Le bollette di prima sono tutte <span data-n="dial">di Famiglia 1</span><span class="c-stx">: l'app le usa per capire quanto <span data-n="cons">consumano</span> da soli. Per stimare servono le bollette di tutti i 12 mesi: se ne manca qualcuno, quel servizio si divide per persone</span>.</p>
     <div class="msg sub" id="cmmsg" aria-live="polite"></div>
 
     <h3 style="margin-top:24px">Case</h3>
@@ -535,7 +535,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <p class="sub" style="margin-top:4px">Scrivi i nomi come li diresti in una frase, per esempio «Appartamento 1» o «la casa su».</p>
     <h3 style="margin-top:18px;font-size:16px"><span data-n="chiA">Chi vive in Appartamento 1</span></h3>
     <div class="lst">
-      <div class="it"><input class="nm" id="c-al" autocomplete="off" placeholder="Famiglia 1" maxlength="40" aria-label="Chi vive nella casa che c'era già"><span class="sub cr">un nome per tutta la famiglia</span></div>
+      <div class="it"><input class="nm" id="c-al" autocomplete="off" placeholder="Famiglia 1" maxlength="40" aria-label="Chi vive nella casa che c'era già"><label><input class="q" id="c-nA" type="number" inputmode="numeric" min="1" max="20" step="1" aria-label="Quante persone">persone</label></div>
     </div>
     <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive in Appartamento 2</span></h3>
     <div class="lst" id="c-pers"></div>
@@ -788,7 +788,7 @@ const GC0={"2021-06":96,"2021-07":84,"2021-08":80,"2021-09":27,"2022-05":27,"202
 const SEED=[];
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const TT=['gas','luce'];
-const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:'Famiglia 1',casaT:'Appartamento 2',casaA:'Appartamento 1',resp:'al',io:'Persona 1',nv:3};
+const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:'Famiglia 1',nA:2,casaT:'Appartamento 2',casaA:'Appartamento 1',resp:'al',io:'Persona 1',nv:3};
 const OSP0=[{id:'fra',nome:'Ospite 1',tipo:'giorni'}];
 const SP0=(fr=300,mie={g:5,l:50})=>[{id:'frigo',nome:'Frigorifero',t:'luce',q:fr,per:'anno',verso:'tuo'},{id:'mieg',nome:"Docce e acqua calda",t:'gas',q:mie.g,per:'mese',verso:'tuo'},{id:'miel',nome:'Consumi di luce',t:'luce',q:mie.l,per:'mese',verso:'tuo'}];
 const cfgNuova=()=>JSON.parse(JSON.stringify(CFG0));
@@ -885,7 +885,7 @@ const clean=o=>{
   const fraS={};if(o&&o.fraS&&typeof o.fraS==='object') for(const [k,v] of Object.entries(o.fraS)) if(fra[k]&&Number.isInteger(+v)&&+v>0) fraS[k]=Math.min(+v,fra[k]);
   const rd=(src,dst)=>{if(!src||typeof src!=='object')return;for(const v of Object.values(src)){
     if(!v||!okM(v.mese))continue;const r={mese:v.mese,q:+(v.q!=null?v.q:v.smc),quando:typeof v.quando==='string'?v.quando:''};
-    let ok=Number.isFinite(r.q);for(const k of K){r[k]=+v[k];if(!Number.isFinite(r[k]))ok=false}if(ok)dst[v.mese]=r}};
+    let ok=Number.isFinite(r.q);for(const k of K){r[k]=+v[k];if(!Number.isFinite(r[k]))ok=false}if(v.pp===true)r.pp=true;if(ok)dst[v.mese]=r}};
   rd(o&&o.sto,sto);rd(o&&o.stoL,stoL);
   const frig=o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300,mieC=mieClean(o&&o.mie);
   return {pagX:pagXClean(o&&o.pagX),cfg:cfgClean(o&&o.cfg),tm:tmClean(o&&o.tm),osp:ospClean(o&&o.osp,o&&o.cfg),gio:gioClean(o&&o.gio,31),gioS:gioClean(o&&o.gioS,31),sp:spClean(o&&o.sp,frig,mieC,!!o&&(o.frigo!=null||o.mie!=null)),bills,luce,gg:g,inizio:o&&okM(o.inizio)?o.inizio:'2026-11',backup:o&&typeof o.backup==='string'?o.backup:'',bkSig:o&&typeof o.bkSig==='string'?o.bkSig:'',sto,stoL,fra,fraS,acqua:aqClean(o&&o.acqua),mie:mieClean(o&&o.mie),pag:pagClean(o&&o.pag),pers:persClean(o&&o.pers),gc:gcl,frigo:o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300};
@@ -894,7 +894,7 @@ const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typ
   if(c.modo==='raccolta')o.modo='raccolta';if(c.metodo==='perc')o.metodo='perc';if(Number.isFinite(+c.perc)&&+c.perc>=0&&+c.perc<=100&&c.perc!==''&&c.perc!=null)o.perc=Math.round(+c.perc*10)/10;
   for(const k of ['casaT','casaA'])if(typeof c[k]==='string'&&c[k].trim())o[k]=c[k].trim().replace(/\s+/g,' ').slice(0,40);for(const k of ['gas','luce','acqua'])if(c[k]===false)o[k]=false;if(!o.gas&&!o.luce)o.gas=true;
   const ci=c.citta;if(ci&&typeof ci==='object'&&typeof ci.n==='string'&&ci.n.trim()&&Number.isFinite(+ci.lat)&&Number.isFinite(+ci.lon)&&Math.abs(+ci.lat)<=90&&Math.abs(+ci.lon)<=180)o.citta={n:ci.n.trim().slice(0,60),lat:+ci.lat,lon:+ci.lon};
-  if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);if(typeof c.io==='string'&&c.io.trim())o.io=c.io.trim().replace(/\s+/g,' ').slice(0,40);
+  if(Number.isInteger(+c.nA)&&+c.nA>=1&&+c.nA<=20&&c.nA!==''&&c.nA!=null)o.nA=+c.nA;if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);if(typeof c.io==='string'&&c.io.trim())o.io=c.io.trim().replace(/\s+/g,' ').slice(0,40);
   // una volta sola: i vecchi nomi preimpostati delle case diventano Appartamento 1 e 2
   if(!(c.nv>=3)){if(o.casaA==='la casa su'||o.casaA==="l'appartamento 1")o.casaA='Appartamento 1';if(o.casaT==='la casa giù'||o.casaT==="l'appartamento 2")o.casaT='Appartamento 2'}
   return o};
@@ -948,8 +948,13 @@ const kcL=()=>{const by={};
   return d>=2?Math.min(4,Math.max(0,n/d)):0};
 // quanto vale ogni consumo spostato in un mese (da quando ci sei)
 const spMese=(t,m)=>m<S.inizio?[]:S.sp.filter(x=>x.t===t&&x.q>0).map(x=>({nome:x.nome,verso:x.verso,q:x.per==='anno'?x.q*days(m)/365:x.q*12*days(m)/365}));
+// la stima serve lo storico completo: almeno una bolletta di riferimento per ognuno dei 12 mesi dell'anno
+const mesiRef=t=>new Set(list(t).filter(b=>b.mese<S.inizio&&!b.escludi).map(b=>b.mese.slice(5)));
+const storicoOk=t=>mesiRef(t).size===12;
+const mancaRef=t=>{const h=mesiRef(t);return MESI.filter((x,i)=>!h.has(String(i+1).padStart(2,'0')))};
 const stima=(t,m)=>{
   if(PERC())return {err:'Con la percentuale fissa non serve la stima.',short:'percentuale fissa'};
+  if(!storicoOk(t)){const n=12-mesiRef(t).size;return {err:'Si divide per persone: per la stima servono le bollette '+(t==='gas'?'del gas':'della luce')+' di tutti i 12 mesi prima di '+lab(S.inizio)+' (ne '+(n===1?'manca una':'mancano '+n)+').',short:(t==='gas'?'gas':'luce')+': per persone',pp:true}}
   const ref=list(t).filter(b=>b.mese<S.inizio&&!b.escludi),past=ref.filter(b=>b.mese.slice(5)===m.slice(5)),nome=MESI[+m.slice(5)-1];
   let v;
   if(t==='luce'){
@@ -1002,9 +1007,9 @@ const anHTML=(t,b,A)=>{const a=b&&A[b.mese];if(!a)return '';let h='';
   if(a.c) h+=b.escludi?`<small class="an ok">Esclusa, ed è giusto: ${esc(anC(b,a.c))}</small>`:b.ok?`<small class="an ok">Insolita, ma la tieni: ${esc(anC(b,a.c))}</small>`:`<small class="an">Consumo anomalo: ${esc(anC(b,a.c).slice(8))}</small>`;
   if(a.p) h+=`<small class="an p">Prezzo insolito: ${esc(anP(t,a.p).slice(7))}</small>`;
   return h};
-const split=(t,b)=>{const q=Q(t,b),c=x=>Math.min(q,Math.max(0,x));if(PERC()){const tu=q*S.cfg.perc/100;return {tu,lo:tu,hi:tu,par:q-tu}}const s=stima(t,b.mese);if(s.err)return s;const tu=c(q-s.mid);return {tu,lo:c(q-s.hi),hi:c(q-s.lo),par:q-tu}};
+const split=(t,b)=>{const q=Q(t,b),c=x=>Math.min(q,Math.max(0,x));if(PERC()){const tu=q*S.cfg.perc/100;return {tu,lo:tu,hi:tu,par:q-tu}}const s=stima(t,b.mese);if(s.pp){const tu=q*pT(b.mese);return {tu,lo:tu,hi:tu,par:q-tu,pp:true}}if(s.err)return s;const tu=c(q-s.mid);return {tu,lo:c(q-s.hi),hi:c(q-s.lo),par:q-tu}};
 const freeze=(t,b)=>{const r=split(t,b);if(r.err)return null;const q=Q(t,b),e=x=>b.euro*x/q;
-  return {mese:b.mese,q,euro:b.euro,tu:r.tu,par:r.par,pc:r.tu/q*100,eTu:e(r.tu),ePar:e(r.par),lo:e(r.lo),hi:e(r.hi),quando:ymd(new Date())}};
+  const o={mese:b.mese,q,euro:b.euro,tu:r.tu,par:r.par,pc:r.tu/q*100,eTu:e(r.tu),ePar:e(r.par),lo:e(r.lo),hi:e(r.hi),quando:ymd(new Date())};if(r.pp)o.pp=true;return o};
 const rec=(t,b)=>stoOf(t)[b.mese]||freeze(t,b);
 // Ospiti a giorni e persone che vivono con te: dividono la parte della tua casa.
 // giorni di un ospite: il primo (fratello) usa i campi di sempre, gli altri S.gio / S.gioS
@@ -1014,8 +1019,18 @@ const gSet=(id,m,d,so)=>{if(id==='fra'){if(d>0)S.fra[m]=d;else delete S.fra[m];i
   for(const [K,v] of [['gio',d],['gioS',so]]){const o=S[K][id]=S[K][id]||{};if(v>0)o[m]=v;else delete o[m];if(!Object.keys(o).length)delete S[K][id]}};
 const gMonths=id=>Object.keys(id==='fra'?S.fra:(S.gio[id]||{})).filter(m=>gD(id,m)>0).sort();
 const conv=m=>S.osp.filter(p=>p.tipo==='fisso'&&(!p.dal||p.dal<=m));
+// divisione per persone: ogni persona presente conta 1 al giorno. Nella casa che si aggiunge chi vive lì c'è
+// tranne i giorni in cui un ospite è da solo; gli ospiti contano per la parte di mese in cui ci sono.
+const NA=()=>S.cfg.nA||1;
+const presT=m=>{const dm=days(m),w={};let fa=0;for(const p of ospiti()){const fb=gD(p.id,m)/dm;if(fb>0)w[p.id]=fb;fa+=gS(p.id,m)/dm}
+  const tw=1-Math.min(1,fa);w.tu=tw;for(const p of conv(m))w[p.id]=(w[p.id]||0)+tw;return w};
+const presU=w=>Object.values(w).reduce((a,x)=>a+x,0);
+const pT=m=>{const u=presU(presT(m));return u/(u+NA())};
+// come si divide tra le persone la parte della casa: per persone, oppure con la regola degli ospiti (quote)
+const ppQ=m=>{const w=presT(m),u=presU(w)||1,o={};for(const id in w)o[id]=w[id]/u;return o};
 // parte della tua casa nel mese: ogni giorno si divide in parti uguali tra chi c'è.
 // chi vive con te c'è quando ci sei tu; un ospite paga tutto nei giorni in cui c'è solo lui
+const qtR=(m,r)=>r&&r.pp?ppQ(m):quote(m);
 const quote=m=>{const D=days(m),k=conv(m).length,o={};let alt=0;
   for(const p of ospiti()){const d=gD(p.id,m);if(!d)continue;const so=gS(p.id,m),f=(so+(d-so)/(2+k))/D;o[p.id]=f;alt+=f}
   if(alt>1){for(const id in o)o[id]/=alt;alt=1}
@@ -1029,7 +1044,8 @@ const fraTxt=m=>{const d=fraDays(m),so=fraSolo(m);return d+(d===1?' giorno':' gi
 const completa=()=>{let ch=false;
   for(const t of TT){const so=stoOf(t);
     for(const b of list(t)) if(b.mese>=S.inizio){const s=so[b.mese];
-      if(!s||s.q!==Q(t,b)||s.euro!==b.euro){const f=freeze(t,b);if(f){so[b.mese]=f;ch=true}else if(s){delete so[b.mese];ch=true}}}
+      if(!s||s.q!==Q(t,b)||s.euro!==b.euro){const f=freeze(t,b);if(f){so[b.mese]=f;ch=true}else if(s){delete so[b.mese];ch=true}}
+      else if(s.pp&&!PERC()){const f=freeze(t,b);if(f&&f.pp&&Math.abs(f.tu-s.tu)>1e-6){so[b.mese]=f;ch=true}}}
     for(const m of Object.keys(so)) if(!store(t)[m]){delete so[m];ch=true}}
   // un pagamento resta solo finché c'è la bolletta: se la elimini, sparisce anche il "pagato" di quella voce
   const c3=x=>Math.round(x*100)/100;
@@ -1107,11 +1123,11 @@ const boxHTML=(t,nav)=>{
   if(!list(t).length) return h+`<div class="k">0 bollette</div><p>Inserisci le bollette ${del} degli anni passati, quando ${vb('al','consumava','consumavano')} solo ${esc(nn('al'))}. Poi quelle da ${esc(lab(S.inizio))} in poi.</p>`;
   const b0=store(t)[m],b=b0&&Q(t,b0)>0?b0:null,r=b?rec(t,b):null,cn=!gas&&b?(b.canone||0):0;
   if(r){
-    const qt=quote(m),ps=pagOrd(S.osp.filter(p=>(qt[p.id]||0)>0)),bro=ps.length,bl=[esc(ME())+' '+esc(eu.format(r.eTu*qt.tu)),...ps.map(p=>`${esc(p.nome)} ${esc(eu.format(r.eTu*qt[p.id]))}`)].join(', ');
+    const qt=qtR(m,r),ps=pagOrd(S.osp.filter(p=>(qt[p.id]||0)>0)),bro=ps.length,bl=[esc(ME())+' '+esc(eu.format(r.eTu*qt.tu)),...ps.map(p=>`${esc(p.nome)} ${esc(eu.format(r.eTu*qt[p.id]))}`)].join(', ');
     h+=`<div class="l2">Parte ${esc(xp('di',S.cfg.casaT))} ${del}</div><div class="k">${esc(eu.format(r.eTu))}</div>
       <p>${esc(cap(hT()))}: <b>${esc(n0.format(r.tu))} ${u} su ${esc(nq.format(r.q))}</b> (${esc(n0.format(r.pc))}%), ${esc(eu.format(r.eTu))} su ${esc(eu.format(r.euro))}${cn?' (la bolletta senza canone TV)':''}.${bro?` Di cui ${bl}.`:''}</p>
       <p>${esc(cap(hA()))}: ${esc(n0.format(r.par))} ${u}, ${esc(eu.format(r.ePar+cn))}${cn?`, compreso il canone TV (${esc(eu.format(cn))}), che non si divide`:''}.</p>${gas?notaGas(m,'m'):notaLuce(m,'m')}
-      <p class="m">Margine: tra ${esc(eu0.format(r.lo))} e ${esc(eu0.format(r.hi))}.</p>`;
+      ${r.pp&&!PERC()?`<p class="m">Diviso per persone: lo storico non ha ancora tutti i 12 mesi.</p>`:`<p class="m">Margine: tra ${esc(eu0.format(r.lo))} e ${esc(eu0.format(r.hi))}.</p>`}`;
   } else if(b){
     h+=`<div class="k">?</div><p>${esc(split(t,b).err)}</p>`;
   } else {
@@ -1338,8 +1354,8 @@ const fraMonths=()=>gMonths(curG().id);
 const frSay=h=>{$('ffmsg').innerHTML=h};
 // quanto paga lui per quel mese: gas e luce del mese (se le bollette ci sono già)
 // più l'acqua dei suoi giorni di quel mese, presa dalle bollette dell'acqua che coprono il mese
-const fraEur=m=>{const o={gl:0,aq:0,e:0},id=curG().id;if(m<S.inizio)return o;const qt=quote(m);
-  for(const t of TT){const b0=store(t)[m];if(b0&&Q(t,b0)>0){const r=rec(t,b0);if(r)o.gl+=r.eTu*(qt[id]||0)}}
+const fraEur=m=>{const o={gl:0,aq:0,e:0},id=curG().id;if(m<S.inizio)return o;
+  for(const t of TT){const b0=store(t)[m];if(b0&&Q(t,b0)>0){const r=rec(t,b0);if(r)o.gl+=r.eTu*(qtR(m,r)[id]||0)}}
   const d1=m+'-01',d2=fineM(m);
   for(const b of Object.values(S.acqua)){if(b.a<d1||b.da>d2)continue;const a=aqDiv(b);o.aq+=(a.byM[m]&&a.byM[m][id])||0}
   o.e=o.gl+o.aq;return o};
@@ -1386,17 +1402,32 @@ $('frt').addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!
 // i giorni di tuo fratello sono per mese, quindi si spalmano sui giorni del mese (conta la somma, non quali giorni)
 // ogni giorno: l'altra casa conta 1; nella tua casa ogni persona presente conta 1 (tu, chi vive con te, gli ospiti nei loro giorni).
 // con la percentuale fissa ogni giorno la tua casa ha la sua percentuale, divisa allo stesso modo tra chi c'è
-const aqDiv=b=>{let su=0,tu=0,n=0,gf=0;const al={},byM={},W={},pc=S.cfg.perc/100,g0=curG().id;
-  for(let t=Date.parse(b.da+'T00:00:00Z'),e=Date.parse(b.a+'T00:00:00Z');t<=e;t+=864e5){n++;const m=new Date(t).toISOString().slice(0,7);
+// storico dell'acqua: m³ al giorno per ogni mese dell'anno, dalle bollette finite prima di "Dividi da" (con i m³)
+const aqRef=()=>{const sm={},nd={},f0=S.inizio+'-01';
+  for(const b of Object.values(S.acqua)){if(!(b.mc>0)||b.a>=f0)continue;const q=b.mc/ggTra(b.da,b.a);
+    for(let t=Date.parse(b.da+'T00:00:00Z'),e=Date.parse(b.a+'T00:00:00Z');t<=e;t+=864e5){const k=new Date(t).toISOString().slice(5,7);sm[k]=(sm[k]||0)+q;nd[k]=(nd[k]||0)+1}}
+  const o={};for(const k in sm)o[k]=sm[k]/nd[k];return o};
+const aqStOk=()=>Object.keys(aqRef()).length===12;
+// ogni giorno vale uguale. Con la stima (storico di 12 mesi e m³ in bolletta): la casa che c'era già consuma come negli
+// stessi mesi degli anni passati, il resto è della casa che si aggiunge, diviso tra chi c'è con la regola degli ospiti.
+// Senza stima, per persone: la casa che c'era già conta le sue persone, nell'altra ogni persona presente conta 1.
+// Con la percentuale fissa ogni giorno la casa che si aggiunge ha la sua percentuale, divisa tra chi c'è.
+const aqDiv=b=>{const R=!PERC()&&b.mc>0?aqRef():null,st=!!R&&Object.keys(R).length===12,pc=S.cfg.perc/100,nA=NA();
+  let n=0,su=0,tu=0,eA=0,dT=0;const al={},byM={},C={};
+  const add=(m,id,v)=>{if(id==='tu'){tu+=v;return}al[id]=(al[id]||0)+v;const bm=byM[m]=byM[m]||{};bm[id]=(bm[id]||0)+v};
+  for(let t=Date.parse(b.da+'T00:00:00Z'),e=Date.parse(b.a+'T00:00:00Z');t<=e;t+=864e5){n++;const d=new Date(t).toISOString(),m=d.slice(0,7);
+    if(st)eA+=R[d.slice(5,7)];
     if(m<S.inizio){su+=1;continue}
-    if(!W[m]){const dm=days(m),w={};let fa=0;for(const p of ospiti()){const fb=gD(p.id,m)/dm;if(fb>0)w[p.id]=fb;fa+=gS(p.id,m)/dm}
-      const tw=1-Math.min(1,fa);for(const p of conv(m))w[p.id]=(w[p.id]||0)+tw;W[m]={tw,w}}
-    let {tw:dtu,w:dw}=W[m],dsu=1;
-    if(PERC()){const H=dtu+Object.values(dw).reduce((a,x)=>a+x,0)||1,o={};for(const id in dw)o[id]=pc*dw[id]/H;dtu=pc*dtu/H;dw=o;dsu=1-pc}
-    su+=dsu;tu+=dtu;if(W[m].w[g0])gf+=W[m].w[g0];const bm=byM[m]=byM[m]||{};for(const id in dw){al[id]=(al[id]||0)+dw[id];bm[id]=(bm[id]||0)+dw[id]}}
-  const fr=Object.values(al).reduce((a,x)=>a+x,0),T=su+tu+fr||1,alt={};for(const id in al)alt[id]=b.euro*al[id]/T;
-  for(const m in byM)for(const id in byM[m])byM[m][id]=b.euro*byM[m][id]/T;
-  return {n,su:b.euro*su/T,tu:b.euro*tu/T,fra:b.euro*fr/T,alt,byM,gf,T}};
+    if(!C[m]){const w=presT(m);C[m]={w,u:presU(w),q:st?quote(m):null}}
+    const {w,u,q}=C[m];
+    if(st){dT++;for(const id in q)add(m,id,q[id]);continue}
+    if(PERC()){if(!u){su+=1;continue}su+=1-pc;for(const id in w)add(m,id,pc*w[id]/u);continue}
+    su+=nA/(nA+u);for(const id in w)add(m,id,w[id]/(nA+u))}
+  // con la stima i pesi dei giorni dicono solo come si divide la parte della casa che si aggiunge
+  let k=1/(n||1);if(st){const fT=dT?Math.min(1,Math.max(0,(b.mc-eA)/b.mc)):0;k=dT?fT/dT:0;su=n*(1-fT)}
+  const E=x=>b.euro*x*k,alt={};for(const id in al)alt[id]=E(al[id]);for(const m in byM)for(const id in byM[m])byM[m][id]=E(byM[m][id]);
+  const sA=st?b.euro*su/n:b.euro*su/(n||1);
+  return {n,su:sA,tu:E(tu),fra:Object.values(alt).reduce((a,x)=>a+x,0),alt,byM,T:n,st,stA:st?eA:null}};
 const fineM=m=>m+'-'+String(days(m)).padStart(2,'0');
 const bimTxt=m=>{const n=nextM(m);return m.slice(0,4)===n.slice(0,4)?MESI[+m.slice(5)-1]+' – '+MESI[+n.slice(5)-1]+' '+n.slice(0,4):lab(m)+' – '+lab(n)};
 const aqPer=b=>{const m1=b.da.slice(0,7),m2=b.a.slice(0,7);
@@ -1406,10 +1437,10 @@ const okD=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&new Date(d+'T00
 const ggTra=(da,a)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(da+'T00:00:00Z'))/864e5)+1;
 // ---- riepilogo: quanto devi ai tuoi genitori, mese per mese (gas, luce e l'acqua della bolletta che finisce in quel mese) ----
 let RP=null;
-const conto=m=>{const I=info(m),qt=quote(m),f=1-qt.tu,r={m,v:[],tu:0,fra:0,gen:0,alt:{},manca:[],mancaH:[]};
+const conto=m=>{const I=info(m),r={m,v:[],tu:0,fra:0,gen:0,alt:{},manca:[],mancaH:[]};
   const addA=(id,v)=>{r.alt[id]=(r.alt[id]||0)+v};
   for(const [t,b,x,er] of [['gas',I.gb,I.gr,I.ge],['luce',I.lb,I.lr,I.le]]){const nome=t==='gas'?'Gas':'Luce';
-    if(x){const tu=x.eTu*qt.tu;r.v.push({t,k:t,nome,e:tu,eh:x.eTu,det:n0.format(x.tu)+' di '+n0.format(x.q)+' '+U(t)});r.tu+=tu;r.fra+=x.eTu*f;r.gen+=x.ePar+(t==='luce'&&b?b.canone||0:0);for(const id in qt)if(id!=='tu')addA(id,x.eTu*qt[id])}
+    if(x){const qt=qtR(m,x),f=1-qt.tu,tu=x.eTu*qt.tu;r.v.push({t,k:t,nome,e:tu,eh:x.eTu,det:n0.format(x.tu)+' di '+n0.format(x.q)+' '+U(t)});r.tu+=tu;r.fra+=x.eTu*f;r.gen+=x.ePar+(t==='luce'&&b?b.canone||0:0);for(const id in qt)if(id!=='tu')addA(id,x.eTu*qt[id])}
     else if(b)r.manca.push(nome+' non ancora diviso'+(er&&er.err?': '+String(er.err).replace(/\.$/,'').replace(/^./,c=>c.toLowerCase()):'')+'.');
     else{const txt=(t==='gas'?'Manca la bolletta del gas':'Manca la bolletta della luce')+'.';r.manca.push(txt);
       const sm=m>=S.inizio?stima(t,m):{err:1};r.mancaH.push(sm.err?txt:txt.slice(0,-1)+': '+hA()+' '+xsolo(S.cfg.casaA)+' dovrebbe consumare circa '+n0.format(sm.mid)+' '+U(t)+' (tra '+n0.format(sm.lo)+' e '+n0.format(sm.hi)+'), il resto sarà '+xp('di',S.cfg.casaT)+'.');continue}
@@ -1519,15 +1550,18 @@ const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,cT=S.cfg.casaT,G=S.cfg.ga
   it('Da quando.','Si divide da '+lab(S.inizio)+'. Prima le bollette sono tutte '+np('di','al')+(PERC()?'.':': servono a capire quanto consuma '+cA+' '+xsolo(cA)+'.'));
   if(PERC())it(cap(glTxt())+'.',cap(cT)+' paga il '+pc+' di ogni bolletta, il resto '+vb('al','lo paga','lo pagano')+' '+al+'.'+can);
   else{
-    if(G)it('Gas.','Dagli anni passati l\'app ricava quanti smc '+vb('al','usa','usano')+' '+al+' per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è '+diT+'.');
-    if(Lu)it('Luce.',cap(vb('al','il suo','il loro'))+' consumo atteso è la media dello stesso mese negli anni passati, corretta per il caldo (i condizionatori). Il resto è '+diT+'.');
+    const nA=NA(),nAt=nA===1?'una persona':nA+' persone',ppT=(t,ch)=>{const mc=mancaRef(t);it(ch,'Si divide per persone, perché per la stima servono le bollette di tutti i 12 mesi prima di '+lab(S.inizio)+' e '+(mc.length===1?'manca '+mc[0]:'mancano '+elenco(mc))+'. Ogni giorno '+cA+' conta '+nAt+', '+inT+' ogni persona presente.')};
+    if(G&&!storicoOk('gas'))ppT('gas','Gas.');else if(G)it('Gas.','Dagli anni passati l\'app ricava quanti smc '+vb('al','usa','usano')+' '+al+' per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è '+diT+'.');
+    if(Lu&&!storicoOk('luce'))ppT('luce','Luce.');else if(Lu)it('Luce.',cap(vb('al','il suo','il loro'))+' consumo atteso è la media dello stesso mese negli anni passati, corretta per il caldo (i condizionatori). Il resto è '+diT+'.');
     const sp=S.sp.filter(x=>x.q>0&&S.cfg[x.t]),v=x=>x.nome.charAt(0).toLowerCase()+x.nome.slice(1)+' ('+fmt(x.q)+' '+U(x.t)+(x.per==='anno'?" all'anno":' al mese')+')';
     const a=sp.filter(x=>x.verso==='tuo'),b=sp.filter(x=>x.verso==='altri');
     if(sp.length)it('Consumi spostati.',[a.length&&'Passano '+xp('a',cT)+': '+elenco(a.map(v))+". L'app li toglie dalla stima "+np('di','al')+' e li mette nella parte '+diT+'.',b.length&&'Passano '+xp('a',cA)+': '+elenco(b.map(v))+". L'app li aggiunge alla "+vb('al','sua','loro')+' stima.'].filter(Boolean).join(' '));
     it('Euro.',cap(cT)+' paga la stessa percentuale del consumo.'+can)}
   const casa=[ME(),...fi.map(p=>p.nome)],chi=[...casa,...os.map(p=>p.nome+' nei giorni in cui '+ve(p.nome,'è','sono')+' lì')];
+  const nA2=NA();
   if(Aq)it('Acqua.','Va nel mese in cui finisce il periodo della bolletta e si divide giorno per giorno. '+(PERC()?'Ogni giorno '+cT+' paga il '+pc+', diviso tra chi c\'è: '+elenco(chi)+'.':
-      'Ogni giorno '+cA+' conta come una persona; '+inT+' conta ogni persona presente: '+elenco(chi)+'.'));
+      aqStOk()?'Dalle bollette passate con i m³ l\'app ricava quanta acqua usa '+cA+' al giorno in ogni mese dell\'anno; il resto è '+xp('di',cT)+'. Se in una bolletta mancano i m³, quella si divide per persone.':
+      'Si divide per persone ('+(Object.keys(aqRef()).length?'lo storico con i m³ non copre ancora tutti i 12 mesi':'per la stima servono le bollette passate con i m³ di tutti i 12 mesi')+'): ogni giorno '+cA+' conta '+(nA2===1?'una persona':nA2+' persone')+', '+inT+' ogni persona presente: '+elenco(chi)+'.'));
   it(cap(elenco(casa))+'.',casa.length>1?'Vivono '+inT+' e dividono in parti uguali la parte della casa'+(fi.some(p=>p.dal)?' ('+elenco(fi.filter(p=>p.dal).map(p=>p.nome+' da '+lab(p.dal)))+')':'')+'.':cap(ve(casa[0],'vive','vivono'))+' '+inT+' e paga tutta la parte della casa, salvo i giorni degli ospiti.');
   os.forEach((p,i)=>{const lu=xlui(p.nome);
     it(cap(p.nome)+'.','Nei giorni in cui '+ve(p.nome,'è','sono')+' '+inT+', la parte della casa si divide in parti uguali anche con '+lu+'; nei giorni in cui '+ve(p.nome,'c\'è','ci sono')+' solo '+lu+', la '+ve(p.nome,'paga','pagano')+' tutta '+lu+'.'+(i===os.length-1?' La parte '+np('di','al')+' non cambia.':''))});
@@ -1550,7 +1584,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   if(!c[A.t])A.t=c.gas?'gas':'luce';
   for(const r of document.querySelectorAll('[name="c-modo"]'))r.checked=r.value===c.modo;
   for(const k of ['gas','luce','acqua'])$('c-'+k).checked=c[k];
-  for(const k of ['al','casaT','casaA'])if(document.activeElement!==$('c-'+k))$('c-'+k).value=c[k];
+  for(const k of ['al','casaT','casaA'])if(document.activeElement!==$('c-'+k))$('c-'+k).value=c[k];if(document.activeElement!==$('c-nA'))$('c-nA').value=String(NA());
   for(const r of document.querySelectorAll('[name="c-met"]'))r.checked=r.value===c.metodo;
   B.classList.toggle('perc',PERC());$('c-percw').style.display=PERC()?'':'none';
   if(document.activeElement!==$('c-perc')&&document.activeElement!==$('c-percA')){$('c-perc').value=fmt(c.perc);$('c-percA').value=fmt(Math.round((100-c.perc)*10)/10)}if(document.activeElement!==$('c-ini'))$('c-ini').value=S.inizio;
@@ -1588,11 +1622,11 @@ const render=()=>{
   // schede dei mesi da quando ci sei
   const shAll=shMonths(),ysh=yearNav('sh',shAll),cards=[];
   for(const m of shAll.slice().reverse()){
-    const I=info(m),me=esc(m),qt=quote(m),fk=qt.tu;
+    const I=info(m),me=esc(m);
     const liveG=I.gb?freeze('gas',I.gb):null,liveL=I.lb?freeze('luce',I.lb):null;
     const dG=!!(I.gr&&liveG&&S.sto[m]&&Math.abs(liveG.tu-I.gr.tu)>=1),dL=!!(I.lr&&liveL&&S.stoL[m]&&Math.abs(liveL.tu-I.lr.tu)>=1);
     const P={};
-    for(const [t,r] of [['gas',I.gr],['luce',I.lr]]) if(r){const fra=r.eTu*(1-fk);P[t]={tu:r.eTu*fk,gen:r.ePar+(t==='luce'?I.lb.canone||0:0),altri:fra};for(const id in qt)if(id!=='tu')P[t][id]=r.eTu*qt[id]}
+    for(const [t,r] of [['gas',I.gr],['luce',I.lr]]) if(r){const qt=qtR(m,r),fk=qt.tu,fra=r.eTu*(1-fk);P[t]={tu:r.eTu*fk,gen:r.ePar+(t==='luce'?I.lb.canone||0:0),altri:fra};for(const id in qt)if(id!=='tu')P[t][id]=r.eTu*qt[id]}
     const WA=Object.values(S.acqua).filter(b=>b.a.slice(0,7)===m).sort((x,y)=>x.da<y.da?-1:1).map(b=>({b,r:aqDiv(b)}));
     const WE=WA.reduce((a,x)=>a+x.b.euro,0),WM=WA.reduce((a,x)=>a+(x.b.mc||0),0);
     if(WA.length){P.acqua={tu:WA.reduce((a,x)=>a+x.r.tu,0),gen:WA.reduce((a,x)=>a+x.r.su,0),altri:WA.reduce((a,x)=>a+x.r.fra,0)};for(const x of WA)for(const id in x.r.alt)P.acqua[id]=(P.acqua[id]||0)+x.r.alt[id]}
@@ -1605,8 +1639,8 @@ const render=()=>{
     const G=gg(m);
     let det='',tec='';
     if(I.gb){const ggT=G==null?'gradi giorno in arrivo':G===0?'mese estivo':esc(n0.format(G))+' gradi giorno';
-      tec+=`<p class="sm">Gas: ${I.gr?`${esc(hT())} ${esc(n0.format(I.gr.tu))} smc (${esc(n0.format(I.gr.pc))}%), ${esc(hA())} ${esc(n0.format(I.gr.par))} smc${PERC()?'':` (${ggT})`}`:ggT}.</p>`}
-    if(I.lr) tec+=`<p class="sm">Luce: ${esc(hT())} ${esc(n0.format(I.lr.tu))} kWh (${esc(n0.format(I.lr.pc))}%), ${esc(hA())} ${esc(n0.format(I.lr.par))} kWh.</p>`;
+      tec+=`<p class="sm">Gas: ${I.gr?`${esc(hT())} ${esc(n0.format(I.gr.tu))} smc (${esc(n0.format(I.gr.pc))}%), ${esc(hA())} ${esc(n0.format(I.gr.par))} smc${PERC()?'':I.gr.pp?' (per persone)':` (${ggT})`}`:ggT}.</p>`}
+    if(I.lr) tec+=`<p class="sm">Luce: ${esc(hT())} ${esc(n0.format(I.lr.tu))} kWh (${esc(n0.format(I.lr.pc))}%), ${esc(hA())} ${esc(n0.format(I.lr.par))} kWh${I.lr.pp&&!PERC()?' (per persone)':''}.</p>`;
     const cW=k=>hasW?`<td>${cell('acqua',k)}</td>`:'';
     const rowP=(cls,dot,name,k)=>`<tr${cls?' class="'+cls+'"':''}><th><i class="dot ${dot}"></i>${name}</th><td class="sv-g">${cell('gas',k)}</td><td class="sv-l">${cell('luce',k)}</td>${cW(k)}<td>${any?E(sumK(k)):'—'}</td></tr>`;
     if(I.gb||I.lb) det+=`<div class="acts aqa"><button type="button" class="g" data-act="ed" data-m="${me}">Modifica gas e luce</button><button type="button" class="g" data-act="del" data-m="${me}">Elimina gas e luce</button></div>`;
@@ -1825,6 +1859,8 @@ for(const k of ['gas','luce','acqua'])$('c-'+k).addEventListener('change',()=>{c
   S.cfg[k]=v;commit();$('csmsg').textContent=cap(k)+(v?': attivo.':': nascosto. Le bollette già salvate restano.')});
 for(const k of ['al','casaT','casaA'])$('c-'+k).addEventListener('change',()=>{const v=$('c-'+k).value.trim().replace(/\s+/g,' ').slice(0,40);
   S.cfg[k]=v||CFG0[k];$('c-'+k).value=S.cfg[k];commit();$('cnmsg').textContent='Salvato: «'+S.cfg[k]+'».'});
+$('c-nA').addEventListener('change',()=>{const v=Math.round(num($('c-nA').value));if(!(v>=1&&v<=20)){$('c-nA').value=String(NA());$('cnmsg').textContent='Scrivi un numero di persone da 1 a 20.';return}
+  S.cfg.nA=v;commit();$('cnmsg').textContent='Salvato: '+S.cfg.al+', '+v+(v===1?' persona':' persone')+'.'});
 let CIT=[];
 $('fcit').addEventListener('submit',async e=>{e.preventDefault();const q=$('c-cq').value.trim();$('c-cr').textContent='';
   if(q.length<2)return $('ccmsg').textContent='Scrivi almeno due lettere.';
