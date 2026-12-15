@@ -2004,8 +2004,14 @@ const ghCollega=async e=>{e.preventDefault();let repo=$('gh-repo').value.trim().
   await ghSync({check:true});
   if(GS.stato==='err'||GS.stato==='offline'){const t=GS.stato==='offline'?'Non riesco a raggiungere GitHub: controlla la connessione.':'Non riesco a collegarmi: '+GS.err+'.';for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,prev);ghMeta();GS.stato=ghOn()?'ok':'no';render();msg(t);return}
   ghMeta();$('gh-tok').value='';msg(GS.stato==='conflitto'?'Collegato. Online c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Login fatto: da ora si salva tutto online.')};
-const ghScollega=()=>{if(!confirm('Uscire da questo dispositivo? I dati online restano su GitHub; qui si toglie solo la chiave.'))return;
-  for(const k of Object.keys(GH))delete GH[k];ghMeta();GS.stato='no';GS.conf=null;render();$('ghmsg').textContent='Sei uscito. Per rientrare incolla di nuovo la chiave.'};
+// uscire: i dati restano su GitHub, da questo dispositivo si cancella tutto (chiave, bollette, persone, PDF letti)
+const ghScollega=async()=>{if(!confirm('Uscire da questo dispositivo?\n\nI dati restano online su GitHub. Da qui si cancellano la chiave e tutti i dati: bollette, persone e PDF letti. Per rivederli rientra con la chiave.'))return;
+  if(GH.sig!==sig()){$('ghmsg').textContent='Salvo online le ultime modifiche…';try{await ghSync()}catch(e){}
+    if(GH.sig!==sig()&&!confirm('Non riesco a salvare online le ultime modifiche: se esci adesso si perdono.\n\nUscire lo stesso?')){$('ghmsg').textContent='';return}}
+  for(const k of Object.keys(GH))delete GH[k];
+  try{for(const k of [KEY,GKEY,PKEY])localStorage.removeItem(k)}catch(e){}
+  try{const db=await idb();await new Promise(ok=>{const t=db.transaction('h','readwrite');t.objectStore('h').delete('dir');t.oncomplete=ok;t.onerror=ok})}catch(e){}
+  location.reload()};
 const ghAvvio=()=>{if(!ghOn())return;GS.stato='attesa';ghSync({check:true});
   addEventListener('online',()=>ghSync({check:true}));
   setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)};
