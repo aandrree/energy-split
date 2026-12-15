@@ -78,6 +78,11 @@ html{scroll-behavior:smooth}
 .menu a:hover{color:var(--ink)}
 .menu a.on{color:var(--ink);border-bottom-color:var(--y)}
 section[id],#riep,#stima{scroll-margin-top:58px}
+.cdiv{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.cdiv summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--sl);min-height:40px;display:flex;align-items:center}
+.cdiv p{margin:2px 0 6px}
+.piu{margin-top:10px;width:100%;justify-content:center}
+.riep.solo{grid-template-columns:minmax(0,1fr)!important}
 .riep{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:22px;padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 @media(max-width:860px){.riep{grid-template-columns:minmax(0,1fr)}}
 .riep h2{margin:0}
@@ -319,7 +324,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   h1.brand{font-size:28px;margin-bottom:0}
   h1.brand .logo{width:38px;height:38px}
   h1.brand+p.sub{display:none}
-  #aggiuntive p.sub{font-size:14.5px}
+  #aggiuntive p.sub{font-size:14.5px}#aggiuntive .f{margin-top:10px}
 }
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -352,26 +357,10 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </div></section>
 
 <section class="band" id="bollette"><div class="wrap">
-  <h2>Bollette da quando ci sei anche tu</h2>
+  <h2>Bollette divise</h2>
   <p class="sub">Tutta la casa insieme, e come si divide ogni mese tra te e i tuoi genitori.</p>
   <div class="ynav" id="ynav-sh"></div>
   <div id="cond"></div>
-  <details class="conto agg" id="aggiuntive"><summary>Impostazioni aggiuntive<small>Per rendere la divisione più precisa.</small></summary>
-    <h3 style="margin-top:18px">Frigorifero della casa giù</h3>
-    <div class="f">
-      <div><label for="f-frigo">Consumo all'anno (kWh)</label><input id="f-frigo" inputmode="numeric" autocomplete="off" placeholder="300"></div>
-    </div>
-    <p class="sub" style="margin-top:8px">È sempre stato nelle bollette dei tuoi genitori: da quando vivi giù lo paghi tu. Il consumo è sull'etichetta (kWh/annum); se non lo trovi, 300 va bene per un frigo medio.</p>
-    <div class="msg sub" id="frmsg" aria-live="polite"></div>
-
-    <h3 style="margin-top:24px">I tuoi consumi di quando vivevi su</h3>
-    <div class="f">
-      <div><label for="f-mig">Gas al mese (smc)</label><input id="f-mig" inputmode="decimal" autocomplete="off" placeholder="5"></div>
-      <div><label for="f-mil">Luce al mese (kWh)</label><input id="f-mil" inputmode="decimal" autocomplete="off" placeholder="50"></div>
-    </div>
-    <p class="sub" style="margin-top:8px">Le tue docce e la tua luce erano nelle bollette dei tuoi genitori: da quando vivi giù le paghi tu. 5 smc sono circa un terzo dell'acqua calda di casa su, 50 kWh quello che consuma di solito una persona.</p>
-    <div class="msg sub" id="mimsg" aria-live="polite"></div>
-  </details>
 </div></section>
 
 
@@ -440,11 +429,11 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </div></section>
 
 <section class="band" id="grafici"><div class="wrap">
-  <h2>Andamento: consumi, spesa e prezzi</h2>
+  <h2>Andamento</h2>
   <p class="sub" id="asub"></p>
   <div class="actl" id="actl">
-    <div class="seg" role="group" aria-label="Cosa mostrare"><button type="button" class="g" data-a="k" data-v="q">Consumo</button><button type="button" class="g" data-a="k" data-v="e">Spesa in €</button><button type="button" class="g" data-a="k" data-v="p">Prezzo</button></div>
     <div class="seg" role="group" aria-label="Gas o luce"><button type="button" class="g" data-a="t" data-v="gas">Gas</button><button type="button" class="g" data-a="t" data-v="luce">Luce</button><button type="button" class="g" data-a="t" data-v="acqua">Acqua</button></div>
+    <div class="seg" role="group" aria-label="Cosa mostrare"><button type="button" class="g" data-a="k" data-v="q">Consumo</button><button type="button" class="g" data-a="k" data-v="e">Spesa in €</button><button type="button" class="g" data-a="k" data-v="p">Prezzo</button></div>
     <div class="seg" role="group" aria-label="Vista" id="aview"><button type="button" class="g" data-a="v" data-v="mesi">Mese per mese</button><button type="button" class="g" data-a="v" data-v="anni">Anni a confronto</button><button type="button" class="g" data-a="v" data-v="anno">Anno per anno</button></div>
     <div class="arng" role="group" aria-label="Periodo" id="arng"><label>Dal <select id="ada"></select></label><label>al <select id="aal"></select></label></div>
   </div>
@@ -477,13 +466,32 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <div class="scroll"><table class="stack" id="sto"></table></div>
 </div></section>
 
+<section class="band" id="impost"><div class="wrap">
+  <details class="conto" id="aggiuntive"><summary>Impostazioni aggiuntive<small>Per rendere la divisione più precisa.</small></summary>
+    <h3 style="margin-top:18px">Frigorifero della casa giù</h3>
+    <div class="f">
+      <div><label for="f-frigo">Consumo all'anno (kWh)</label><input id="f-frigo" inputmode="numeric" autocomplete="off" placeholder="300"></div>
+    </div>
+    <p class="sub" style="margin-top:8px">È sempre stato nelle bollette dei tuoi genitori: da quando vivi giù lo paghi tu. Il consumo è sull'etichetta (kWh/annum); se non lo trovi, 300 va bene per un frigo medio.</p>
+    <div class="msg sub" id="frmsg" aria-live="polite"></div>
+
+    <h3 style="margin-top:24px">I tuoi consumi di quando vivevi su</h3>
+    <div class="f">
+      <div><label for="f-mig">Gas al mese (smc)</label><input id="f-mig" inputmode="decimal" autocomplete="off" placeholder="5"></div>
+      <div><label for="f-mil">Luce al mese (kWh)</label><input id="f-mil" inputmode="decimal" autocomplete="off" placeholder="50"></div>
+    </div>
+    <p class="sub" style="margin-top:8px">Le tue docce e la tua luce erano nelle bollette dei tuoi genitori: da quando vivi giù le paghi tu. 5 smc sono circa un terzo dell'acqua calda di casa su, 50 kWh quello che consuma di solito una persona.</p>
+    <div class="msg sub" id="mimsg" aria-live="polite"></div>
+  </details>
+</div></section>
+
 <section class="band" id="conto"><div class="wrap">
   <details class="conto"><summary>Come fa il conto<small>Tocca per leggere come divide gas, luce e acqua.</small></summary>
   <ul>
     <li>Prima che andassi a vivere giù, le bollette sono solo dei tuoi genitori: servono a capire quanto consumano da soli.</li>
     <li>Gas: dagli anni passati ricava quanti smc usano i tuoi genitori per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è tuo.</li>
     <li>Luce: il loro consumo atteso è la media dello stesso mese negli anni passati, corretta per il caldo (i condizionatori). Il resto è tuo.</li>
-    <li>Frigo di giù e tuoi consumi di quando vivevi su: erano nelle loro bollette, quindi l'app li sposta nella tua parte. Si cambiano in Bollette › Impostazioni aggiuntive.</li>
+    <li>Frigo di giù e tuoi consumi di quando vivevi su: erano nelle loro bollette, quindi l'app li sposta nella tua parte. Si cambiano in Altro › Impostazioni aggiuntive.</li>
     <li>Euro: paghi la stessa percentuale del consumo. Il canone TV non si divide: resta alla casa su.</li>
     <li>Acqua: va nel mese in cui finisce il periodo della bolletta e si divide per giorni tra chi c'è: metà e metà, un terzo a testa quando c'è anche tuo fratello; quando c'è solo lui, la tua metà la paga lui.</li>
     <li>Tuo fratello: della tua parte paga metà nei giorni in cui ci siete tutti e due e tutto nei giorni in cui c'è solo lui. La parte dei tuoi genitori non cambia.</li>
@@ -902,6 +910,9 @@ const yearNav=(k,ms)=>{
 // Grafico dei consumi: ogni etichetta prova dalla più lunga alla più corta finché ci sta (fitLabels).
 const chartEst=t=>heroM&&heroM>=S.inizio&&!store(t)[heroM]?stima(t,heroM):{err:1};
 const chartMonths=t=>{const ms=list(t).map(b=>b.mese);if(ms.length&&!chartEst(t).err)ms.push(heroM);return ms};
+const TUTTI={};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-piu]');if(!b)return;const t=b.dataset.piu;TUTTI[t]=!TUTTI[t];
+  const g=chartHTML(t);$(t==='gas'?'chartG':'chart').innerHTML=g.html;fitLabels();$(t==='gas'?'chartG':'chart').querySelector('[data-piu]')?.focus()});
 const chartHTML=t=>{
   const gas=t==='gas',u=U(t),nq=gas?n1:n0,L=list(t),del=gas?'del gas':'della luce',y=yearNav(gas?'g':'l',chartMonths(t));
   if(!L.length) return {note:'',html:`<p class="sub">Nessuna bolletta ${del} ancora. Inseriscile qui sotto: per dividere servono anche quelle degli anni passati, quando c'erano solo i tuoi genitori.</p>`};
@@ -909,7 +920,9 @@ const chartHTML=t=>{
   const lb=a=>esc(a.join('|')),w=x=>Math.min(100,Math.max(0,x/mx*100));
   const note='Fino a '+lab(prevM(S.inizio))+' è tutto dei tuoi genitori.'+(sE.err?'':' La riga tratteggiata è la stima di casa su per '+lab(heroM)+'.');
   const est=sE.err||heroM.slice(0,4)!==y?'':`<div class="row c"><span class="d">${esc(short(heroM))}</span><div class="bar"><i class="s" style="width:${w(sE.mid)}%" data-l="${lb(['casa su da sola ≈ '+n0.format(sE.mid)+' '+u,'casa su ≈ '+n0.format(sE.mid)+' '+u,'su ≈ '+n0.format(sE.mid)+' '+u,'≈ '+n0.format(sE.mid)+' '+u,''])}"></i></div><span class="v"><small>bolletta da inserire</small></span></div>`;
-  return {note,html:est+L.filter(b=>b.mese.slice(0,4)===y).reverse().map(b=>{
+  const LY=L.filter(b=>b.mese.slice(0,4)===y).reverse(),tutti=TUTTI[t]||LY.length<=6,LV=tutti?LY:LY.slice(0,6);
+  const piu=LY.length>6?`<button type="button" class="g piu" data-piu="${t}">${tutti?'Mostra meno':'Mostra tutto il '+esc(y)+' ('+LY.length+' mesi)'}</button>`:'';
+  return {note,html:est+LV.map(b=>{
     const q=Q(t,b),isSh=b.mese>=S.inizio;let seg;
     let leg='';
     const vo=(c,n,x,e)=>`<span><i class="${c}"></i>${n} ${esc(n0.format(x))} ${u} <small>(${esc(eu.format(e))})</small></span>`;
@@ -919,7 +932,7 @@ const chartHTML=t=>{
         leg=`<div class="leg">${vo('lp','casa su',r.par,r.ePar+(b.canone||0))}${vo('lt','casa giù',r.tu,r.eTu)}</div>`}}
     else seg=`<i class="p" style="width:${w(q)}%"></i>`;
     return `<div class="row${isSh?' c':''}${b.escludi&&!isSh?' x':''}"><span class="d">${esc(short(b.mese))}</span><div class="bar">${seg}</div><span class="v">${esc(nq.format(q))} ${u} ${b.solo?'':`<small>(${esc(eu.format(b.euro+(b.canone||0)))})</small>`}</span>${leg}</div>`;
-  }).join('')};
+  }).join('')+piu};
 };
 const fitLabels=()=>{for(const i of document.querySelectorAll('.bar i[data-l]'))for(const o of i.dataset.l.split('|')){i.textContent=o;if(!o||i.scrollWidth<=i.clientWidth+1)break}};
 let fitRaf=0,lastW=0;addEventListener('resize',()=>{cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitLabels();const w=$('ach').clientWidth;if(w!==lastW){lastW=w;disegnaAndamento()}})});
@@ -1292,19 +1305,20 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   let L=`<div class="rph"><h2>Quanto devi ai tuoi genitori</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
   L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p>`;
   if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>{const vp=vocePag(m,x);return `<li><span>${esc(x.nome)}${vp?`<span class="tg ${vp.k}">${vp.k==='ok'?'✓ ':''}${esc(vp.txt)}</span>`:''}<small>${esc(x.det)}</small></span><b>${E(x.e)}</b></li>`}).join('')+'</ul>';
-  if(c.fra>0.005)L+=`<p class="sm">Tuo fratello paga <b>${E(c.fra)}</b> (${esc(fraTxt(m))}).</p>`;
+  if(c.fra>0.005)L+=`<p class="sm">In più tuo fratello dà <b>${E(c.fra)}</b> ai tuoi genitori (${esc(fraTxt(m))}).</p>`;
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
   const nulla=c.tu<0.005&&!S.pag[m];
   L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]?'<button type="button" class="g" data-rp="unpag">Segna da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
   // saldo di tutti i mesi
   let saldo=0;const aperti=[];
   for(const x of ms){const cx=conto(x),p=S.pag[x],d=p?cx.tu-p.e:cx.tu;if(Math.abs(d)>=0.5){saldo+=d;aperti.push(x)}}
+  const pm=S.pag[m],dm=pm?c.tu-pm.e:c.tu,doppio=aperti.length===1&&aperti[0]===m&&Math.abs(saldo-dm)<0.5;
   let R='<div class="rps"><h3>Saldo</h3>';
   if(saldo>=0.5)R+=`<div class="figs"><div class="fig"><b>${E(saldo)}</b><span>da pagare: ${esc(aperti.map(lab).join(', '))}</span></div></div>`;
   else if(saldo<=-0.5)R+=`<p class="pari">Hai dato ${E(-saldo)} in più.</p>`;
   else R+='<p class="pari"><span aria-hidden="true">✓ </span>Sei in pari.</p>';
   R+='</div>';
-  el.innerHTML='<div>'+L+'</div>'+R};
+  el.classList.toggle('solo',doppio);el.innerHTML='<div>'+L+'</div>'+(doppio?'':R)};
 $('riep').addEventListener('click',async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const ms=rpMonths(),m=RP&&ms.includes(RP)?RP:rpDef(ms),a=b.dataset.rp;
   if(a==='-1'||a==='1'){const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(m)+(+a)));RP=ms[i];riepRender();
     ($('riep').querySelector(`[data-rp="${a}"]:not([disabled])`)||$('riep').querySelector('.rpn button:not([disabled])'))?.focus();return}
@@ -1351,10 +1365,10 @@ const render=()=>{
     const bill=(t,b)=>b?`<td>${t==='gas'?esc(n1.format(b.smc))+' smc':esc(n0.format(b.kwh))+' kWh'}</td><td>${E(b.euro+(b.canone||0))}</td>`:'<td>—</td><td>—</td>';
     const totB=(I.gb?I.gb.euro:0)+(I.lb?I.lb.euro+(I.lb.canone||0):0)+WE;
     const G=gg(m);
-    let det='';
+    let det='',tec='';
     if(I.gb){const ggT=G==null?'gradi giorno in arrivo':G===0?'mese estivo':esc(n0.format(G))+' gradi giorno';
-      det+=`<p class="sm">Gas: ${I.gr?`casa giù ${esc(n0.format(I.gr.tu))} smc (${esc(n0.format(I.gr.pc))}%), casa su ${esc(n0.format(I.gr.par))} smc (${ggT})`:ggT}.</p>`}
-    if(I.lr) det+=`<p class="sm">Luce: casa giù ${esc(n0.format(I.lr.tu))} kWh (${esc(n0.format(I.lr.pc))}%), casa su ${esc(n0.format(I.lr.par))} kWh.</p>`;
+      tec+=`<p class="sm">Gas: ${I.gr?`casa giù ${esc(n0.format(I.gr.tu))} smc (${esc(n0.format(I.gr.pc))}%), casa su ${esc(n0.format(I.gr.par))} smc (${ggT})`:ggT}.</p>`}
+    if(I.lr) tec+=`<p class="sm">Luce: casa giù ${esc(n0.format(I.lr.tu))} kWh (${esc(n0.format(I.lr.pc))}%), casa su ${esc(n0.format(I.lr.par))} kWh.</p>`;
     const cW=k=>hasW?`<td>${cell('acqua',k)}</td>`:'';
     const rowP=(cls,dot,name,k)=>`<tr${cls?' class="'+cls+'"':''}><th><i class="dot ${dot}"></i>${name}</th><td>${cell('gas',k)}</td><td>${cell('luce',k)}</td>${cW(k)}<td>${any?E(sumK(k)):'—'}</td></tr>`;
     if(I.gb||I.lb) det+=`<div class="acts aqa"><button type="button" class="g" data-act="ed" data-m="${me}">Modifica gas e luce</button><button type="button" class="g" data-act="del" data-m="${me}">Elimina gas e luce</button></div>`;
@@ -1365,7 +1379,7 @@ const render=()=>{
     const tot=sumK('tu')+sumK('gen')+sumK('fra')+ndT||1,seg=(c,v,lbl)=>v>0?`<i class="${c}" style="width:${v/tot*100}%" title="${lbl}"></i>`:'';
     const bar=`<div class="pbar" aria-hidden="true">${seg('t2',sumK('tu'),'tu')}${seg('p2',sumK('gen'),'genitori')}${seg('f2',sumK('fra'),'fratello')}${seg('n2',ndT,'da dividere')}</div>`;
     let notes='';
-    if(I.gr||I.lr){const lo=(I.gr?I.gr.lo:0)+(I.lr?I.lr.lo:0),hi=(I.gr?I.gr.hi:0)+(I.lr?I.lr.hi:0);notes+=`<p class="sm">Margine sulla tua parte: tra ${esc(eu0.format(lo*fk))} e ${esc(eu0.format(hi*fk))}.</p>`}
+    if(I.gr||I.lr){const lo=(I.gr?I.gr.lo:0)+(I.lr?I.lr.lo:0),hi=(I.gr?I.gr.hi:0)+(I.lr?I.lr.hi:0);tec+=`<p class="sm">Margine sulla tua parte: tra ${esc(eu0.format(lo*fk))} e ${esc(eu0.format(hi*fk))}: la stima può sbagliare di tanto.</p>`}
     for(const [t,b,r] of [['gas',I.gb,I.gr],['luce',I.lb,I.lr]]){if(!b)continue;const a=AN[t][m],del=t==='gas'?'del gas':'della luce';
       if(a&&a.p) notes+=`<p class="wl">Prezzo insolito ${del}: ${esc(anP(t,a.p).slice(7))}. Controlla gli euro: qui contano, perché decidono quanto paghi.</p>`;
       if(r&&r.tu<0.5){const sm=stima(t,m);if(!sm.err) notes+=`<p class="wl">La bolletta ${del} (${esc(n0.format(r.q))} ${U(t)}) è più bassa di quanto consuma di solito la casa su da sola (≈ ${esc(n0.format(sm.mid))} ${U(t)}): la tua parte risulta 0. Controlla i numeri.</p>`}}
@@ -1376,7 +1390,7 @@ const render=()=>{
       <div class="mcg">
         <div><h4>Bollette</h4><table class="mt"><tbody><tr><th>Gas</th>${bill('gas',I.gb)}</tr><tr><th>Luce</th>${bill('luce',I.lb)}</tr>${hasW?`<tr><th>Acqua</th><td>${WM?esc(n1.format(WM))+' m³':''}</td><td>${E(WE)}</td></tr>`:''}<tr class="tot"><th>Totale</th><td></td><td>${E(totB)}</td></tr></tbody></table>${det}</div>
         <div><h4>Chi paga</h4><table class="mt${hasW?' w4':''}"><thead><tr><th></th><th>Gas</th><th>Luce</th>${hasW?'<th>Acqua</th>':''}<th>Totale</th></tr></thead><tbody>${pay}</tbody></table>${bar}${notes}</div>
-      </div></article>`);
+      </div>${tec?`<details class="cdiv"><summary>Come è stato diviso</summary>${tec}</details>`:''}</article>`);
   }
   $('cond').innerHTML=cards.length?cards.join(''):'<p class="sub">Ancora nessuna bolletta da '+esc(lab(S.inizio))+' in poi.</p>';
 
@@ -1850,7 +1864,7 @@ $('ghoff').addEventListener('click',ghScollega);
 if(ghOn())GS.ascolta=1;ghAvvio();
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
 const SEZ=[...document.querySelectorAll('body>section.band')],TEL=matchMedia('(max-width:820px)');
-const TDI={bollette:'bollette',fratello:'aggiungi',acqua:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',conto:'altro'};
+const TDI={bollette:'bollette',fratello:'aggiungi',acqua:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro'};
 for(const x of SEZ)x.dataset.tab=TDI[x.id]||'mese';
 const TPRIMA={mese:SEZ[0],bollette:$('bollette'),aggiungi:$('pdf'),grafici:$('grafici'),altro:$('login')};
 let TAB='mese';const TSC={};
