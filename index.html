@@ -498,7 +498,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </div></section>
 
 <section class="band" id="impost"><div class="wrap">
-  <details class="conto" id="aggiuntive"><summary>Impostazioni<small>Cosa usi, come dividi, chi vive in casa, città e consumi da spostare.</small></summary>
+  <details class="conto" id="aggiuntive"><summary>Impostazioni<small>Cosa usi, come dividi, chi vive in ogni appartamento e chi paga.</small></summary>
     <h3 style="margin-top:18px">Cosa vuoi fare</h3>
     <div class="opz opm" role="radiogroup" aria-label="Cosa vuoi fare">
       <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette con un'altra persona o famiglia<small>Adesso con <span data-n="al">l'altra famiglia</span>: il nome lo cambi in «Case e persone».</small></span></label>
@@ -546,11 +546,13 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <p class="sub" style="margin-top:8px">Gli altri gli danno la loro parte: il riepilogo dice quanto deve dare ciascuno.</p>
     <div class="msg sub" id="cnmsg" aria-live="polite"></div>
     </div>
+    <div class="split c-stw">
     <h3 style="margin-top:24px">Città</h3>
-    <p class="sub" style="margin-bottom:8px">Per le temperature e i gradi giorno. Adesso: <b id="c-cit">Milano</b>.</p>
+    <p class="sub" style="margin-bottom:8px">Serve alla stima: il gas dipende dal freddo, quindi l'app usa le temperature di questa città. Adesso: <b id="c-cit">Milano</b>.</p>
     <form id="fcit" class="cerca" novalidate><input id="c-cq" autocomplete="off" placeholder="Cerca un comune" aria-label="Cerca un comune"><button type="submit" class="g">Cerca</button></form>
     <div id="c-cr" class="cres"></div>
     <div class="msg sub" id="ccmsg" aria-live="polite"></div>
+    </div>
     <div class="split c-stw">
     <h3 style="margin-top:24px">Spostare consumi</h3>
     <p class="sub" style="margin-bottom:4px">Consumi che nelle bollette di prima erano <span data-n="dial">dell'altra famiglia</span> ma da quando dividi sono <span data-n="dcT">di Appartamento 2</span>, per esempio un frigorifero che ora è lì. O il contrario: consumi che passano all'altra casa. Il consumo di un elettrodomestico è sull'etichetta (kWh/annum).</p>
