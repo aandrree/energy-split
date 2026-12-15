@@ -444,7 +444,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 <section class="band" id="fratello"><div class="wrap">
   <h2 data-n="permT">Permanenza fratello</h2>
   <div class="seg ospsel" id="ospsel" role="group" aria-label="Chi"></div>
-  <p class="sub" style="margin:0 0 14px">Quanti giorni è <span data-n="stato">stato</span> <span data-n="inT">nella casa giù</span>, mese per mese.</p>
+  <p class="sub" style="margin:0 0 14px">Quanti giorni è <span data-n="stato">stato</span> <span data-n="inT">nell'appartamento 2</span>, mese per mese.</p>
   <form id="ff" novalidate>
     <div class="f f3">
       <div><label for="r-mese">Mese</label><input id="r-mese" type="month" required></div>
@@ -533,11 +533,11 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
       <div class="it"><input class="nm" id="c-casaT" autocomplete="off" placeholder="l'appartamento 2" maxlength="40" aria-label="Nome della casa che si aggiunge"><span class="sub cr">si aggiunge: si divide <span data-n="daI">da novembre 2026</span></span></div>
     </div>
     <p class="sub" style="margin-top:4px">Scrivi i nomi come li diresti in una frase, per esempio «l'appartamento 1» o «la casa su».</p>
-    <h3 style="margin-top:18px;font-size:16px"><span data-n="chiA">Chi vive nella casa su</span></h3>
+    <h3 style="margin-top:18px;font-size:16px"><span data-n="chiA">Chi vive nell'appartamento 1</span></h3>
     <div class="lst">
       <div class="it"><input class="nm" id="c-al" autocomplete="off" placeholder="per esempio i genitori" maxlength="40" aria-label="Chi vive nella casa che c'era già"><span class="sub cr">un nome per tutta la famiglia</span></div>
     </div>
-    <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive o sta nella casa giù</span></h3>
+    <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive o sta nell'appartamento 2</span></h3>
     <div class="lst" id="c-pers"></div>
     <form id="fpers" class="cerca" novalidate><input id="c-pn" autocomplete="off" placeholder="Nome" aria-label="Nome" maxlength="40"><select id="c-pt" aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>
     <p class="sub" style="margin-top:8px"><b>Vive qui</b>: divide in parti uguali la parte della casa, dal mese che scegli. <b>A giorni</b>: chi passa ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
@@ -553,7 +553,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="msg sub" id="ccmsg" aria-live="polite"></div>
     <div class="split c-stw">
     <h3 style="margin-top:24px">Spostare consumi</h3>
-    <p class="sub" style="margin-bottom:4px">Consumi che nelle bollette di prima erano <span data-n="dial">dell'altra famiglia</span> ma da quando dividi sono <span data-n="dcT">della casa giù</span>, per esempio un frigorifero che ora è lì. O il contrario: consumi che passano all'altra casa. Il consumo di un elettrodomestico è sull'etichetta (kWh/annum).</p>
+    <p class="sub" style="margin-bottom:4px">Consumi che nelle bollette di prima erano <span data-n="dial">dell'altra famiglia</span> ma da quando dividi sono <span data-n="dcT">dell'appartamento 2</span>, per esempio un frigorifero che ora è lì. O il contrario: consumi che passano all'altra casa. Il consumo di un elettrodomestico è sull'etichetta (kWh/annum).</p>
     <div class="lst" id="c-sp"></div>
     <div class="btns" style="margin:4px 0 0"><button type="button" class="g" id="c-spadd">Aggiungi una voce</button></div>
     <div class="msg sub" id="cspmsg" aria-live="polite"></div>
@@ -786,9 +786,9 @@ const GC0={"2021-06":96,"2021-07":84,"2021-08":80,"2021-09":27,"2022-05":27,"202
 const SEED=[];
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const TT=['gas','luce'];
-const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:"l'altra famiglia",casaT:"l'appartamento 2",casaA:"l'appartamento 1",resp:'al',io:'Persona 1'};
+const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:"l'altra famiglia",casaT:"l'appartamento 2",casaA:"l'appartamento 1",resp:'al',io:'Persona 1',nv:2};
 const OSP0=[{id:'fra',nome:'Ospite',tipo:'giorni'}];
-const SP0=(fr=300,mie={g:5,l:50})=>[{id:'frigo',nome:'Frigorifero della casa giù',t:'luce',q:fr,per:'anno',verso:'tuo'},{id:'mieg',nome:"Docce e acqua calda passate alla casa giù",t:'gas',q:mie.g,per:'mese',verso:'tuo'},{id:'miel',nome:'Luce passata alla casa giù',t:'luce',q:mie.l,per:'mese',verso:'tuo'}];
+const SP0=(fr=300,mie={g:5,l:50})=>[{id:'frigo',nome:'Frigorifero',t:'luce',q:fr,per:'anno',verso:'tuo'},{id:'mieg',nome:"Docce e acqua calda",t:'gas',q:mie.g,per:'mese',verso:'tuo'},{id:'miel',nome:'Consumi di luce',t:'luce',q:mie.l,per:'mese',verso:'tuo'}];
 const cfgNuova=()=>JSON.parse(JSON.stringify(CFG0));
 const S={pagX:{},cfg:cfgNuova(),tm:{},osp:JSON.parse(JSON.stringify(OSP0)),gio:{},gioS:{},sp:[],bills:{},luce:{},gg:{},gc:{},inizio:'2026-11',backup:'',bkSig:'',sto:{},stoL:{},fra:{},fraS:{},frigo:300,mie:{g:5,l:50},acqua:{},pag:{},pers:{su:2,tu:2,fra:2}};
 let ripHide=false;
@@ -891,6 +891,8 @@ const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typ
   for(const k of ['casaT','casaA'])if(typeof c[k]==='string'&&c[k].trim())o[k]=c[k].trim().replace(/\s+/g,' ').slice(0,40);for(const k of ['gas','luce','acqua'])if(c[k]===false)o[k]=false;if(!o.gas&&!o.luce)o.gas=true;
   const ci=c.citta;if(ci&&typeof ci==='object'&&typeof ci.n==='string'&&ci.n.trim()&&Number.isFinite(+ci.lat)&&Number.isFinite(+ci.lon)&&Math.abs(+ci.lat)<=90&&Math.abs(+ci.lon)<=180)o.citta={n:ci.n.trim().slice(0,60),lat:+ci.lat,lon:+ci.lon};
   if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);if(typeof c.io==='string'&&c.io.trim())o.io=c.io.trim().replace(/\s+/g,' ').slice(0,40);
+  // una volta sola: i vecchi nomi preimpostati delle case diventano Appartamento 1 e 2
+  if(!(c.nv>=2)){if(o.casaA==='la casa su')o.casaA="l'appartamento 1";if(o.casaT==='la casa giù')o.casaT="l'appartamento 2"}
   return o};
 // pagamenti delle altre persone: {mese:{id:{d,e}}}
 const pagXClean=a=>{const o={};if(a&&typeof a==='object')for(const [m,v] of Object.entries(a)){if(!okM(m)||!v||typeof v!=='object')continue;const w={};
