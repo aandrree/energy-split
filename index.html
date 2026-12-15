@@ -921,7 +921,7 @@ const chartHTML=t=>{
   const note='Fino a '+lab(prevM(S.inizio))+' è tutto dei tuoi genitori.'+(sE.err?'':' La riga tratteggiata è la stima di casa su per '+lab(heroM)+'.');
   const est=sE.err||heroM.slice(0,4)!==y?'':`<div class="row c"><span class="d">${esc(short(heroM))}</span><div class="bar"><i class="s" style="width:${w(sE.mid)}%" data-l="${lb(['casa su da sola ≈ '+n0.format(sE.mid)+' '+u,'casa su ≈ '+n0.format(sE.mid)+' '+u,'su ≈ '+n0.format(sE.mid)+' '+u,'≈ '+n0.format(sE.mid)+' '+u,''])}"></i></div><span class="v"><small>bolletta da inserire</small></span></div>`;
   const LY=L.filter(b=>b.mese.slice(0,4)===y).reverse(),tutti=TUTTI[t]||LY.length<=6,LV=tutti?LY:LY.slice(0,6);
-  const piu=LY.length>6?`<button type="button" class="g piu" data-piu="${t}">${tutti?'Mostra meno':'Mostra tutto il '+esc(y)+' ('+LY.length+' mesi)'}</button>`:'';
+  const piu=LY.length>6?`<button type="button" class="g piu" data-piu="${t}">${tutti?'Mostra meno':'Mostra tutto il '+esc(y)}</button>`:'';
   return {note,html:est+LV.map(b=>{
     const q=Q(t,b),isSh=b.mese>=S.inizio;let seg;
     let leg='';
