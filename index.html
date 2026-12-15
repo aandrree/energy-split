@@ -1425,18 +1425,17 @@ const rpTesto=m=>{const c=conto(m),E=x=>eu.format(x);let t=cap(hT())+' – '+lab
 const copiaTesto=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){
   const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
-  if(!ms.length){el.innerHTML='<div><h2>Quanto devi '+esc(np('a','al'))+'</h2><p class="sub" style="margin-top:8px">Comparirà con la prima bolletta da '+esc(lab(S.inizio))+' in poi.</p></div>';return}
+  if(!ms.length){el.innerHTML='<div><h2>Quanto devi pagare</h2><p class="sub" style="margin-top:8px">Comparirà con la prima bolletta da '+esc(lab(S.inizio))+' in poi.</p></div>';return}
   if(RP&&!ms.includes(RP))RP=null;
   const m=RP||rpDef(ms),i=ms.indexOf(m),c=conto(m),st=statoPag(m,c.tu,c);
-  let L=`<div class="rph"><h2>Quanto devi ${esc(np('a','al'))}</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
+  let L=`<div class="rph"><h2>Quanto devi pagare</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
   L+=`<div class="rpk">${E(c.tu)}</div><p>${c.tu<0.005&&!S.pag[m]?'<span class="pill">Niente da pagare</span>':`<span class="pill ${st.k}"><span aria-hidden="true">${st.k==='ok'?'✓':'!'}</span>${esc(st.txt)}</span>`}</p>`;
   if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>{const vp=vocePag(m,x);return `<li><span>${esc(x.nome)}${vp?`<span class="tg ${vp.k}">${vp.k==='ok'?'✓ ':''}${esc(vp.txt)}</span>`:''}<small>${esc(x.det)}</small></span><b>${E(x.e)}</b></li>`}).join('')+'</ul>';
   // chi paga le bollette del mese: tu, chi vive con te, gli ospiti, e la parte dell'altra casa
   {const ps=altri(m,c).sort((a,b)=>(a.tipo==='fisso'?0:1)-(b.tipo==='fisso'?0:1)),tot=c.tu+ps.reduce((a,p)=>a+c.alt[p.id],0)+c.gen,ri=(n,d,v,k)=>`<li${k?' class="'+k+'"':''}><span>${esc(n)}${d?`<small>${esc(d)}</small>`:''}</span><b>${E(v)}</b></li>`;
     if(c.v.length&&(ps.length||c.gen>0.005))L+='<div class="rpc"><h3>Chi paga le bollette di '+esc(lab(m))+'</h3><ul class="rpl">'+ri('Tu','la tua parte',c.tu)+
       ps.map(p=>ri(cap(p.nome),gTxt(p,m),c.alt[p.id])).join('')+
-      ri(cap(nn('al')),vb('al','la sua parte','la loro parte')+' ('+hA()+')',c.gen)+ri('Totale','tutte le bollette del mese',tot,'tot')+'</ul>'+
-      (ps.length?'<p class="sm sub">'+esc('Anche '+elenco(ps.map(p=>p.nome))+' '+(ps.length>1||xpl(ps[0].nome)?'pagano':'paga')+' '+np('a','al')+'.')+'</p>':'')+'</div>'}
+      ri(cap(nn('al')),vb('al','la sua parte','la loro parte')+' ('+hA()+')',c.gen)+ri('Totale','tutte le bollette del mese',tot,'tot')+'</ul></div>'}
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
   const nulla=c.tu<0.005&&!S.pag[m];
   L+='<div class="btns">'+(nulla?'':!S.pag[m]||st.k==='dif'?`<button type="button" data-rp="pag">${st.k==='dif'&&S.pag[m].v&&c.tu-S.pag[m].e>0?'Segna pagato anche il resto (+'+E(c.tu-S.pag[m].e)+')':'Segna pagato'+(st.k==='dif'?' ('+E(c.tu)+')':'')}</button>`:'')+(S.pag[m]?'<button type="button" class="g" data-rp="unpag">Segna da pagare</button>':'')+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
