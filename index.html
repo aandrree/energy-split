@@ -1158,15 +1158,15 @@ const recRender=()=>{
   const full=ys.filter(y=>Y[y].n===12),yb=(full.length?full:ys).reduce((a,y)=>Y[y].tot>Y[a].tot?y:a,(full.length?full:ys)[0]);
   const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
   const vu=v=>esc(nq.format(v))+' <small>'+esc(u)+'</small>';
-  let h='<h3>Record '+esc(del)+'</h3><p class="sub">Consumo di ogni mese, in '+esc(u)+'.'+(S.inizio.slice(0,4)<=ys[ys.length-1]?' Da '+esc(lab(S.inizio))+' sono le due case insieme.':'')+'</p>';
-  h+='<div class="rtl">'+tile('Mese record',vu(Q(t,hi)),cap(lab(hi.mese)),'top')+tile('Mese più leggero',vu(Q(t,lo)),cap(lab(lo.mese)))+
-    tile(full.length?'Anno record':'Anno più alto',vu(Y[yb].tot),yb+(Y[yb].n<12?' ('+Y[yb].n+' mesi)':''))+
+  let h='<h3>Massimi e minimi '+esc(del)+'</h3><p class="sub">Consumo di ogni mese, in '+esc(u)+'.'+(S.inizio.slice(0,4)<=ys[ys.length-1]?' Da '+esc(lab(S.inizio))+' sono le due case insieme.':'')+'</p>';
+  h+='<div class="rtl">'+tile('Mese più alto',vu(Q(t,hi)),cap(lab(hi.mese)),'top')+tile('Mese più basso',vu(Q(t,lo)),cap(lab(lo.mese)))+
+    tile('Anno più alto',vu(Y[yb].tot),yb+(Y[yb].n<12?' ('+Y[yb].n+' mesi)':''))+
     (car?tile('Bolletta più cara',esc(eu0.format(car.euro+(car.canone||0))),cap(lab(car.mese))):'')+'</div>';
   box.innerHTML=h};
 const recAcqua=box=>{const L=aqBills();if(!L.length){box.innerHTML='';return}
   const M=L.filter(b=>b.mc>0),E=L.filter(b=>b.euro>0),per=b=>aqPer(b);
   const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
-  let h='<h3>Record dell\'acqua</h3><p class="sub">Ogni bolletta copre un periodo diverso: per confrontarle conta il consumo al giorno.</p><div class="rtl">';
+  let h='<h3>Massimi e minimi dell\'acqua</h3><p class="sub">Ogni bolletta copre un periodo diverso: per confrontarle conta il consumo al giorno.</p><div class="rtl">';
   if(M.length){const lg=b=>b.mc*1000/ggTra(b.da,b.a),hi=M.reduce((a,b)=>lg(b)>lg(a)?b:a),lo=M.reduce((a,b)=>lg(b)<lg(a)?b:a),
       tot=M.reduce((s,b)=>s+b.mc*1000,0)/M.reduce((s,b)=>s+ggTra(b.da,b.a),0);
     h+=tile('Media al giorno',esc(n0.format(tot))+' <small>litri</small>','su '+M.length+(M.length===1?' bolletta':' bollette'),'top');
