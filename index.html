@@ -355,7 +355,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </head>
 <body>
 
-<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep" class="split">Riepilogo</a><a href="#stima">Consumi</a><a href="#bollette">Bollette</a><a href="#pdf" data-n="glM">Gas e luce</a><a href="#acqua" class="s-acqua">Acqua</a><a href="#fratello" class="split">Permanenza <span data-n="osb">fratello</span></a><a href="#grafici">Statistiche</a><a href="#login">Login</a><a href="#conto" class="split">Come funziona</a></div></nav>
+<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep" class="split">Riepilogo</a><a href="#stima">Consumi</a><a href="#bollette">Bollette</a><a href="#pdf" data-n="glM">Gas e luce</a><a href="#acqua" class="s-acqua">Acqua</a><a href="#fratello" class="split"><span data-n="permT">Permanenza fratello</span></a><a href="#grafici">Statistiche</a><a href="#login">Login</a><a href="#conto" class="split">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f3d26"/><path d="M32 12a20 20 0 0 0 0 40z" fill="#4ade80"/><path d="M32 12a20 20 0 0 1 0 40z" fill="#16a34a"/><path d="M35.4 17.5 23.8 35.2h7.6l-3.3 12.3 12.1-18.4h-7.7l2.9-11.6z" fill="#fff" stroke="#0f3d26" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Energy <span class="lt">Split</span></span></h1>
@@ -529,7 +529,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <h3 style="margin-top:18px;font-size:16px">Chi vive o sta con te</h3>
     <div class="lst" id="c-pers"></div>
     <form id="fpers" class="cerca" novalidate><input id="c-pn" autocomplete="off" placeholder="es. tua moglie" aria-label="Nome" maxlength="40"><select id="c-pt" aria-label="Come"><option value="fisso">Vive con te</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>
-    <p class="sub" style="margin-top:8px"><b>Vive con te</b>: la tua parte si divide in parti uguali, dal mese che scegli. <b>A giorni</b>: chi passa da te ogni tanto; i giorni li scrivi mese per mese in Permanenza.</p>
+    <p class="sub" style="margin-top:8px"><b>Vive con te</b>: la tua parte si divide in parti uguali, dal mese che scegli. <b>A giorni</b>: chi passa da te ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
     <div class="msg sub" id="cnmsg" aria-live="polite"></div>
     </div>
     <h3 style="margin-top:24px">Città</h3>
@@ -1725,14 +1725,14 @@ $('fpers').addEventListener('submit',e=>{e.preventDefault();const n=nomeOk($('c-
   if(!n)return $('cnmsg').textContent='Scrivi il nome, per esempio «tua moglie».';if(S.osp.length>=8)return $('cnmsg').textContent='Al massimo 8 persone.';
   const p={id:nuovoId('p'),nome:n,tipo:t};if(t==='fisso'){const sm=months(m=>m>=S.inizio);p.dal=sm.length?sm[sm.length-1]:S.inizio}
   S.osp.push(p);if(t==='giorni'){OSP=p.id;$('ff').dataset.k='';$('r-d').value='';$('r-s').value=''}$('c-pn').value='';commit();$('c-pers').innerHTML=persHTML();
-  $('cnmsg').textContent=t==='fisso'?'Aggiunto: '+n+' vive con te da '+lab(p.dal)+'. Puoi cambiare il mese qui sopra.':'Aggiunto: i giorni di '+n+' li scrivi in Permanenza.'});
+  $('cnmsg').textContent=t==='fisso'?'Aggiunto: '+n+' vive con te da '+lab(p.dal)+'. Puoi cambiare il mese qui sopra.':'Aggiunto: i giorni di '+n+' li scrivi in Aggiungi › Permanenza.'});
 $('c-pers').addEventListener('change',e=>{const el=e.target.closest('[data-k]'),it=e.target.closest('.it');if(!el||!it)return;const p=S.osp.find(x=>x.id===it.dataset.id);if(!p)return;const k=el.dataset.k;
   if(k==='nome'){const n=nomeOk(el.value);if(!n){el.value=p.nome;return}p.nome=n}
   else if(k==='tipo'){p.tipo=el.value==='giorni'?'giorni':'fisso';if(p.tipo==='fisso'&&!p.dal)p.dal=S.inizio;if(p.tipo==='giorni')delete p.dal}
   else if(k==='dal'){if(okM(el.value))p.dal=el.value;else{el.value=p.dal||'';return}}
   commit();$('c-pers').innerHTML=persHTML();$('cnmsg').textContent='Salvato.'});
 $('c-pers').addEventListener('click',e=>{const el=e.target.closest('[data-k="x"]'),it=e.target.closest('.it');if(!el||!it)return;const p=S.osp.find(x=>x.id===it.dataset.id);if(!p)return;
-  const ha=gMonths(p.id).length;if(ha&&!confirm('Togliere '+p.nome+'? Si cancellano anche i giorni che hai scritto in Permanenza ('+ha+(ha===1?' mese':' mesi')+').'))return;
+  const ha=gMonths(p.id).length;if(ha&&!confirm('Togliere '+p.nome+'? Si cancellano anche i giorni che hai scritto in Aggiungi › Permanenza ('+ha+(ha===1?' mese':' mesi')+').'))return;
   const prev=prima();S.osp=S.osp.filter(x=>x!==p);if(p.id==='fra'){S.fra={};S.fraS={}}else{delete S.gio[p.id];delete S.gioS[p.id]}
   commit();$('c-pers').innerHTML=persHTML();$('cnmsg').textContent='';toast('Tolto: '+p.nome+'.',()=>{Object.assign(S,clean(prev));commit()})});
 $('c-spadd').addEventListener('click',()=>{if(S.sp.length>=12)return $('cspmsg').textContent='Al massimo 12 voci.';
