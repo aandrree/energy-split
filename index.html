@@ -495,9 +495,9 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 <section class="band" id="impost"><div class="wrap">
   <details class="conto" id="aggiuntive"><summary>Impostazioni<small>Cosa usi, come dividi, chi vive con te, città e consumi da spostare.</small></summary>
     <h3 style="margin-top:18px">Cosa vuoi fare</h3>
-    <div class="opz" role="radiogroup" aria-label="Cosa vuoi fare">
-      <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette con <span data-n="al">i tuoi genitori</span></span></label>
-      <label><input type="radio" name="c-modo" value="raccolta"> <span>Solo raccogliere le bollette e vedere le statistiche</span></label>
+    <div class="opz opm" role="radiogroup" aria-label="Cosa vuoi fare">
+      <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette con un'altra persona o famiglia<small>Adesso con <span data-n="al">i tuoi genitori</span>: il nome lo cambi in «Case e persone».</small></span></label>
+      <label><input type="radio" name="c-modo" value="raccolta"> <span>Solo raccogliere le bollette<small>Nessuna divisione: tieni le bollette in un posto solo e vedi le statistiche.</small></span></label>
     </div>
     <h3 style="margin-top:24px">Bollette che usi</h3>
     <div class="opz opr">
@@ -548,7 +548,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </div></section>
 
 <section class="band" id="conto"><div class="wrap">
-  <details class="conto"><summary>Come fa il conto<small>Tocca per leggere come divide gas, luce e acqua.</small></summary>
+  <details class="conto"><summary>Come fa il conto<small data-n="contoS">Tocca per leggere come divide gas, luce e acqua.</small></summary>
   <ul id="cfl"></ul>
   </details>
 </div></section>
@@ -1460,29 +1460,40 @@ const menuOn=()=>{const L=[...document.querySelectorAll('.menu a')];let cur=L[0]
 let menuR=0;addEventListener('scroll',()=>{if(!menuR)menuR=requestAnimationFrame(()=>{menuR=0;menuOn()})},{passive:true});
 const servizi=()=>['gas','luce','acqua'].filter(k=>S.cfg[k]);
 const glTxt=()=>S.cfg.gas&&S.cfg.luce?'gas e luce':S.cfg.gas?'gas':'luce';
-const NF={cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nb('os').toLowerCase(),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nb('os').toLowerCase(),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
+const NF={contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nb('os').toLowerCase(),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nb('os').toLowerCase(),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
   glM:()=>cap(glTxt()),pdfT:()=>'Bollette '+glTxt(),bolT:()=>RAC()?'Bollette':'Bollette divise',
   bolS:()=>RAC()?'Tutte le bollette, mese per mese.':'Tutta la casa insieme, e come si divide ogni mese tra te e '+nn('al')+'.',
   sottot:()=>RAC()?'Le tue bollette di '+elenco(servizi())+' in un posto solo.':'Quanto delle bollette di '+elenco(servizi())+' è tuo e quanto '+np('di','al')+'.'};
-const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,cT=S.cfg.casaT,L=PERC()?[
-  'Gas e luce: paghi il '+String(S.cfg.perc).replace('.',',')+'% di ogni bolletta, il resto '+(vb('al','lo paga','lo pagano'))+' '+al+'. Il canone TV non si divide: resta '+xp('a',cA)+'.',
-  "Acqua: va nel mese in cui finisce il periodo della bolletta. Ogni giorno la tua casa paga il "+String(S.cfg.perc).replace('.',',')+"%, diviso tra chi c'è."]:[
-  'Prima di '+lab(S.inizio)+', il mese da cui dividi, le bollette sono solo '+np('di','al')+': servono a capire quanto '+vb('al','consuma','consumano')+' da '+(plur('al')?'soli':fem('al')?'sola':'solo')+'.',
-  'Gas: dagli anni passati ricava quanti smc '+vb('al','usa','usano')+' '+al+' per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è tuo.',
-  'Luce: '+vb('al','il suo','il loro')+' consumo atteso è la media dello stesso mese negli anni passati, corretta per il caldo (i condizionatori). Il resto è tuo.',
-  "Consumi spostati: le voci in Altro › Impostazioni (per esempio un frigorifero) passano da una casa all'altra. Quelle che passano a te l'app le toglie dalla stima "+np('di','al')+" e le mette nella tua parte; quelle che passano "+xp('a',cA)+" fanno il contrario.",
-  'Euro: paghi la stessa percentuale del consumo. Il canone TV non si divide: resta '+xp('a',cA)+'.',
-  "Acqua: va nel mese in cui finisce il periodo della bolletta e si divide per giorni tra chi c'è: "+xb(cA).toLowerCase()+" conta come una persona, nella tua casa conta ogni persona presente."];
-  const os=ospiti(),fi=S.osp.filter(p=>p.tipo==='fisso');
-  if(fi.length)L.push(cap(elenco(fi.map(p=>p.nome)))+': '+(fi.length>1?'vivono':'vive')+' con te e la tua parte si divide in parti uguali.');
-  if(os.length)L.push(cap(elenco(os.map(p=>p.nome)))+': nei giorni in cui '+(os.length>1?'sono':(xpl(os[0].nome)?'sono':'è'))+' da te la tua parte si divide in parti uguali anche con '+(os.length>1||xpl(os[0].nome)?'loro':xlui(os[0].nome))+'; nei giorni in cui non ci sei tu la paga tutta '+(os.length>1?'chi c\'è':xlui(os[0].nome))+'. La parte '+np('di','al')+' non cambia.');
-  if(!PERC())L.push(
-  'Anomalie: se una bolletta vecchia è diversa di almeno il 30% dagli altri anni, compare un avviso in alto: puoi escluderla dal calcolo o tenerla.',
-  'Ogni mese si fissa quando inserisci la bolletta. Se poi cambiano le bollette vecchie, compare il bottone Ricalcola.',
-  "Margine: nasce dalla differenza tra un anno e l'altro, quindi più anni ci sono, più la stima è precisa.",
-  'Gradi giorno: temperature di '+S.cfg.citta.n+" da Open-Meteo, scaricate da sole quando apri l'app. Un mese si aggiunge pochi giorni dopo la fine.");
-  else L.push('Ogni mese si fissa quando inserisci la bolletta. Se poi cambi la percentuale, compare il bottone Ricalcola.');
-  return L.map(x=>'<li>'+esc(x)+'</li>').join('')};
+// «Come fa il conto»: si scrive in base al modo di dividere, alle bollette usate e alle persone che ci sono
+const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,G=S.cfg.gas,Lu=S.cfg.luce,Aq=S.cfg.acqua,pc=fmt(S.cfg.perc)+'%',L=[];
+  const it=(t,x)=>L.push('<li><b>'+esc(t)+'</b> '+esc(x)+'</li>');
+  const fi=S.osp.filter(p=>p.tipo==='fisso'),os=ospiti(),ve=(x,sg,pl)=>xpl(x)?pl:sg;
+  const can=Lu?' Il canone TV non si divide: resta '+xp('a',cA)+'.':'';
+  it('Da quando.','Dividi da '+lab(S.inizio)+'. Prima le bollette sono tutte '+np('di','al')+(PERC()?'.':': servono a capire quanto '+vb('al','consuma','consumano')+' da '+(plur('al')?(fem('al')?'sole':'soli'):fem('al')?'sola':'solo')+'.'));
+  if(PERC())it(cap(glTxt())+'.','Paghi il '+pc+' di ogni bolletta, il resto '+vb('al','lo paga','lo pagano')+' '+al+'.'+can);
+  else{
+    if(G)it('Gas.','Dagli anni passati l\'app ricava quanti smc '+vb('al','usa','usano')+' '+al+' per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è tuo.');
+    if(Lu)it('Luce.',cap(vb('al','il suo','il loro'))+' consumo atteso è la media dello stesso mese negli anni passati, corretta per il caldo (i condizionatori). Il resto è tuo.');
+    const sp=S.sp.filter(x=>x.q>0&&S.cfg[x.t]),v=x=>x.nome.charAt(0).toLowerCase()+x.nome.slice(1)+' ('+fmt(x.q)+' '+U(x.t)+(x.per==='anno'?" all'anno":' al mese')+')';
+    const a=sp.filter(x=>x.verso==='tuo'),b=sp.filter(x=>x.verso==='altri');
+    if(sp.length)it('Consumi spostati.',[a.length&&'Passano a te: '+elenco(a.map(v))+". L'app li toglie dalla stima "+np('di','al')+' e li mette nella tua parte.',b.length&&'Passano '+xp('a',cA)+': '+elenco(b.map(v))+". L'app li aggiunge alla "+vb('al','sua','loro')+' stima.'].filter(Boolean).join(' '));
+    it('Euro.','Paghi la stessa percentuale del consumo.'+can)}
+  if(Aq){const chi=[...fi.map(p=>p.nome),...os.map(p=>p.nome+' nei giorni in cui '+ve(p.nome,'è','sono')+' da te')];
+    it('Acqua.','Va nel mese in cui finisce il periodo della bolletta e si divide giorno per giorno. '+(PERC()?'Ogni giorno la tua casa paga il '+pc+(chi.length?', diviso tra chi c\'è: tu, '+elenco(chi)+'.':'.'):
+      'Ogni giorno '+cA+' conta come una persona; nella tua casa conti '+elenco(['tu',...chi])+'.'))}
+  if(fi.length)it(cap(elenco(fi.map(p=>p.nome)))+'.',(fi.length>1?'Vivono':'Vive')+' con te'+(fi.length===1&&fi[0].dal?' da '+lab(fi[0].dal):'')+': la tua parte si divide in parti uguali tra te e '+(fi.length>1?'loro':xlui(fi[0].nome))+'.');
+  os.forEach((p,i)=>{const lu=xlui(p.nome);
+    it(cap(p.nome)+'.','Nei giorni in cui '+ve(p.nome,'è','sono')+' da te, la tua parte si divide in parti uguali anche con '+lu+'; nei giorni in cui '+ve(p.nome,'c\'è','ci sono')+' solo '+lu+', la '+ve(p.nome,'paga','pagano')+' tutta '+lu+'.'+(i===os.length-1?' La parte '+np('di','al')+' non cambia.':''))});
+  if(!fi.length&&!os.length)it('Persone.','Nella tua casa ci sei solo tu, quindi la tua parte è tutta tua. Se qualcuno vive con te o passa qualche giorno da te, aggiungilo in Altro › Impostazioni.');
+  else{const ms=rpMonths().filter(m=>{const c=conto(m);return c.tu+Object.values(c.alt).reduce((a,x)=>a+x,0)>0.005});
+    if(ms.length){const m=ms[ms.length-1],c=conto(m),ps=S.osp.filter(p=>(c.alt[p.id]||0)>0.005),tot=c.tu+ps.reduce((a,p)=>a+c.alt[p.id],0);
+      if(ps.length)it('Esempio.','A '+lab(m)+' la parte della tua casa è '+eu.format(tot)+': tu '+eu.format(c.tu)+', '+elenco(ps.map(p=>p.nome+' '+eu.format(c.alt[p.id])+(p.tipo==='giorni'?' ('+gTxt(p,m)+')':'')))+'.')}}
+  if(!PERC()){
+    it('Anomalie.','Se una bolletta vecchia è diversa di almeno il 30% dagli altri anni, compare un avviso in alto: puoi escluderla dal calcolo o tenerla.');
+    it('Margine.',"Nasce dalla differenza tra un anno e l'altro, quindi più anni ci sono, più la stima è precisa.");
+    it('Gradi giorno.','Temperature di '+S.cfg.citta.n+" da Open-Meteo, scaricate da sole quando apri l'app. Un mese si aggiunge pochi giorni dopo la fine.")}
+  it('Mesi fissati.','Ogni mese si fissa quando inserisci la bolletta.'+(PERC()?'':' Se poi cambiano le bollette vecchie o i consumi spostati, compare il bottone Ricalcola.')+(fi.length||os.length?' Chi vive con te e i giorni degli ospiti contano subito.':''));
+  return L.join('')};
 const applicaCfg=()=>{const c=S.cfg,B=document.body;
   B.classList.toggle('raccolta',RAC());B.classList.toggle('no-gas',!c.gas);B.classList.toggle('no-luce',!c.luce);B.classList.toggle('no-acqua',!c.acqua);
   for(const e of document.querySelectorAll('[data-n]'))e.textContent=NF[e.dataset.n]();
