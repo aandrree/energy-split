@@ -1147,7 +1147,7 @@ const recRender=()=>{
       '<td><b>'+esc(F(Q(t,o.hi)))+'</b>'+(o.hi===hi?'<span class="star">record</span>':'')+'<small>'+esc(ML(o.hi.mese))+'</small></td>'+
       '<td>'+esc(F(Q(t,o.lo)))+'<small>'+esc(ML(o.lo.mese))+'</small></td>'+
       '<td><b>'+esc(F(o.tot))+'</b>'+cc+'</td></tr>'}
-  box.innerHTML=h+'</tbody></table></div>'+(t==='gas'?'<p class="sub rnote">Più freddo o più mite: quanto ha fatto freddo a Milano negli stessi mesi rispetto all\'anno prima, misurato con i gradi giorno. Con un inverno più freddo è normale consumare più gas.</p>':'')};
+  box.innerHTML=h+'</tbody></table></div>'};
 const recAcqua=box=>{const L=aqBills();if(!L.length){box.innerHTML='';return}
   const M=L.filter(b=>b.mc>0),E=L.filter(b=>b.euro>0),per=b=>aqPer(b);
   const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
