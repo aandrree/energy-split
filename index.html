@@ -228,20 +228,15 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .atab{margin-top:12px}
 .rec{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
 .rec h3{font-size:20px;margin:0 0 4px}
-.rnote{font-size:14px;margin-top:12px}
-.rtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.rtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 0}
 .rt{background:var(--soft);border-radius:14px;padding:14px 16px}
 .rt .k{color:var(--sl);font-size:13.5px;font-weight:700}
 .rt .v{font-size:clamp(22px,2.6vw,28px);font-weight:800;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
 .rt .v small{font-size:.55em;font-weight:700;color:var(--sl)}
 .rt .w{font-size:14px;margin-top:2px}
 .rt.top{background:color-mix(in srgb,var(--y) 32%,var(--bg))}
-table.ry td b{font-weight:800}
-table.ry .star{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:var(--y);color:#101418;font-size:11.5px;font-weight:800;vertical-align:1px}
-table.ry td small.up{color:light-dark(#b3261e,#ff8a80)}
-table.ry td small.dn{color:light-dark(#0a7a32,#6fdc8c)}
 @media(max-width:820px){.rtl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.rtl{gap:8px}.rt{padding:12px}.rt .v{font-size:21px}table.ry th,table.ry td{padding:8px 5px}}
+@media(max-width:600px){.rtl{gap:8px}.rt{padding:12px}.rt .v{font-size:21px}}
 .atab summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .atab th small{display:block;font-size:12px;font-weight:500}
 .anw+.anw{margin-top:10px}
@@ -1122,30 +1117,19 @@ const aqStat=()=>{const host=$('ach'),K=A.k;host.textContent='';$('aleg').textCo
 const recRender=()=>{
   const box=$('rec');if(!box)return;if(A.t==='acqua'){recAcqua(box);return}const t=A.t,u=U(t),nq=n0,del=t==='gas'?'del gas':'della luce';
   const L=list(t);if(!L.length){box.innerHTML='';return}
-  const F=v=>nq.format(v)+' '+u,ML=m=>MESI[+m.slice(5)-1];
   const ys=[...new Set(L.map(b=>b.mese.slice(0,4)))].sort(),Y={};
   for(const y of ys){const bb=L.filter(b=>b.mese.slice(0,4)===y);let hi=bb[0],lo=bb[0],tot=0;
     for(const b of bb){const q=Q(t,b);tot+=q;if(q>Q(t,hi))hi=b;if(q<Q(t,lo))lo=b}
-    Y[y]={bb,hi,lo,tot,n:bb.length,mm:new Set(bb.map(b=>b.mese.slice(5)))}}
+    Y[y]={bb,hi,lo,tot,n:bb.length}}
   let hi=L[0],lo=L[0],car=null;for(const b of L){if(Q(t,b)>Q(t,hi))hi=b;if(Q(t,b)<Q(t,lo))lo=b;const e=(b.euro||0)+(b.canone||0);if(b.euro>0&&(!car||e>(car.euro||0)+(car.canone||0)))car=b}
   const full=ys.filter(y=>Y[y].n===12),yb=(full.length?full:ys).reduce((a,y)=>Y[y].tot>Y[a].tot?y:a,(full.length?full:ys)[0]);
-  // confronto con l'anno prima sugli stessi mesi
-  const conf=y=>{const p=String(+y-1);if(!Y[p])return null;const mm=[...Y[y].mm];if(!mm.every(k=>Y[p].mm.has(k)))return null;
-    const a=Y[y].tot,b=Y[p].bb.filter(x=>Y[y].mm.has(x.mese.slice(5))).reduce((s,x)=>s+Q(t,x),0);if(!(b>0))return null;return {d:(a-b)/b,p,parz:Y[y].n<12}};
   const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
   const vu=v=>esc(nq.format(v))+' <small>'+esc(u)+'</small>';
   let h='<h3>Record '+esc(del)+'</h3><p class="sub">Consumo di ogni mese, in '+esc(u)+'.'+(S.inizio.slice(0,4)<=ys[ys.length-1]?' Da '+esc(lab(S.inizio))+' sono le due case insieme.':'')+'</p>';
   h+='<div class="rtl">'+tile('Mese record',vu(Q(t,hi)),cap(lab(hi.mese)),'top')+tile('Mese più leggero',vu(Q(t,lo)),cap(lab(lo.mese)))+
     tile(full.length?'Anno record':'Anno più alto',vu(Y[yb].tot),yb+(Y[yb].n<12?' ('+Y[yb].n+' mesi)':''))+
     (car?tile('Bolletta più cara',esc(eu0.format(car.euro+(car.canone||0))),cap(lab(car.mese))):'')+'</div>';
-  h+='<div class="scroll"><table class="ry"><thead><tr><th>Anno</th><th>Mese più alto</th><th>Mese più basso</th><th>Totale</th></tr></thead><tbody>';
-  for(const y of ys.slice().reverse()){const o=Y[y],c=conf(y);
-    const pari=c&&Math.abs(c.d)<0.005,cc=c?'<small class="'+(pari?'':c.d>0?'up':'dn')+'">'+(pari?'come il '+esc(c.p):(c.d>0?'+':'−')+esc(n0.format(Math.abs(c.d*100)))+'% sul '+esc(c.p))+(c.parz?', stessi mesi':'')+'</small>':'';
-    h+='<tr><td><b>'+esc(y)+'</b>'+(o.n<12?'<small>'+o.n+(o.n===1?' mese':' mesi')+'</small>':'')+'</td>'+
-      '<td><b>'+esc(F(Q(t,o.hi)))+'</b>'+(o.hi===hi?'<span class="star">record</span>':'')+'<small>'+esc(ML(o.hi.mese))+'</small></td>'+
-      '<td>'+esc(F(Q(t,o.lo)))+'<small>'+esc(ML(o.lo.mese))+'</small></td>'+
-      '<td><b>'+esc(F(o.tot))+'</b>'+cc+'</td></tr>'}
-  box.innerHTML=h+'</tbody></table></div>'};
+  box.innerHTML=h};
 const recAcqua=box=>{const L=aqBills();if(!L.length){box.innerHTML='';return}
   const M=L.filter(b=>b.mc>0),E=L.filter(b=>b.euro>0),per=b=>aqPer(b);
   const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
@@ -1156,11 +1140,7 @@ const recAcqua=box=>{const L=aqBills();if(!L.length){box.innerHTML='';return}
     if(M.length>1)h+=tile('Periodo con più consumo',esc(n0.format(lg(hi)))+' <small>litri/giorno</small>',per(hi))+tile('Periodo con meno consumo',esc(n0.format(lg(lo)))+' <small>litri/giorno</small>',per(lo))}
   if(E.length){const car=E.reduce((a,b)=>b.euro>a.euro?b:a);h+=tile('Bolletta più cara',esc(eu0.format(car.euro)),per(car))}
   h+='</div>';
-  const ys=[...new Set(L.map(b=>b.a.slice(0,4)))].sort().reverse();
-  h+='<div class="scroll"><table class="ry"><thead><tr><th>Anno</th><th>Bollette</th><th>Consumo</th><th>Spesa</th></tr></thead><tbody>';
-  for(const y of ys){const bb=L.filter(b=>b.a.slice(0,4)===y),mc=bb.reduce((s,b)=>s+(b.mc||0),0),eur=bb.reduce((s,b)=>s+(b.euro||0),0);
-    h+='<tr><td><b>'+esc(y)+'</b></td><td>'+bb.length+'</td><td><b>'+(mc>0?esc(n0.format(mc))+' m³':'—')+'</b></td><td>'+(eur>0?esc(eu0.format(eur)):'—')+'</td></tr>'}
-  box.innerHTML=h+'</tbody></table></div><p class="sub rnote">Ogni bolletta conta nell\'anno in cui finisce il periodo.</p>'};
+  box.innerHTML=h};
 
 // ---- tuo fratello: i mesi si aggiungono dal modulo, lo storico va per anno ----
 const fraMonths=()=>Object.keys(S.fra).filter(m=>S.fra[m]>0).sort();
