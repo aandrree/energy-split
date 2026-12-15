@@ -514,11 +514,14 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="split">
     <h3 style="margin-top:24px">Come dividere</h3>
     <div class="opz opm" role="radiogroup" aria-label="Come dividere">
-      <label><input type="radio" name="c-met" value="stima"> <span>Due case con un solo contatore<small>Carica anche le bollette di prima della divisione: da quelle l'app capisce quanto consuma da sola l'altra casa. Nelle bollette nuove, quello che consuma in più è <span data-n="dcT">della casa giù</span>.</small></span></label>
-      <label><input type="radio" name="c-met" value="perc"> <span>Percentuale fissa<small><span data-n="cTc">La casa giù</span> paga sempre la stessa parte di ogni bolletta.</small></span></label>
+      <label><input type="radio" name="c-met" value="stima"> <span>Stima dai consumi passati<small>Per due appartamenti con un solo contatore. Con le bollette di prima della divisione l'app impara quanto consuma <span data-n="cAs">l'appartamento 1 da solo</span>: il gas in base al freddo, la luce in base al mese dell'anno. Ogni mese stima quella parte, e il resto della bolletta è <span data-n="dcT">dell'appartamento 2</span>.</small></span></label>
+      <label><input type="radio" name="c-met" value="perc"> <span>Percentuale fissa<small>Scegli quanto paga ogni appartamento: le due parti fanno sempre 100%.</small></span></label>
+    </div>
+    <div class="f" id="c-percw" style="margin-top:10px">
+      <div><label for="c-percA" data-n="pcA">Parte dell'appartamento 1 (%)</label><input id="c-percA" inputmode="decimal" autocomplete="off" placeholder="50"></div>
+      <div><label for="c-perc" data-n="pcT">Parte dell'appartamento 2 (%)</label><input id="c-perc" inputmode="decimal" autocomplete="off" placeholder="50"></div>
     </div>
     <div class="f" style="margin-top:10px">
-      <div id="c-percw"><label for="c-perc" data-n="pcT">Parte della casa giù (%)</label><input id="c-perc" inputmode="decimal" autocomplete="off" placeholder="50"></div>
       <div><label for="c-ini">Dividi da</label><input id="c-ini" type="month"></div>
     </div>
     <p class="sub" style="margin-top:8px">Il primo mese da dividere. Le bollette di prima sono tutte <span data-n="dial">dell'altra famiglia</span><span class="c-stx">: l'app le usa per capire quanto <span data-n="cons">consumano</span> da soli, quindi più ne aggiungi, meglio stima</span>.</p>
@@ -526,10 +529,10 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
     <h3 style="margin-top:24px">Case</h3>
     <div class="lst">
-      <div class="it"><input class="nm" id="c-casaA" autocomplete="off" placeholder="la casa su" maxlength="40" aria-label="Nome della casa che c'era già"><span class="sub cr">c'era già: le bollette di prima sono sue</span></div>
-      <div class="it"><input class="nm" id="c-casaT" autocomplete="off" placeholder="la casa giù" maxlength="40" aria-label="Nome della casa che si aggiunge"><span class="sub cr">si aggiunge: si divide <span data-n="daI">da novembre 2026</span></span></div>
+      <div class="it"><input class="nm" id="c-casaA" autocomplete="off" placeholder="l'appartamento 1" maxlength="40" aria-label="Nome della casa che c'era già"><span class="sub cr">c'era già: le bollette di prima sono sue</span></div>
+      <div class="it"><input class="nm" id="c-casaT" autocomplete="off" placeholder="l'appartamento 2" maxlength="40" aria-label="Nome della casa che si aggiunge"><span class="sub cr">si aggiunge: si divide <span data-n="daI">da novembre 2026</span></span></div>
     </div>
-    <p class="sub" style="margin-top:4px">Scrivi i nomi come li diresti in una frase, per esempio «la casa su».</p>
+    <p class="sub" style="margin-top:4px">Scrivi i nomi come li diresti in una frase, per esempio «l'appartamento 1» o «la casa su».</p>
     <h3 style="margin-top:18px;font-size:16px"><span data-n="chiA">Chi vive nella casa su</span></h3>
     <div class="lst">
       <div class="it"><input class="nm" id="c-al" autocomplete="off" placeholder="per esempio i genitori" maxlength="40" aria-label="Chi vive nella casa che c'era già"><span class="sub cr">un nome per tutta la famiglia</span></div>
@@ -783,7 +786,7 @@ const GC0={"2021-06":96,"2021-07":84,"2021-08":80,"2021-09":27,"2022-05":27,"202
 const SEED=[];
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const TT=['gas','luce'];
-const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:"l'altra famiglia",casaT:'la casa giù',casaA:'la casa su',resp:'al',io:'Persona 1'};
+const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,citta:{n:'Milano',lat:45.46,lon:9.19},al:"l'altra famiglia",casaT:"l'appartamento 2",casaA:"l'appartamento 1",resp:'al',io:'Persona 1'};
 const OSP0=[{id:'fra',nome:'Ospite',tipo:'giorni'}];
 const SP0=(fr=300,mie={g:5,l:50})=>[{id:'frigo',nome:'Frigorifero della casa giù',t:'luce',q:fr,per:'anno',verso:'tuo'},{id:'mieg',nome:"Docce e acqua calda passate alla casa giù",t:'gas',q:mie.g,per:'mese',verso:'tuo'},{id:'miel',nome:'Luce passata alla casa giù',t:'luce',q:mie.l,per:'mese',verso:'tuo'}];
 const cfgNuova=()=>JSON.parse(JSON.stringify(CFG0));
@@ -1498,7 +1501,7 @@ const menuOn=()=>{const L=[...document.querySelectorAll('.menu a')];let cur=L[0]
 let menuR=0;addEventListener('scroll',()=>{if(!menuR)menuR=requestAnimationFrame(()=>{menuR=0;menuOn()})},{passive:true});
 const servizi=()=>['gas','luce','acqua'].filter(k=>S.cfg[k]);
 const glTxt=()=>S.cfg.gas&&S.cfg.luce?'gas e luce':S.cfg.gas?'gas':'luce';
-const NF={inT:()=>xp('in',S.cfg.casaT),dcT:()=>xp('di',S.cfg.casaT),cTc:()=>cap(S.cfg.casaT),pcT:()=>'Parte '+xp('di',S.cfg.casaT)+' (%)',chiT:()=>'Chi vive o sta '+xp('in',S.cfg.casaT),chiA:()=>'Chi vive '+xp('in',S.cfg.casaA),daI:()=>'da '+lab(S.inizio),contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nbl('os'),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nbl('os'),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
+const NF={inT:()=>xp('in',S.cfg.casaT),dcT:()=>xp('di',S.cfg.casaT),cTc:()=>cap(S.cfg.casaT),pcT:()=>'Parte '+xp('di',S.cfg.casaT)+' (%)',pcA:()=>'Parte '+xp('di',S.cfg.casaA)+' (%)',cAs:()=>S.cfg.casaA+' '+xsolo(S.cfg.casaA),chiT:()=>'Chi vive o sta '+xp('in',S.cfg.casaT),chiA:()=>'Chi vive '+xp('in',S.cfg.casaA),daI:()=>'da '+lab(S.inizio),contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nbl('os'),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nbl('os'),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
   glM:()=>cap(glTxt()),pdfT:()=>'Bollette '+glTxt(),bolT:()=>RAC()?'Bollette':'Bollette divise',
   bolS:()=>RAC()?'Tutte le bollette, mese per mese.':'Le bollette di ogni mese, e come si dividono tra '+S.cfg.casaT+' e '+S.cfg.casaA+'.',
   sottot:()=>RAC()?'Le bollette di '+elenco(servizi())+' in un posto solo.':'Come si dividono le bollette di '+elenco(servizi())+' tra '+S.cfg.casaT+' e '+S.cfg.casaA+', e quanto paga ciascuno.'};
@@ -1544,7 +1547,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   for(const k of ['al','casaT','casaA'])if(document.activeElement!==$('c-'+k))$('c-'+k).value=c[k];
   for(const r of document.querySelectorAll('[name="c-met"]'))r.checked=r.value===c.metodo;
   B.classList.toggle('perc',PERC());$('c-percw').style.display=PERC()?'':'none';
-  if(document.activeElement!==$('c-perc'))$('c-perc').value=fmt(c.perc);if(document.activeElement!==$('c-ini'))$('c-ini').value=S.inizio;
+  if(document.activeElement!==$('c-perc')&&document.activeElement!==$('c-percA')){$('c-perc').value=fmt(c.perc);$('c-percA').value=fmt(Math.round((100-c.perc)*10)/10)}if(document.activeElement!==$('c-ini'))$('c-ini').value=S.inizio;
   $('r-mese').min=S.inizio;
   B.classList.toggle('no-osp',!ospiti().length);
   const g=curG();$('ospsel').innerHTML=ospiti().length>1?ospiti().map(p=>`<button type="button" class="g${p.id===g.id?' on':''}" aria-pressed="${p.id===g.id}" data-osp="${esc(p.id)}">${esc(xb(p.nome))}</button>`).join(''):'';
@@ -1793,6 +1796,10 @@ const rifai=(fn,t)=>{const prev=prima();fn();S.sto={};S.stoL={};commit();toast(t
 document.querySelectorAll('[name="c-met"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked||r.value===S.cfg.metodo)return;const v=r.value==='perc'?'perc':'stima';
   if(months(m=>m>=S.inizio).length&&!confirm('Cambiare il modo di dividere?\n\nTutti i mesi già divisi si rifanno con il modo nuovo. Puoi annullare subito dopo.')){r.checked=false;applicaCfg();return}
   rifai(()=>{S.cfg.metodo=v},v==='perc'?'Ora '+S.cfg.casaT+' paga il '+fmt(S.cfg.perc)+'% di ogni bolletta.':'Ora la divisione usa la stima dei consumi.');$('cmmsg').textContent=''}));
+// le due percentuali sono legate: se ne cambi una, l'altra fa 100
+for(const [id,ot] of [['c-perc','c-percA'],['c-percA','c-perc']])$(id).addEventListener('input',()=>{const v=num($(id).value);if(v>=0&&v<=100)$(ot).value=fmt(Math.round((100-v)*10)/10)});
+$('c-percA').addEventListener('change',()=>{const v=num($('c-percA').value);if(!(v>=0&&v<=100)){$('cmmsg').textContent='Scrivi un numero da 0 a 100.';applicaCfg();return}
+  $('c-perc').value=fmt(Math.round((100-v)*10)/10);$('c-perc').dispatchEvent(new Event('change'))});
 $('c-perc').addEventListener('change',()=>{const v=num($('c-perc').value);if(!(v>=0&&v<=100)){$('cmmsg').textContent='Scrivi un numero da 0 a 100.';$('c-perc').value=fmt(S.cfg.perc);return}
   const r=Math.round(v*10)/10;if(r===S.cfg.perc)return;rifai(()=>{S.cfg.perc=r},'Ora '+S.cfg.casaT+' paga il '+fmt(r)+'% di ogni bolletta.');$('cmmsg').textContent=''});
 $('c-ini').addEventListener('change',()=>{const v=$('c-ini').value;if(!okM(v)){$('c-ini').value=S.inizio;return}if(v===S.inizio)return;
