@@ -1131,9 +1131,7 @@ const recRender=()=>{
   const full=ys.filter(y=>Y[y].n===12),yb=(full.length?full:ys).reduce((a,y)=>Y[y].tot>Y[a].tot?y:a,(full.length?full:ys)[0]);
   // confronto con l'anno prima sugli stessi mesi
   const conf=y=>{const p=String(+y-1);if(!Y[p])return null;const mm=[...Y[y].mm];if(!mm.every(k=>Y[p].mm.has(k)))return null;
-    const a=Y[y].tot,b=Y[p].bb.filter(x=>Y[y].mm.has(x.mese.slice(5))).reduce((s,x)=>s+Q(t,x),0);if(!(b>0))return null;
-    let gy=0,gp=0;if(t==='gas')for(const k of mm){const x=gg(y+'-'+k),z=gg(p+'-'+k);if(x==null||z==null){gy=gp=0;break}gy+=x;gp+=z}
-    return {d:(a-b)/b,p,parz:Y[y].n<12,dg:gp>0?(gy-gp)/gp:null}};
+    const a=Y[y].tot,b=Y[p].bb.filter(x=>Y[y].mm.has(x.mese.slice(5))).reduce((s,x)=>s+Q(t,x),0);if(!(b>0))return null;return {d:(a-b)/b,p,parz:Y[y].n<12}};
   const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
   const vu=v=>esc(nq.format(v))+' <small>'+esc(u)+'</small>';
   let h='<h3>Record '+esc(del)+'</h3><p class="sub">Consumo di ogni mese, in '+esc(u)+'.'+(S.inizio.slice(0,4)<=ys[ys.length-1]?' Da '+esc(lab(S.inizio))+' sono le due case insieme.':'')+'</p>';
@@ -1142,7 +1140,7 @@ const recRender=()=>{
     (car?tile('Bolletta più cara',esc(eu0.format(car.euro+(car.canone||0))),cap(lab(car.mese))):'')+'</div>';
   h+='<div class="scroll"><table class="ry"><thead><tr><th>Anno</th><th>Mese più alto</th><th>Mese più basso</th><th>Totale</th></tr></thead><tbody>';
   for(const y of ys.slice().reverse()){const o=Y[y],c=conf(y);
-    const pari=c&&Math.abs(c.d)<0.005,cc=c?'<small class="'+(pari?'':c.d>0?'up':'dn')+'">'+(pari?'come il '+esc(c.p):(c.d>0?'+':'−')+esc(n0.format(Math.abs(c.d*100)))+'% sul '+esc(c.p))+(c.parz?', stessi mesi':'')+'</small>'+(c.dg==null?'':'<small>'+(Math.abs(c.dg)<0.03?'freddo simile':c.dg>0?'più freddo del '+esc(n0.format(c.dg*100))+'%':'più mite del '+esc(n0.format(-c.dg*100))+'%')+'</small>'):'';
+    const pari=c&&Math.abs(c.d)<0.005,cc=c?'<small class="'+(pari?'':c.d>0?'up':'dn')+'">'+(pari?'come il '+esc(c.p):(c.d>0?'+':'−')+esc(n0.format(Math.abs(c.d*100)))+'% sul '+esc(c.p))+(c.parz?', stessi mesi':'')+'</small>':'';
     h+='<tr><td><b>'+esc(y)+'</b>'+(o.n<12?'<small>'+o.n+(o.n===1?' mese':' mesi')+'</small>':'')+'</td>'+
       '<td><b>'+esc(F(Q(t,o.hi)))+'</b>'+(o.hi===hi?'<span class="star">record</span>':'')+'<small>'+esc(ML(o.hi.mese))+'</small></td>'+
       '<td>'+esc(F(Q(t,o.lo)))+'<small>'+esc(ML(o.lo.mese))+'</small></td>'+
