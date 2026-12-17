@@ -492,6 +492,19 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   </form></details>
   <div class="btns" id="ghbtns" hidden><button type="button" class="gbtn" id="gdre" hidden><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Ricollega Google</span></button><button type="button" class="g" id="ghoff">Esci</button></div>
   <div class="msg sub" id="ghmsg" aria-live="polite"></div>
+  <div id="gdsh" hidden>
+    <div id="gdsh-own">
+      <h3 style="margin-top:22px">Condividi con chi divide le bollette</h3>
+      <p class="sub">Scrivi il suo indirizzo Gmail: riceve un'email da Google e, entrando nell'app con quell'account, vede e modifica gli stessi dati.</p>
+      <form id="gdshf" class="cerca" novalidate><input id="gdsh-mail" type="email" autocomplete="off" placeholder="nome@gmail.com" aria-label="Indirizzo Gmail"><button type="submit" class="g">Condividi</button></form>
+      <div class="lst" id="gdsh-list"></div>
+    </div>
+    <div id="gdsh-alt" hidden><p class="sub" style="margin-top:18px" id="gdsh-chi"></p><div class="btns"><button type="button" class="g" id="gdsh-miei">Torna ai miei dati</button></div></div>
+    <h3 style="margin-top:22px">Qualcuno ha condiviso i dati con te?</h3>
+    <p class="sub">Premi il pulsante e scegli il file «Energy Split - dati.json» che ti hanno condiviso.</p>
+    <div class="btns"><button type="button" class="g" id="gdsh-apri">Apri una casa condivisa con te</button></div>
+    <div class="msg sub" id="gdshmsg" aria-live="polite"></div>
+  </div>
 </div></section>
 
 
@@ -957,7 +970,7 @@ const GS={stato:'no',err:'',busy:false,again:false,t:0,conf:null,confQ:'',checke
 // GH.kind: 'gd' = Google Drive (accesso con Google), altrimenti GitHub con la chiave
 const isGD=()=>GH.kind==='gd';
 const ghOn=()=>isGD()?!!GH.email:!!(GH.repo&&GH.tok);
-const GCID='449676793877-9d1pt1sbl0ln6dfdl3iicu37liq1ld32.apps.googleusercontent.com',GSCOPE='https://www.googleapis.com/auth/drive.file';
+const GCID='449676793877-9d1pt1sbl0ln6dfdl3iicu37liq1ld32.apps.googleusercontent.com',GSCOPE='https://www.googleapis.com/auth/drive.file',GKEYP='AIzaSyACWJjnQyQJKxcPW_2r8y40RomxJTM0_48',GAPP='449676793877';
 const save=()=>{if(ESCI)return true;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));return true}catch(e){st('Non riesco a salvare nel browser: usa "Salva una copia" per non perdere i dati.');return false}};
 const loadAll=()=>{
   let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){st('Questo browser non lascia salvare i dati: quello che inserisci si perde chiudendo la pagina.')}
@@ -2023,9 +2036,10 @@ const GDQ="appProperties has { key='energySplit' and value='dati' } and trashed=
 const gdTrova=async()=>{const r=await gdFetch(GDA+'?spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,ownedByMe,owners(emailAddress))&q='+encodeURIComponent(GDQ));
   if(!r.ok)throw await gdErr(r);return (await r.json()).files||[]};
 const gdGet=async()=>{
-  if(!GH.fid){const L=await gdTrova(),f=L.find(x=>x.ownedByMe)||L[0];if(!f)return null;GH.fid=f.id;GH.owner=f.ownedByMe?'':(f.owners&&f.owners[0]&&f.owners[0].emailAddress)||'';ghMeta()}
+  if(!GH.fid){const L=await gdTrova(),f=L.find(x=>x.ownedByMe)||(GH.mio?null:L[0]);if(!f)return null;GH.fid=f.id;GH.owner=f.ownedByMe?'':(f.owners&&f.owners[0]&&f.owners[0].emailAddress)||'';ghMeta()}
   const m=await gdFetch(GDA+'/'+GH.fid+'?fields=version,trashed');
-  if(m.status===404){GH.fid='';ghMeta();return null}if(!m.ok)throw await gdErr(m);const mj=await m.json();if(mj.trashed){GH.fid='';ghMeta();return null}
+  if(m.status===404){GH.fid='';GH.owner='';ghMeta();return null}if(!m.ok)throw await gdErr(m);const mj=await m.json();if(mj.trashed){GH.fid='';GH.owner='';ghMeta();return null}
+  if(GH.sha&&String(mj.version)===GH.sha)return {sha:GH.sha,o:null};
   const r=await gdFetch(GDA+'/'+GH.fid+'?alt=media');if(!r.ok)throw await gdErr(r);
   const o=await r.json().catch(()=>null);if(!o||o.app!=='divisione-metano')throw new Error('il file su Google Drive non è una copia di questa app');
   return {sha:String(mj.version),o}};
@@ -2071,7 +2085,7 @@ const ghSync=async(o={})=>{if(!ghOn())return;if(GS.busy){GS.again=true;if(o.chec
 const ghPlan=()=>{if(!ghOn()||GS.stato==='conflitto')return;clearTimeout(GS.t);if(GS.stato==='ok')GS.stato='attesa';GS.t=setTimeout(()=>ghSync(),1500)};
 const ghScegli=async q=>{const c=GS.conf;if(!c)return;GS.conf=null;GS.stato='ok';
   if(q==='rem'){ghPrendi(c.o,c.sha)}else{GH.sha=c.sha;GH.sig='';ghMeta();await ghSync()}};
-const ghTesti=()=>{const on=ghOn();$('gdlog').hidden=on&&isGD();$('gdin').lastElementChild.textContent=on?'Passa ad Accedi con Google':'Accedi con Google';$('ghalt').hidden=on;$('ghbtns').hidden=!on;$('gdre').hidden=!(on&&isGD()&&GS.stato==='reauth');
+const ghTesti=()=>{const on=ghOn();shRender();$('gdlog').hidden=on&&isGD();$('gdin').lastElementChild.textContent=on?'Passa ad Accedi con Google':'Accedi con Google';$('ghalt').hidden=on;$('ghbtns').hidden=!on;$('gdre').hidden=!(on&&isGD()&&GS.stato==='reauth');
   if(!on){$('ghstato').innerHTML='Non hai ancora fatto il login: premi <b>Accedi con Google</b>.';return}
   if(isGD()&&GS.stato==='reauth'){$('ghstato').innerHTML='Collegato come <b>'+esc(GH.email)+'</b>. Per sicurezza Google chiede di confermare ogni tanto: premi <b>Ricollega Google</b>. Intanto le modifiche restano su questo dispositivo.';return}
   if(!isGD()&&GS.stato==='ok'&&GH.sig===sig()){$('ghstato').innerHTML='<span aria-hidden="true">✓ </span>Collegato a «'+esc(GH.repo)+'»: tutto salvato online. Puoi passare all\'accesso con Google: i dati si copiano nel tuo Google Drive e su GitHub resta la copia di adesso.';return}
@@ -2095,6 +2109,59 @@ const ghCollega=async e=>{e.preventDefault();let repo=$('gh-repo').value.trim().
   await ghSync({check:true});
   if(GS.stato==='err'||GS.stato==='offline'){const t=GS.stato==='offline'?'Non riesco a raggiungere GitHub: controlla la connessione.':'Non riesco a collegarmi: '+GS.err+'.';for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,prev);ghMeta();GS.stato=ghOn()?'ok':'no';render();msg(t);return}
   ghMeta();$('gh-tok').value='';msg(GS.stato==='conflitto'?'Collegato. Online c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Login fatto: da ora si salva tutto online.')};
+// ---- condivisione: chi ha creato il file lo condivide per email; chi lo riceve lo apre dal Picker di Google ----
+const shSay=t=>{$('gdshmsg').textContent=t};
+let SHL=null;
+const shList=async()=>{if(!isGD()||!GH.fid||GH.owner){SHL=null;return}
+  try{const r=await gdFetch(GDA+'/'+GH.fid+'/permissions?fields=permissions(id,emailAddress,role,type,displayName)');if(!r.ok)throw await gdErr(r);
+    SHL=((await r.json()).permissions||[]).filter(p=>p.role!=='owner'&&p.type==='user')}catch(e){SHL=null}
+  shRender()};
+const shRender=()=>{const on=ghOn()&&isGD();$('gdsh').hidden=!on;if(!on)return;
+  $('gdsh-own').hidden=!!GH.owner;$('gdsh-alt').hidden=!GH.owner;
+  if(GH.owner)$('gdsh-chi').innerHTML='Stai usando i dati condivisi da <b>'+esc(GH.owner)+'</b>. Le modifiche le vede anche chi li ha condivisi.';
+  $('gdsh-list').innerHTML=!GH.fid?'<p class="sub">Potrai condividere dopo il primo salvataggio.</p>':(SHL||[]).map(p=>`<div class="it" data-p="${esc(p.id)}"><span class="nm">${esc(p.emailAddress||p.displayName||'')}</span><span class="sub cr">${p.role==='reader'?'può vedere':'può vedere e modificare'}</span><button type="button" class="g x" data-k="shx">Togli</button></div>`).join('')};
+$('gdshf').addEventListener('submit',async e=>{e.preventDefault();const m=$('gdsh-mail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))return shSay('Scrivi un indirizzo email valido.');
+  if(m===String(GH.email).toLowerCase())return shSay('Questo è il tuo indirizzo.');
+  if(!GH.fid)return shSay('Aggiungi prima qualche dato: la condivisione si può fare dopo il primo salvataggio.');
+  shSay('Condivido…');
+  try{const msg='Ti ho condiviso i dati di Energy Split. Apri '+location.origin+location.pathname+' , accedi con Google con questo indirizzo e premi «Apri una casa condivisa con te».';
+    const r=await gdFetch(GDA+'/'+GH.fid+'/permissions?sendNotificationEmail=true&emailMessage='+encodeURIComponent(msg),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'user',role:'writer',emailAddress:m})});
+    if(!r.ok)throw await gdErr(r);$('gdsh-mail').value='';shSay('Fatto: '+m+' riceverà un\'email da Google con le istruzioni.');await shList()}
+  catch(e){if(e.reauth){GS.stato='reauth';render();return shSay('Prima premi Ricollega Google, poi riprova.')}shSay('Non riesco a condividere: '+e.message+'.')}});
+$('gdsh-list').addEventListener('click',async e=>{const b=e.target.closest('[data-k="shx"]'),it=e.target.closest('[data-p]');if(!b||!it)return;
+  const p=(SHL||[]).find(x=>x.id===it.dataset.p);if(!p||!confirm('Togliere l\'accesso a '+(p.emailAddress||'questa persona')+'?\n\nNon vedrà più i dati.'))return;
+  try{const r=await gdFetch(GDA+'/'+GH.fid+'/permissions/'+encodeURIComponent(p.id),{method:'DELETE'});if(!r.ok&&r.status!==204)throw await gdErr(r);shSay('Tolto: '+(p.emailAddress||'')+'.');await shList()}
+  catch(e){shSay('Non riesco a togliere l\'accesso: '+e.message+'.')}});
+const pickerLoad=()=>window.google&&google.picker?Promise.resolve():new Promise((ok,ko)=>{const go=()=>gapi.load('picker',{callback:ok,onerror:()=>ko(new Error('non riesco a caricare la finestra di Google'))});
+  if(window.gapi&&gapi.load)return go();const sc=document.createElement('script');sc.src='https://apis.google.com/js/api.js';sc.onload=go;sc.onerror=()=>ko(new Error('non riesco a caricare la finestra di Google'));document.head.appendChild(sc)});
+// apre il file scelto: i dati di questo dispositivo diventano quelli condivisi (i propri restano nel proprio Drive)
+const shApri=async id=>{shSay('Apro i dati condivisi…');
+  try{const m=await gdFetch(GDA+'/'+id+'?fields=id,version,ownedByMe,owners(emailAddress),appProperties');if(!m.ok)throw await gdErr(m);const mj=await m.json();
+    const r=await gdFetch(GDA+'/'+id+'?alt=media');if(!r.ok)throw await gdErr(r);const o=await r.json().catch(()=>null);
+    if(!o||o.app!=='divisione-metano')return shSay('Questo file non è dell\'app Energy Split: scegli «Energy Split - dati.json».');
+    if(id===GH.fid)return shSay('Stai già usando questi dati.');
+    const chi=mj.ownedByMe?'':(mj.owners&&mj.owners[0]&&mj.owners[0].emailAddress)||'qualcuno';
+    if(GH.sig!==sig()){try{await ghSync()}catch(e){}if(GH.sig!==sig()&&!confirm('Le ultime modifiche di questo dispositivo non sono ancora salvate online: aprendo i dati condivisi si perdono. Continuare?'))return shSay('')}
+    if(!confirm((chi?'Aprire i dati condivisi da '+chi+'?':'Aprire questi dati?')+'\n\nAl posto dei dati di adesso vedrai questi. I tuoi restano nel tuo Google Drive e puoi tornarci quando vuoi.'))return shSay('');
+    GH.fid=id;GH.owner=chi;GH.mio=0;ghPrendi(o,String(mj.version));SHL=null;shSay(chi?'Ora vedi i dati condivisi da '+chi+'.':'Fatto.');shList()}
+  catch(e){if(e.reauth){GS.stato='reauth';render();return shSay('Prima premi Ricollega Google, poi riprova.')}shSay('Non riesco ad aprire il file: '+e.message+'.')}};
+$('gdsh-apri').addEventListener('click',async()=>{if(!(GH.tok&&Date.now()<(GH.exp||0))){GS.stato='reauth';render();return shSay('Prima premi Ricollega Google, poi riprova.')}
+  try{await pickerLoad()}catch(e){return shSay(e.message+'.')}
+  const v=new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/json').setIncludeFolders(false).setMode(google.picker.DocsViewMode.LIST);
+  const v2=new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/json').setOwnedByMe(false).setMode(google.picker.DocsViewMode.LIST);
+  new google.picker.PickerBuilder().addView(v2).addView(v).setOAuthToken(GH.tok).setDeveloperKey(GKEYP).setAppId(GAPP).setLocale('it').setTitle('Scegli «Energy Split - dati.json»')
+    .setCallback(d=>{if(d.action===google.picker.Action.PICKED&&d.docs&&d.docs[0])shApri(d.docs[0].id)}).build().setVisible(true)});
+$('gdsh-miei').addEventListener('click',async()=>{if(!confirm('Tornare ai tuoi dati?\n\nI dati condivisi restano a chi li ha condivisi.'))return;
+  if(GH.sig!==sig()){try{await ghSync()}catch(e){}}
+  GH.fid='';GH.owner='';GH.sha='';GH.sig='';GH.mio=1;ghMeta();SHL=null;
+  try{const L=await gdTrova(),f=L.find(x=>x.ownedByMe);if(f){GH.fid=f.id;const r=await gdGet();if(r){ghPrendi(r.o,r.sha);shSay('Ora vedi i tuoi dati.');shList();return}}
+    // non hai ancora dati tuoi: si parte da zero
+    GH.fid='';const prev=prima();Object.assign(S,clean({}));sel=null;completa();save();GH.sig=sig();ghMeta();render();shSay('Non avevi ancora dati tuoi: parti da zero.');toast('Dati vuoti.',()=>{Object.assign(S,clean(prev));commit()})}
+  catch(e){shSay('Non riesco a tornare ai tuoi dati: '+e.message+'.')}});
+// con Google: ogni tanto, e quando torni sull'app, si controlla se qualcun altro ha cambiato i dati
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ghOn()&&isGD()&&!GS.busy&&GS.stato!=='reauth'&&GS.stato!=='conflitto')ghSync({check:true})});
+setInterval(()=>{if(ghOn()&&isGD()&&!GS.busy&&GS.stato==='ok'&&GH.sig===sig()&&document.visibilityState==='visible')ghSync({check:true})},60000);
 const ascolta=()=>{if(GS.ascolta)return;GS.ascolta=1;addEventListener('online',()=>ghSync({check:true}));
   setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)};
 const gdAccedi=async()=>{const msg=t=>{$('ghmsg').textContent=t};let r;
@@ -2105,8 +2172,8 @@ const gdAccedi=async()=>{const msg=t=>{$('ghmsg').textContent=t};let r;
   const prev={...GH};for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,{kind:'gd',email:u.emailAddress,nome:u.displayName||'',fid:'',owner:'',sha:'',sig:'',at:''});gdTokSet(r);
   GS.stato='attesa';await ghSync({check:true});
   if(GS.stato==='err'||GS.stato==='offline'){const t=GS.stato==='offline'?'Non riesco a raggiungere Google: controlla la connessione.':'Non riesco a collegarmi: '+GS.err+'.';for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,prev);ghMeta();GS.stato=ghOn()?'ok':'no';render();msg(t);return}
-  ghMeta();ascolta();msg(GS.stato==='conflitto'?'Collegato. Su Google Drive c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Accesso fatto: da ora si salva tutto su Google Drive.')};
-const gdRicollega=async()=>{try{gdTokSet(await gTok('',GH.email));ghMeta();GS.stato='attesa';render();await ghSync({check:true})}catch(e){$('ghmsg').textContent='Non riesco a ricollegare Google: '+e.message+'.'}};
+  ghMeta();ascolta();shList();msg(GS.stato==='conflitto'?'Collegato. Su Google Drive c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Accesso fatto: da ora si salva tutto su Google Drive.')};
+const gdRicollega=async()=>{try{gdTokSet(await gTok('',GH.email));ghMeta();GS.stato='attesa';render();await ghSync({check:true});shList()}catch(e){$('ghmsg').textContent='Non riesco a ricollegare Google: '+e.message+'.'}};
 // uscire: i dati restano online, da questo dispositivo si cancella tutto (accesso, bollette, persone, PDF letti)
 const ghScollega=async()=>{if(!confirm('Uscire da questo dispositivo?\n\nI dati restano online'+(isGD()?' su Google Drive':' su GitHub')+'. Da qui si cancellano l\'accesso e tutti i dati: bollette, persone e PDF letti. Per rivederli rientra'+(isGD()?' con Google.':' con la chiave.')))return;
   if(GH.sig!==sig()){$('ghmsg').textContent='Salvo online le ultime modifiche…';try{await ghSync()}catch(e){}
@@ -2354,6 +2421,7 @@ $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(
 $('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn())ascolta()});
 $('gdin').addEventListener('click',gdAccedi);$('gdre').addEventListener('click',gdRicollega);
 if(!ghOn()||isGD())gisLoad().catch(()=>{});
+if(isGD()&&ghOn())setTimeout(()=>{if(GS.stato!=='reauth')shList()},3000);
 $('ghoff').addEventListener('click',ghScollega);
 if(ghOn())GS.ascolta=1;ghAvvio();
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
