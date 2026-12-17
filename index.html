@@ -557,8 +557,9 @@ button.pfk small{font-size:13px;color:var(--sl)}
       <label><input type="radio" name="x-mod" value="da" id="x-mda"> <span>Cambia da un mese in poi<small>Per esempio un aumento: i mesi prima restano come erano.</small></span></label>
       <label><input type="radio" name="x-mod" value="tutto"> <span>Correggi la spesa<small>Se avevi sbagliato a scriverla: vale per tutti i mesi, anche quelli passati.</small></span></label>
     </div><div class="f" id="x-daw" style="margin-top:8px"><div><label for="x-da">Da che mese cambia</label><input id="x-da" type="month"></div></div></fieldset>
-    <div class="f"><div><label for="x-nome">Che spesa è</label><div class="xnm"><button type="button" class="xicb" id="x-icb" aria-label="Cambia l'icona" aria-expanded="false" aria-controls="x-icp"></button><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet"></div>
+    <div class="f"><div><label for="x-nome">Voce</label><div class="xnm"><button type="button" class="xicb" id="x-icb" aria-label="Cambia l'icona" aria-expanded="false" aria-controls="x-icp"></button><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet, Veicolo, Casa…" list="x-voci"><datalist id="x-voci"></datalist></div>
     <div class="xicp" id="x-icp" hidden></div></div></div>
+    <div class="f"><div><label for="x-nota">Dettaglio, se vuoi</label><input id="x-nota" maxlength="40" autocomplete="off" placeholder="Per esempio: cambio gomme"></div></div>
     <div class="f">
       <div id="x-dalw"><label for="x-dal" id="x-dall">Dal</label><input id="x-dal" type="month" required></div>
       <div id="x-alw"><label for="x-al">Al</label><input id="x-al" type="month"></div>
@@ -1105,7 +1106,7 @@ const persClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d)=>Number.isIntege
 const pagClean=p=>{const o={};if(p&&typeof p==='object')for(const [k,v] of Object.entries(p))if(okM(k)&&v&&typeof v.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&Number.isFinite(+v.e)){o[k]={d:v.d,e:+v.e};if(v.v&&typeof v.v==='object'){const w={};for(const [i,x] of Object.entries(v.v))if(/^(gas|luce|acqua\|.+|ext\|[a-z0-9]{1,12})$/.test(i)&&x&&typeof x.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(+x.e))w[i]={d:x.d,e:+x.e};o[k].v=w}}return o};
 const mieClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d,mx)=>v!=null&&v!==''&&Number.isFinite(+v)&&+v>=0&&+v<=mx?+v:d;return {g:f(p.g,5,100),l:f(p.l,50,1000)}};
 // altre spese: {id, nome, euro, ogni:'una'|'mese', dal (mese), al (mese, solo ogni mese), chi:'T'|'tutti'}
-const extClean=a=>{const out=[],ids=new Set();if(!Array.isArray(a))return out;for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'',nome=nomeOk(x.nome),e=+x.euro;if(!id||ids.has(id)||!nome||!(Number.isFinite(e)&&e>0&&e<=1e6)||!okM(x.dal))continue;ids.add(id);const o={id,nome,euro:Math.round(e*100)/100,ogni:x.ogni==='mese'?'mese':'una',dal:x.dal,chi:x.chi==='tutti'?'tutti':'T'};if(x.chi==='sel'&&Array.isArray(x.ps)){const ps=[...new Set(x.ps.filter(i=>typeof i==='string'&&/^[a-z0-9]{1,12}$/.test(i)))].slice(0,20);if(ps.length){o.chi='sel';o.ps=ps}}if(typeof x.paga==='string'&&/^[a-z0-9]{1,12}$/.test(x.paga))o.paga=x.paga;if(typeof x.ic==='string'&&/^[a-z]{2,10}$/.test(x.ic))o.ic=x.ic;if(o.ogni==='mese'&&okM(x.al)&&x.al>=x.dal){o.al=x.al;if(x.tot===true)o.tot=true}out.push(o);if(out.length>=30)break}return out};
+const extClean=a=>{const out=[],ids=new Set();if(!Array.isArray(a))return out;for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'',nome=nomeOk(x.nome),e=+x.euro;if(!id||ids.has(id)||!nome||!(Number.isFinite(e)&&e>0&&e<=1e6)||!okM(x.dal))continue;ids.add(id);const o={id,nome,euro:Math.round(e*100)/100,ogni:x.ogni==='mese'?'mese':'una',dal:x.dal,chi:x.chi==='tutti'?'tutti':'T'};if(x.chi==='sel'&&Array.isArray(x.ps)){const ps=[...new Set(x.ps.filter(i=>typeof i==='string'&&/^[a-z0-9]{1,12}$/.test(i)))].slice(0,20);if(ps.length){o.chi='sel';o.ps=ps}}if(typeof x.paga==='string'&&/^[a-z0-9]{1,12}$/.test(x.paga))o.paga=x.paga;if(typeof x.ic==='string'&&/^[a-z]{2,10}$/.test(x.ic))o.ic=x.ic;{const nt=nomeOk(x.nota);if(nt)o.nota=nt}if(o.ogni==='mese'&&okM(x.al)&&x.al>=x.dal){o.al=x.al;if(x.tot===true)o.tot=true}out.push(o);if(out.length>=30)break}return out};
 const clean=o=>{
   const bills={},luce={},g={},sto={},stoL={},K=['euro','tu','par','pc','eTu','ePar','lo','hi'];
   if(o&&o.bills&&typeof o.bills==='object') for(const v of Object.values(o.bills))
@@ -1544,7 +1545,7 @@ const disegnaAndamento=()=>{
       series:[{col:'var(--c1)',v:M.map(m=>val[m]??null)}].concat(giu.some(v=>v!=null)?[{col:'var(--c2)',v:giu}]:[]),
       tip:i=>{const m=M[i],v=val[m],rows=[];
         if(X){if(v==null)return {h:cap(lab(m)),rows:[{s:'nessuna spesa'}]};const L=extDel(m).filter(xin);
-          return {h:cap(lab(m)),rows:[{col:'var(--c1)',v:eu.format(v),s:XS?'spesa':'in tutto'}].concat(!XS&&L.length>1?L.map(x=>({v:eu.format(extE(x)),s:x.nome})):[]).concat(giu[i]!=null?[{col:'var(--c2)',v:eu.format(giu[i]),s:'parte di '+ME()}]:[])}}
+          return {h:cap(lab(m)),rows:[{col:'var(--c1)',v:eu.format(v),s:XS?'spesa':'in tutto'}].concat(!XS&&L.length>1?L.map(x=>({v:eu.format(extE(x)),s:xNm(x)})):[]).concat(giu[i]!=null?[{col:'var(--c2)',v:eu.format(giu[i]),s:'parte di '+ME()}]:[])}}
         const tc=tm(m),tr=tc==null?[]:[{col:'var(--c8)',v:n1.format(tc)+' °C',s:'temperatura'}];
         if(v==null)return {h:cap(lab(m)),rows:[{s:'nessuna bolletta'}].concat(tr)};
         rows.push({col:'var(--c1)',v:F(v),s:K==='p'?'prezzo medio':!RAC()&&!COI()&&m>=S.inizio?'le due case':K==='q'?'consumo':'bolletta'});
@@ -1727,6 +1728,7 @@ const extTutti=x=>x.chi==='tutti'&&!COI();
 const nMesi=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5)-+a.slice(5))+1;
 // quanto vale la spesa in un mese: con «diviso sui mesi» l'importo è in tutto e ogni mese ne ha una parte uguale
 const extE=x=>x.tot&&x.al?x.euro/nMesi(x.dal,x.al):x.euro;
+const xNm=x=>x.nota?x.nome+' · '+x.nota:x.nome;
 const extPer=x=>x.ogni!=='mese'?'una':!x.al?'sempre':x.tot?'diviso':'periodo';
 // pesi: chi c'è nel mese (chi è a giorni conta i suoi giorni). «sel»: solo le persone scelte; se nel mese nessuna di loro c'è, parti uguali
 const extDiv=(x,m)=>{const E=extE(x),o={tu:0,alt:{},al:0,fra:0,casa:0};let W={};const add=w=>{for(const id in w)W[id]=(W[id]||0)+w[id]};
@@ -1759,7 +1761,7 @@ const conto=m=>{const I=info(m),r={m,v:[],tu:0,fra:0,gen:0,alt:{},ant:{},manca:[
     if(b&&!x)r.mancaH.push(r.manca[r.manca.length-1])}
   for(const b of Object.values(S.acqua).filter(b=>b.a.slice(0,7)===m).sort((x,y)=>x.da<y.da?-1:1)){const a=aqDiv(b);if(a.tu<0.005&&a.fra<0.005)continue;
     r.v.push({t:'acqua',k:'acqua|'+b.da+'|'+b.a,nome:'Acqua',e:a.tu,eh:a.tu+Object.values(a.alt).reduce((s,x)=>s+x,0),det:aqPer(b).toLowerCase()});r.tu+=a.tu;r.fra+=a.fra;r.gen+=a.su;for(const id in a.alt)addA(id,a.alt[id])}
-  for(const x of extDel(m)){const a=extDiv(x,m),Pg=extPaga(x);if(Pg==='ognuno'){if(RESP()!=='ognuno'){const ad=(id,v)=>{if(v>0)r.ant[id]=(r.ant[id]||0)+v};ad('tu',a.tu);ad('al',a.al);for(const id in a.alt)ad(id,a.alt[id])}}else if(Pg!==RESP())r.ant[Pg]=(r.ant[Pg]||0)+extE(x);r.v.push({t:'ext',k:'ext|'+x.id,nome:x.nome,e:a.tu,eh:a.casa,det:extDet(x)});r.tu+=a.tu;r.fra+=a.fra;r.gen+=a.al;for(const id in a.alt)addA(id,a.alt[id])}
+  for(const x of extDel(m)){const a=extDiv(x,m),Pg=extPaga(x);if(Pg==='ognuno'){if(RESP()!=='ognuno'){const ad=(id,v)=>{if(v>0)r.ant[id]=(r.ant[id]||0)+v};ad('tu',a.tu);ad('al',a.al);for(const id in a.alt)ad(id,a.alt[id])}}else if(Pg!==RESP())r.ant[Pg]=(r.ant[Pg]||0)+extE(x);r.v.push({t:'ext',k:'ext|'+x.id,nome:xNm(x),e:a.tu,eh:a.casa,det:extDet(x)});r.tu+=a.tu;r.fra+=a.fra;r.gen+=a.al;for(const id in a.alt)addA(id,a.alt[id])}
   return r};
 const rpMonths=()=>{const o=new Set(months(m=>m>=S.inizio));for(const b of Object.values(S.acqua)){const m=b.a.slice(0,7);if(m>=S.inizio)o.add(m)}for(const m of extMesi())o.add(m);return [...o].sort()};
 const rpDef=ms=>{for(let i=ms.length-1;i>=0;i--)if(conto(ms[i]).v.length)return ms[i];return ms[ms.length-1]};
@@ -1992,7 +1994,7 @@ const render=()=>{
     const rowP=(cls,dot,name,k)=>`<tr${cls?' class="'+cls+'"':''}><th><i class="dot ${dot}"></i>${name}</th><td class="sv-g">${cell('gas',k)}</td><td class="sv-l">${cell('luce',k)}</td>${cW(k)}${cX(k)}<td>${any?E(sumK(k)):'—'}</td></tr>`;
     if(I.gb||I.lb) det+=`<div class="acts aqa"><button type="button" class="g" data-act="ed" data-m="${me}">Modifica gas e luce</button><button type="button" class="g" data-act="del" data-m="${me}">Elimina gas e luce</button></div>`;
     for(const x of WA) det+=`<p class="sm">Acqua: ${esc(aqPer(x.b).toLowerCase())}, ${x.r.n} giorni${x.b.mc?' · '+esc(n1.format(x.b.mc))+' m³':''}.</p><div class="acts aqa"><button type="button" class="g" data-aq="ed" data-k="${esc(x.b.da+'|'+x.b.a)}">Modifica acqua</button><button type="button" class="g" data-aq="del" data-k="${esc(x.b.da+'|'+x.b.a)}">Elimina acqua</button></div>`;
-    if(XL.length)det+=`<p class="sm">Altre spese: ${esc(XL.map(y=>y.x.nome+' '+eu.format(y.E)+(extPagaTxt(y.x)?' ('+extPagaTxt(y.x)+')':'')).join(', '))}.</p>`;
+    if(XL.length)det+=`<p class="sm">Altre spese: ${esc(XL.map(y=>xNm(y.x)+' '+eu.format(y.E)+(extPagaTxt(y.x)?' ('+extPagaTxt(y.x)+')':'')).join(', '))}.</p>`;
     let pay=rowP('me','t2',esc(cap(ME())),'tu');
     for(const p of pagOrd(S.osp)){const gd=p.tipo==='giorni'?gD(p.id,m):0,ha=sumK(p.id)>0.005;if(!(gd>0||ha))continue;
       pay+=`<tr><th><i class="dot f2"></i>${esc(xb(p.nome))}${gd>0||p.tipo==='fisso'?`<small>${esc(gTxt(p,m))}</small>`:''}</th><td class="sv-g">${cell('gas',p.id)}</td><td class="sv-l">${cell('luce',p.id)}</td>${cW(p.id)}${cX(p.id)}<td>${any?E(sumK(p.id)):'—'}</td></tr>`}
@@ -2943,7 +2945,9 @@ const xIcK=x=>x.ic&&XIC[x.ic]?x.ic:xIcSug(x.nome);
 const xIcSvg=k=>'<svg class="xi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(XIC[k]||XIC.tag)[1]+'</svg>';
 const xIcGrid=(cur,dati)=>Object.keys(XIC).map(k=>'<button type="button" data-ic="'+k+'"'+dati+' aria-pressed="'+(k===cur)+'">'+xIcSvg(k)+esc(XIC[k][0])+'</button>').join('');
 let XICED='';
-const exRender=()=>{$('exlist').innerHTML=S.ext.length?'<ul class="rpl">'+S.ext.map(x=>`<li><button type="button" class="xicb" data-xa="ic" data-id="${esc(x.id)}" aria-label="Icona di ${esc(x.nome)}: ${esc(XIC[xIcK(x)][0])}. Tocca per cambiarla" aria-expanded="${XICED===x.id}">${xIcSvg(xIcK(x))}</button><span>${esc(x.nome)}<small>${esc(extTxt(x))}</small></span><span class="rpa"><button type="button" class="g sm2" data-xa="ed" data-id="${esc(x.id)}">Modifica</button><button type="button" class="g sm2" data-xa="del" data-id="${esc(x.id)}">Elimina</button></span>${XICED===x.id?'<div class="xicp xicp-li">'+xIcGrid(xIcK(x),' data-xa="set" data-id="'+esc(x.id)+'"')+'</div>':''}</li>`).join('')+'</ul>':'';
+let XV='';
+const exRender=()=>{const EL=XV?S.ext.filter(x=>x.nome===XV):S.ext;$('x-voci').innerHTML=[...new Set(S.ext.map(x=>x.nome))].map(n=>'<option value="'+esc(n)+'">').join('');
+  $('exlist').innerHTML=EL.length?'<ul class="rpl">'+EL.slice().sort((a,b)=>XV?(a.dal<b.dal?1:-1):0).map(x=>`<li><button type="button" class="xicb" data-xa="ic" data-id="${esc(x.id)}" aria-label="Icona di ${esc(x.nome)}: ${esc(XIC[xIcK(x)][0])}. Tocca per cambiarla" aria-expanded="${XICED===x.id}">${xIcSvg(xIcK(x))}</button><span>${esc(xNm(x))}<small>${esc(extTxt(x))}</small></span><span class="rpa"><button type="button" class="g sm2" data-xa="ed" data-id="${esc(x.id)}">Modifica</button><button type="button" class="g sm2" data-xa="del" data-id="${esc(x.id)}">Elimina</button></span>${XICED===x.id?'<div class="xicp xicp-li">'+xIcGrid(xIcK(x),' data-xa="set" data-id="'+esc(x.id)+'"')+'</div>':''}</li>`).join('')+'</ul>':'';
   xOpts()};
 // le persone che si possono scegliere: tu, chi vive con te (e negli altri appartamenti) e l'altra casa
 const xPeople=()=>[{id:'tu',nome:ME()},...S.osp.filter(p=>!p.casa||(!COI()&&CX().some(h=>h.id===p.casa))).map(p=>({id:p.id,nome:p.nome})),...(COI()?[]:[{id:'al',nome:nn('al')}])];
@@ -2976,11 +2980,13 @@ for(const r of document.querySelectorAll('[name="x-mod"]'))r.addEventListener('c
 for(const id of ['x-eur','x-dal','x-al'])$(id).addEventListener('input',xOgni);
 xOgni();
 const xIcSet=(k,man)=>{const f=$('fx');f.dataset.ic=k;if(man!=null)f.dataset.icm=man?'1':'';$('x-icb').innerHTML=xIcSvg(k);$('x-icb').setAttribute('aria-label','Icona: '+XIC[k][0]+'. Tocca per cambiarla');if(!$('x-icp').hidden)$('x-icp').innerHTML=xIcGrid(k,'')};
-$('x-nome').addEventListener('input',()=>{if(!$('fx').dataset.icm)xIcSet(xIcSug($('x-nome').value))});
+$('x-nome').addEventListener('input',()=>{if($('fx').dataset.icm)return;const v=$('x-nome').value.trim().toLowerCase(),ex=v&&S.ext.find(y=>y.nome.toLowerCase()===v);xIcSet(ex?xIcK(ex):xIcSug(v))});
 $('x-icb').addEventListener('click',()=>{const p=$('x-icp'),o=p.hidden;p.hidden=!o;$('x-icb').setAttribute('aria-expanded',String(o));if(o){p.innerHTML=xIcGrid($('fx').dataset.ic||'tag','');p.querySelector('[aria-pressed="true"]').focus()}});
 $('x-icp').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b)return;xIcSet(b.dataset.ic,true);$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');$('x-icb').focus()});
 xIcSet('tag',false);
-const xVuoto=()=>{for(const id of ['x-nome','x-eur','x-dal','x-al'])$(id).value='';$('x-modw').hidden=true;$('fxt').textContent='Aggiungi una spesa';$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');xIcSet('tag',false);xSetPer('una');$('x-chi').value='T';$('x-paga').value='';for(const i of $('x-ps').querySelectorAll('input'))i.checked=false;$('x-psw').hidden=true;$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;xOgni()};
+const xVuoto=()=>{for(const id of ['x-nome','x-nota','x-eur','x-dal','x-al'])$(id).value='';$('x-modw').hidden=true;$('fxt').textContent='Aggiungi una spesa';$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');xIcSet('tag',false);xSetPer('una');$('x-chi').value='T';$('x-paga').value='';for(const i of $('x-ps').querySelectorAll('input'))i.checked=false;$('x-psw').hidden=true;$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;
+  // nella pagina di una voce il modulo resta intestato a quella voce
+  if(XV){$('x-nome').value=XV;const r=S.ext.filter(x=>x.nome===XV).pop();if(r)xIcSet(xIcK(r),!!r.ic);$('fxt').textContent='Aggiungi a «'+XV+'»'}xOgni()};
 // spese pronte: compilano nome e durata; il mese è quello di oggi (o quello scelto in Home)
 const XPRE={spesa:['Spesa comune','una'],internet:['Internet','sempre'],affitto:['Affitto','sempre'],tari:['Rifiuti (TARI)','diviso'],condominio:['Condominio','una']};
 const xApri=(m,pre)=>{xVuoto();xsay('');const c=curM(),M=m&&m>=S.inizio?m:c>=S.inizio?c:S.inizio;$('x-dal').value=M;
@@ -2993,7 +2999,7 @@ $('fx').addEventListener('submit',e=>{e.preventDefault();
   const DA=xDa()?$('x-da').value:'',o0=S.ext.find(x=>x.id===$('fx').dataset.k);
   if(xDa()&&o0){if(!okM(DA))return xsay('Scegli da che mese cambia.');if(!(DA>o0.dal))return xsay('Il cambio deve essere dopo '+lab(o0.dal)+'. Per cambiare anche i mesi passati scegli «Correggi la spesa».');if(o0.al&&DA>o0.al)return xsay('La spesa finisce a '+lab(o0.al)+': scegli un mese fino a lì.')}
   const p=xPer(),f=p==='periodo'||p==='diviso',nome=nomeOk($('x-nome').value),eur=num($('x-eur').value),ogni=p==='una'?'una':'mese',dal=xDal(),al=f?$('x-al').value:'',cv=$('x-chi').value,chi=cv==='sel'?'sel':cv==='tutti'&&!COI()?'tutti':'T',ps=chi==='sel'?[...$('x-ps').querySelectorAll('input:checked')].map(i=>i.value):[],paga=$('x-paga').value;
-  if(!nome)return xsay('Scrivi che spesa è, per esempio Internet.');
+  if(!nome)return xsay('Scrivi la voce, per esempio Internet o Veicolo.');
   if(!okM(dal))return xsay(p==='una'?'Scrivi il mese della spesa.':'Scrivi da che mese.');
   if(f&&!okM(al))return xsay('Scrivi fino a che mese.');
   if(f&&al<dal)return xsay('Il mese di fine viene prima di quello di inizio.');
@@ -3004,7 +3010,7 @@ $('fx').addEventListener('submit',e=>{e.preventDefault();
   const k=$('fx').dataset.k,old=k?S.ext.find(x=>x.id===k):null;
   if((!old||DA)&&S.ext.length>=30)return xsay('Ci sono già 30 spese: togline una prima.');
   let id=old&&!DA?old.id:'';if(!id){do{id='x'+Math.random().toString(36).slice(2,8)}while(S.ext.some(x=>x.id===id))}
-  const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi,ic:$('fx').dataset.ic&&XIC[$('fx').dataset.ic]?$('fx').dataset.ic:xIcSug(nome)};if(al)x.al=al;if(p==='diviso')x.tot=true;if(chi==='sel')x.ps=ps;if(paga)x.paga=paga;
+  const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi,ic:$('fx').dataset.ic&&XIC[$('fx').dataset.ic]?$('fx').dataset.ic:xIcSug(nome)};if(al)x.al=al;{const nt=nomeOk($('x-nota').value);if(nt)x.nota=nt}if(p==='diviso')x.tot=true;if(chi==='sel')x.ps=ps;if(paga)x.paga=paga;
   if(old&&DA){old.al=prevM(DA);delete old.tot;S.ext.push(x)}else if(old)S.ext[S.ext.indexOf(old)]=x;else S.ext.push(x);
   const c=curM(),m=extAtt(x,c)?c:ogni==='mese'&&dal<S.inizio?S.inizio:dal;RP=m;
   const vecchio=old&&DA?{e:old.euro,a:old.al}:null;commit();xVuoto();const r=extDiv(x,m);
@@ -3012,8 +3018,8 @@ $('fx').addEventListener('submit',e=>{e.preventDefault();
   xsay((old?'Modificata':'Salvata')+' «'+nome+'». A '+lab(m)+' '+ME()+' paga '+eu.format(r.tu)+(p==='diviso'&&dal<S.inizio?' (i mesi prima di '+lab(S.inizio)+' non si dividono)':'')+': lo trovi in Home, in «Quanto paga ciascuno».')});
 $('exlist').addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!b)return;const x=S.ext.find(y=>y.id===b.dataset.id);if(!x)return;
   if(b.dataset.xa==='ic'){XICED=XICED===x.id?'':x.id;exRender();const f=$('exlist').querySelector(XICED?'.xicp-li [aria-pressed="true"]':'[data-xa="ic"][data-id="'+x.id+'"]');if(f)f.focus();return}
-  if(b.dataset.xa==='set'){XICED='';x.ic=b.dataset.ic;commit();toast('Icona di «'+x.nome+'»: '+XIC[x.ic][0]+'.');return}
-  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;$('fxt').textContent='Modifica «'+x.nome+'»';xIcSet(xIcK(x),!!x.ic);
+  if(b.dataset.xa==='set'){XICED='';for(const y of S.ext)if(y.nome===x.nome)y.ic=b.dataset.ic;commit();toast('Icona di «'+x.nome+'»: '+XIC[x.ic][0]+'.');return}
+  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;$('fxt').textContent='Modifica «'+xNm(x)+'»';$('x-nota').value=x.nota||'';xIcSet(xIcK(x),!!x.ic);
     {const c=curM(),rip=x.ogni==='mese'&&!x.tot;$('x-modw').hidden=!rip;if(rip){const st=x.dal<c;document.querySelector('[name="x-mod"][value="'+(st?'da':'tutto')+'"]').checked=true;$('x-da').value=st?c:nextM(x.dal)}}$('x-eur').value=x.euro.toFixed(2).replace('.',',');xSetPer(extPer(x));$('x-dal').value=x.dal;$('x-al').value=x.al||'';$('x-chi').value=x.chi;$('x-paga').value=x.paga||'';xOpts();for(const i of $('x-ps').querySelectorAll('input'))i.checked=(x.ps||[]).includes(i.value);xOgni();xsay('');
     $('fx').querySelector('button[type="submit"]').textContent='Salva modifiche';$('x-annulla').hidden=false;$('fxd').open=true;$('x-nome').focus();return}
   const prev=JSON.parse(JSON.stringify(S.ext));S.ext=S.ext.filter(y=>y!==x);if($('fx').dataset.k===x.id)xVuoto();commit();toast('Tolta «'+x.nome+'».',()=>{S.ext=prev;commit()})});
@@ -3058,18 +3064,23 @@ function agRender(){if(!$('agcase'))return;const ult=o=>{const k=Object.keys(o).
   const aq=Object.values(S.acqua).map(b=>b.a).sort().pop(),nx=(S.ext||[]).length,tile=(a,i,t,x,cl)=>'<button type="button" class="pfk'+(cl?' '+cl:'')+'" '+a+'>'+ico(i,'k')+'<b>'+esc(t)+'</b><small>'+esc(x)+'</small></button>';
   const T=[['ag-gas','gas','Gas',ult(S.bills)],['ag-luce','luce','Luce',ult(S.luce)],['ag-acqua','acqua','Acqua',aq?'Ultima: '+lab(aq.slice(0,7)):'Nessuna ancora'],
   ];
-  // le spese che si ripetono ogni mese e sono ancora attive hanno il loro riquadro; le altre stanno in «Altre spese»
-  const cm=curM(),XR=[];for(const x of S.ext.filter(x=>x.ogni==='mese'&&(!x.al||x.al>=cm)).sort((a,b)=>a.dal<b.dal?-1:1)){const i=XR.findIndex(y=>y.nome===x.nome);if(i<0)XR.push(x);else if(x.dal<=cm)XR[i]=x}
+  // una voce per riquadro (Internet, Veicolo…): quelle in corso e quelle usate nell'ultimo anno; le altre stanno in «Altre spese»
+  const cm=curM(),VO={};let lim=cm;for(let i=0;i<11;i++)lim=prevM(lim);
+  for(const x of S.ext){const v=VO[x.nome]=VO[x.nome]||{nome:x.nome,n:0,att:null,rep:null,ult:''};v.n++;const fine=x.ogni==='mese'?(!x.al||x.al>=cm?cm:x.al):x.dal;if(fine>v.ult)v.ult=fine;
+    if(x.ogni==='mese'&&(!x.al||x.al>=cm)&&x.dal<=cm&&(!v.att||x.dal>v.att.dal))v.att=x;if(!v.rep||x.dal>v.rep.dal)v.rep=x}
+  const XR=Object.values(VO).filter(v=>v.att||v.ult>=lim).sort((a,b)=>(!!b.att-!!a.att)||(a.ult<b.ult?1:a.ult>b.ult?-1:0)).slice(0,8);
   const xs=x=>{const p=extPer(x),E=eu.format(x.euro);return p==='una'?E+' · '+lab(x.dal):p==='sempre'?E+' al mese':p==='periodo'?E+' al mese fino a '+lab(x.al):E+' in tutto'};
   $('agcase').innerHTML=T.map(([k,i,t,x])=>tile('data-p="'+k+'"',i,t,x)).join('')
-    +XR.map(x=>'<button type="button" class="pfk" data-p="ag-altre" data-x="'+esc(x.id)+'">'+xIcSvg(xIcK(x))+'<b>'+esc(x.nome)+'</b><small>'+esc(xs(x))+'</small></button>').join('')
-    +tile('data-p="ag-altre" data-nx="1"','boll','Altre spese',nx?'Tutte le spese ('+nx+') · aggiungine una':'Spesa comune, condominio… o una nuova')
+    +XR.map(v=>{const x=v.att||v.rep;return '<button type="button" class="pfk" data-p="ag-altre" data-v="'+esc(v.nome)+'"'+(v.att?' data-att="1"':'')+'>'+xIcSvg(xIcK(x))+'<b>'+esc(v.nome)+'</b><small>'+esc(v.att?xs(v.att):v.n>1?v.n+' spese · ultima '+lab(v.rep.dal):xs(x))+'</small></button>'}).join('')
+    +tile('data-p="ag-altre" data-nx="1"','boll','Altre spese',nx?'Una voce nuova, o tutte le spese ('+nx+')':'Internet, veicolo, condominio…')
   // persone: i giorni di chi c'è solo a volte, chi vive in casa, una persona nuova
   const coi=COI();
   $('agpers').innerHTML=ospiti().map(q=>tile('data-p="ag-perm" data-o="'+esc(q.id)+'"','cal','Giorni di '+xb(q.nome),'Quanti giorni c\'è, mese per mese')).join('')
     +tile('data-p="imp-case" data-nuova="1"','piu','Nuova persona',coi?'Un coinquilino che arriva':'Chi arriva o viene a volte','nuova')}
-$('agcase').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;pgVai(b.dataset.p,true);
-  if(b.dataset.x){const ed=$('exlist').querySelector('[data-xa="ed"][data-id="'+b.dataset.x+'"]');if(ed){ed.click();document.activeElement.blur();$('fx').scrollIntoView({block:'start'})}}
+$('agcase').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=b.dataset.v;
+  if(v!=null||b.dataset.nx){XV=v||'';exRender()}
+  pgVai(b.dataset.p,true);
+  if(v!=null){$('pgtit').textContent=v;xApri(null);$('x-nome').value=v;const r=S.ext.filter(x=>x.nome===v).pop();if(r)xIcSet(xIcK(r),!!r.ic);$('fxt').textContent='Aggiungi a «'+v+'»';$('fxd').open=!b.dataset.att;document.activeElement.blur()}
   else if(b.dataset.nx){xApri(null);document.activeElement.blur()}});
 $('agpers').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;
   if(b.dataset.p==='ag-perm'){OSP=b.dataset.o;Y.fr=null;render();return pgVai('ag-perm',true)}
@@ -3109,7 +3120,7 @@ const tabDi=el=>el&&el.closest?el.closest('section.band[data-tab]')?.dataset.tab
 let PG='',PGNEXT=null;
 const PGT={'ag-gas':'Gas','ag-luce':'Luce','ag-gl':'Gas e luce','ag-acqua':'Acqua','ag-altre':'Altre spese','imp-modo':'Cosa vuoi fare','imp-boll':'Bollette e spese','imp-div':'Come dividere','imp-case':'Case e persone','imp-paga':'Chi paga le bollette','imp-clima':'Città e clima','imp-sp':'Spostare consumi',imp:'Modifica configurazione',case:'Le tue case',privacy:'Privacy',acc:'Account e accesso',copia:'Copia dei dati',conto:'Come fa il conto',rif:'Bollette di riferimento'};
 const pgDi=el=>el&&el.closest&&el.closest('[data-pgx]')?el.closest('[data-pgx]').dataset.pgx.split(' ')[0]:'';
-const pgVai=(p,push)=>{if(!TEL.matches)p='';const B=document.body,cambia=p!==PG;
+const pgVai=(p,push)=>{if(!TEL.matches)p='';if(p!=='ag-altre'&&XV){XV='';exRender()}const B=document.body,cambia=p!==PG;
   const ag=p.startsWith('ag-');if(p)(ag?$('aggh'):$('profilo')).after($('pgbar'));
   if(p&&push&&cambia)history.pushState({tab:ag?'aggiungi':'altro',pg:p},'');
   PG=p;if(p)B.dataset.pg=p;else delete B.dataset.pg;
