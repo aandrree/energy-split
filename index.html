@@ -495,7 +495,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <div class="pfcase" id="agcase"></div>
   <div id="agpw">
   <h3 class="pfh">Persone</h3>
-  <p class="sub agsub">Chi vive in casa, chi arriva e i giorni degli ospiti.</p>
+  <p class="sub agsub">Chi arriva e i giorni degli ospiti.</p>
   <div class="pfcase" id="agpers"></div>
   </div>
 </div></section>
@@ -3047,9 +3047,8 @@ function agRender(){if(!$('agcase'))return;const ult=o=>{const k=Object.keys(o).
     ['ag-altre','boll','Altre spese',nx?nx+(nx>1?' spese':' spesa'):'Internet, rifiuti, condominio…']];
   $('agcase').innerHTML=T.map(([k,i,t,x])=>tile('data-p="'+k+'"',i,t,x)).join('');
   // persone: i giorni di chi c'è solo a volte, chi vive in casa, una persona nuova
-  const coi=COI(),nomi=coi?[ME(),...S.osp.map(q=>q.nome)].filter(Boolean):[S.cfg.casaA,S.cfg.casaT,...CX().map(h=>h.nome)];
+  const coi=COI();
   $('agpers').innerHTML=ospiti().map(q=>tile('data-p="ag-perm" data-o="'+esc(q.id)+'"','cal','Giorni di '+xb(q.nome),'Quanti giorni c\'è, mese per mese')).join('')
-    +tile('data-p="imp-case"','pers',coi?'Chi vive in casa':'Case e persone',elenco(nomi))
     +tile('data-p="imp-case" data-nuova="1"','piu','Nuova persona',coi?'Un coinquilino che arriva':'Chi arriva o viene a volte','nuova')}
 $('agcase').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)pgVai(b.dataset.p,true)});
 $('agpers').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;
