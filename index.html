@@ -97,7 +97,28 @@ section[id],#riep,#stima{scroll-margin-top:58px}
 .lst select,#fpers select,.fpx select,select.sel{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;max-width:100%}
 .lst .it .x{margin-left:auto}
 .lst .it.on{border-color:var(--ink)}.casachip{margin:-4px 0 12px}.casachip a{color:inherit;font-weight:700}
-@media(max-width:600px){#ca-list .it .nm{flex:1 1 100%}}.lst .it .pd{display:flex;gap:8px;flex:1 1 100%}.lst .it .pd label{flex:1 1 0;min-width:0}.lst .it .pd input,.lst .it .pd select{flex:1;min-width:0;width:100%}.lst .it .pd .ps{flex:none;padding:6px 10px;font-size:14px}.lst .it .cr{font-size:14px;flex:1 1 160px}
+@media(max-width:600px){#ca-list .it .nm{flex:1 1 100%}}
+#guida{border:0;padding:0;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+#guida::backdrop{background:rgba(10,14,18,.55)}
+#guida .gw{padding:22px 24px 24px;display:flex;flex-direction:column;gap:6px}
+#guida .gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sl);min-height:28px}
+#guida .gx{border:0;background:none;color:var(--sl);font-size:15px;padding:6px 8px;min-height:0;cursor:pointer;text-decoration:underline}
+#guida h2{margin:4px 0 6px;font-size:clamp(22px,5vw,28px)}
+#guida h3{margin:16px 0 6px;font-size:16px}
+#guida .opz{margin-top:6px}
+#guida .gnum{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+#guida .gnum button{min-width:56px;font-size:18px}
+#guida .gnum button.on,#guida .gsel.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#guida .gin{display:grid;gap:8px;margin-top:6px}
+#guida .gin input,#guida .gin select{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+#guida .grow{display:flex;gap:8px;align-items:center}
+#guida .grow input{flex:1 1 0;min-width:0}#guida .grow select{flex:none;width:auto}#guida h2:focus{outline:none}
+#guida .grow .pc{width:90px;flex:none}
+#guida .gbt{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap}
+#guida .gbt .sp{flex:1}
+#guida .gmsg{color:light-dark(#9f1239,#fda4af);min-height:1.2em;font-size:15px}
+#guida ul.gfin{margin:6px 0 0;padding-left:20px;line-height:1.6}
+@media(max-width:600px){#guida{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}#guida .gw{padding:18px 16px 24px;min-height:100%}}.lst .it .pd{display:flex;gap:8px;flex:1 1 100%}.lst .it .pd label{flex:1 1 0;min-width:0}.lst .it .pd input,.lst .it .pd select{flex:1;min-width:0;width:100%}.lst .it .pd .ps{flex:none;padding:6px 10px;font-size:14px}.lst .it .cr{font-size:14px;flex:1 1 160px}
 .ospsel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.ospsel:empty{display:none}
 .ospsel button.on{background:var(--y);color:#101418;border-color:var(--y)}
 body.no-osp #permanenza{display:none!important}
@@ -525,8 +546,12 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <div class="scroll"><table class="stack" id="sto"></table></div>
 </div></section>
 
+<dialog id="guida" aria-label="Configurazione guidata"><div class="gw" id="gw"></div></dialog>
+
 <section class="band" id="impost"><div class="wrap">
   <details class="conto" id="aggiuntive"><summary>Impostazioni<small>Cosa usi, come dividi, chi vive in ogni appartamento e chi paga.</small></summary>
+    <div class="btns" style="margin-top:16px"><button type="button" class="g" id="c-guida">Configurazione guidata</button></div>
+    <p class="sub" style="margin-top:4px">Rispondi a poche domande e l'app imposta tutto da sola. Qui sotto puoi cambiare ogni cosa anche a mano.</p>
     <h3 style="margin-top:18px">Cosa vuoi fare</h3>
     <div class="opz opm" role="radiogroup" aria-label="Cosa vuoi fare">
       <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette con un'altra persona o famiglia<small>Adesso con <span data-n="al">Famiglia 1</span>: il nome lo cambi in «Case e persone».</small></span></label>
@@ -945,6 +970,7 @@ const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typ
   for(const k of ['nA','ioN'])if(Number.isInteger(+c[k])&&+c[k]>=1&&+c[k]<=20&&c[k]!==''&&c[k]!=null)o[k]=+c[k];for(const k of ['io','al'])if(c[k+'Tipo']==='giorni')o[k+'Tipo']='giorni';for(const k of ['ioDal','ioAl','alDal','alAl'])if(okM(c[k]))o[k]=c[k];for(const k of ['io','al'])if(o[k+'Dal']&&o[k+'Al']&&o[k+'Al']<o[k+'Dal'])o[k+'Al']='';if(Array.isArray(c.case)){const ids=new Set();for(const h of c.case){if(!h||typeof h!=='object'||!/^c[0-9a-z]{1,8}$/.test(h.id)||ids.has(h.id))continue;const nome=typeof h.nome==='string'&&h.nome.trim()?h.nome.trim().replace(/\s+/g,' ').slice(0,40):'';if(!nome)continue;const pc=Number.isFinite(+h.perc)&&+h.perc>=0&&+h.perc<=100?Math.round(+h.perc*10)/10:0;ids.add(h.id);o.case.push({id:h.id,nome,perc:pc});if(o.case.length>=6)break}const sx=o.case.reduce((a,h)=>a+h.perc,0);if(sx>100)for(const h of o.case)h.perc=0;else if(o.perc+sx>100)o.perc=Math.round((100-sx)*10)/10}if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);if(typeof c.io==='string'&&c.io.trim())o.io=c.io.trim().replace(/\s+/g,' ').slice(0,40);
   // una volta sola: i vecchi nomi preimpostati delle case diventano Appartamento 1 e 2
   if(!(c.nv>=3)){if(o.casaA==='la casa su'||o.casaA==="l'appartamento 1")o.casaA='Appartamento 1';if(o.casaT==='la casa giù'||o.casaT==="l'appartamento 2")o.casaT='Appartamento 2'}
+  if(c.guida)o.guida=1;
   return o};
 // pagamenti delle altre persone: {mese:{id:{d,e}}}
 const pagXClean=a=>{const o={};if(a&&typeof a==='object')for(const [m,v] of Object.entries(a)){if(!okM(m)||!v||typeof v!=='object')continue;const w={};
@@ -2212,7 +2238,7 @@ $('ca-nf').addEventListener('submit',async e=>{e.preventDefault();const n=$('ca-
   if(!await caSalva())return;caSay('Creo «'+n+'»…');
   const prev={fid:GH.fid,owner:GH.owner,casa:GH.casa,sha:GH.sha,sig:GH.sig,mio:GH.mio},prevS=prima();
   try{Object.assign(S,clean({}));sel=null;completa();Object.assign(GH,{fid:'',owner:'',casa:n,sha:'',mio:1});GS.checked=true;await gdPush();save();render();
-    CANEW=false;SHL=[];caSay('');shSay('');toast('Creata «'+n+'»: ora inserisci le sue bollette.');caList()}
+    CANEW=false;SHL=[];caSay('');shSay('');toast('Creata «'+n+'».');caList();guidaApri(false)}
   catch(x){Object.assign(S,clean(prevS));Object.assign(GH,prev);sel=null;completa();save();ghMeta();render();caErr(x,'Non riesco a creare la casa')}});
 // condividere la casa aperta
 $('gdshf').addEventListener('submit',async e=>{e.preventDefault();const m=$('gdsh-mail').value.trim().toLowerCase();
@@ -2249,7 +2275,7 @@ const gdAccedi=async()=>{const msg=t=>{$('ghmsg').textContent=t};let r;
   const prev={...GH};for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,{kind:'gd',email:u.emailAddress,nome:u.displayName||'',fid:'',owner:'',sha:'',sig:'',at:''});gdTokSet(r);
   GS.stato='attesa';await ghSync({check:true});
   if(GS.stato==='err'||GS.stato==='offline'){const t=GS.stato==='offline'?'Non riesco a raggiungere Google: controlla la connessione.':'Non riesco a collegarmi: '+GS.err+'.';for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,prev);ghMeta();GS.stato=ghOn()?'ok':'no';render();msg(t);return}
-  ghMeta();ascolta();shList();caList();msg(GS.stato==='conflitto'?'Collegato. Su Google Drive c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Accesso fatto: da ora si salva tutto su Google Drive.')};
+  ghMeta();ascolta();shList();caList();msg(GS.stato==='conflitto'?'Collegato. Su Google Drive c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Accesso fatto: da ora si salva tutto su Google Drive.');if(guidaServe())setTimeout(()=>guidaApri(false),900)};
 const gdRicollega=async()=>{try{gdTokSet(await gTok('',GH.email));ghMeta();GS.stato='attesa';render();await ghSync({check:true});shList();caList()}catch(e){$('ghmsg').textContent='Non riesco a ricollegare Google: '+e.message+'.'}};
 // uscire: i dati restano online, da questo dispositivo si cancella tutto (accesso, bollette, persone, PDF letti)
 const ghScollega=async()=>{if(!confirm('Uscire da questo dispositivo?\n\nI dati restano online'+(isGD()?' su Google Drive':' su GitHub')+'. Da qui si cancellano l\'accesso e tutti i dati: bollette, persone e PDF letti. Per rivederli rientra'+(isGD()?' con Google.':' con la chiave.')))return;
@@ -2504,7 +2530,124 @@ $('gdin').addEventListener('click',gdAccedi);$('gdre').addEventListener('click',
 if(!ghOn()||isGD())gisLoad().catch(()=>{});
 if(isGD()&&ghOn())setTimeout(()=>{if(GS.stato!=='reauth'){shList();caList()}},3000);
 $('ghoff').addEventListener('click',ghScollega);
+// ---- configurazione guidata: poche domande al primo avvio e quando nasce una casa nuova ----
+const guidaServe=()=>!S.cfg.guida&&!Object.keys(S.bills).length&&!Object.keys(S.luce).length&&!Object.keys(S.acqua||{}).length;
+let W=null,GCIT=[];
+const gN=i=>(W.nomi[i]||'').trim()||'Appartamento '+(i+1);
+const gStima=()=>W.nc===2&&W.prima===true;
+const gA=()=>gStima()?W.giaA:0;
+const gPassi=()=>{const p=W.intro?['intro']:[];p.push('modo','bollette');if(W.modo==='raccolta')return [...p,'fine'];
+  p.push('case','nomi');if(W.nc===2)p.push('prima');if(!gStima())p.push('perc');p.push('mese','persone','paga','fine');return p};
+const gPari=n=>{const b=Math.floor(1000/n)/10,a=Array(n).fill(b);a[n-1]=Math.round((100-b*(n-1))*10)/10;return a};
+const guidaDa=()=>{const c=S.cfg,hx=c.metodo==='perc'?c.case:[],pr=p=>({id:p.id,nome:p.nome,n:p.n||1});
+  const w={p:'',modo:c.modo,gas:c.gas,luce:c.luce,acqua:c.acqua,nc:2+hx.length,nomi:[c.casaA,c.casaT,...hx.map(h=>h.nome)],ids:[null,null,...hx.map(h=>h.id)],
+    prima:c.metodo==='stima',giaA:0,inizio:okM(S.inizio)?S.inizio:ymd(new Date()).slice(0,7),
+    perc:[Math.round((100-c.perc-hx.reduce((a,h)=>a+h.perc,0))*10)/10,c.perc,...hx.map(h=>h.perc)],citta:c.citta,
+    pers:[[{id:'al',nome:c.al,n:c.nA||1}],[{id:'tu',nome:c.io,n:c.ioN||1},...S.osp.filter(p=>!p.casa&&p.tipo==='fisso').map(pr)],...hx.map(h=>S.osp.filter(p=>p.casa===h.id&&p.tipo==='fisso').map(pr))],resp:null};
+  const r=RESP();if(r==='ognuno')w.resp='ognuno';else w.pers.forEach((L,i)=>L.forEach((p,j)=>{if(p.id===r)w.resp=i+','+j}));
+  return w};
+// casa ancora da impostare: nomi vuoti, così si scrivono i propri
+const gVuota=w=>{Object.assign(w,{nuova:true,nomi:['',''],prima:null,resp:null,pers:[[{id:'al',nome:'',n:1}],[{id:'tu',nome:'',n:1}]]});return w};
+const gNc=n=>{n=Math.max(2,Math.min(8,n));while(W.nomi.length<n){W.nomi.push('');W.ids.push(null);W.pers.push([{nome:'',n:1}])}
+  W.nomi.length=n;W.ids.length=n;W.pers.length=n;W.nc=n;W.perc=gPari(n);if(n>2)W.prima=false;
+  if(W.resp&&W.resp!=='ognuno'&&+W.resp.split(',')[0]>=n)W.resp=null};
+const gSum=()=>Math.round(W.perc.reduce((a,v)=>a+(+v||0),0)*10)/10;
+const gOpt=n=>Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===n?' selected':''}>${i+1} ${i?'persone':'persona'}</option>`).join('');
+const gBody=()=>{const p=W.p;
+  if(p==='intro')return `<h2>Benvenuto in Energy Split</h2><p class="sub">Rispondi a qualche domanda e l'app si imposta da sola. Ci vuole un minuto, e dopo puoi cambiare tutto in Impostazioni.</p>
+    <div class="btns" style="margin-top:14px"><button type="button" data-g="avanti">Inizia</button><button type="button" class="g" data-g="login">Ho già i dati su Google</button></div>`;
+  if(p==='modo')return `<h2>Cosa vuoi fare?</h2><div class="opz opm">
+    <label><input type="radio" name="g-modo" data-w="modo" value="dividi"${W.modo!=='raccolta'?' checked':''}> <span>Dividere le bollette tra più case<small>Per esempio due appartamenti con un solo contatore, o più famiglie che dividono le spese.</small></span></label>
+    <label><input type="radio" name="g-modo" data-w="modo" value="raccolta"${W.modo==='raccolta'?' checked':''}> <span>Solo tenere in ordine le mie bollette<small>Nessuna divisione: raccogli le bollette e vedi le statistiche.</small></span></label></div>`;
+  if(p==='bollette')return `<h2>Quali bollette?</h2><p class="sub">Scegli quelle che vuoi inserire nell'app.</p><div class="opz opr">
+    ${['gas','luce','acqua'].map(k=>`<label><input type="checkbox" data-w="${k}"${W[k]?' checked':''}> <span>${k[0].toUpperCase()+k.slice(1)}</span></label>`).join('')}</div>`;
+  if(p==='case')return `<h2>Quante case dividono le bollette?</h2><p class="sub">Una casa può essere un appartamento, una famiglia o una persona che paga la sua parte.</p>
+    <div class="gnum">${[2,3,4,5,6].map(n=>`<button type="button" class="g${W.nc===n?' on':''}" data-g="nc" data-v="${n}" aria-pressed="${W.nc===n}">${n}</button>`).join('')}</div>`;
+  if(p==='nomi')return `<h2>Come si chiamano le case?</h2><p class="sub">Scrivili come li diresti in una frase, per esempio «la casa sopra» o «Appartamento 2».</p>
+    <div class="gin">${W.nomi.map((v,i)=>`<input data-nome="${i}" value="${esc(v)}" maxlength="40" autocomplete="off" placeholder="Appartamento ${i+1}" aria-label="Nome della casa ${i+1}">`).join('')}</div>`;
+  if(p==='prima')return `<h2>Avete le bollette di prima, quando c'era una casa sola?</h2>
+    <p class="sub">Con le bollette di almeno un anno di quando il contatore era di una casa sola, l'app impara quanto consuma quella casa e ogni mese stima la sua parte. Senza, si divide con una percentuale fissa.</p>
+    <div class="opz opm"><label><input type="radio" name="g-pr" data-w="prima" value="1"${W.prima===true?' checked':''}> <span>Sì, le abbiamo<small>Stima dai consumi passati.</small></span></label>
+    <label><input type="radio" name="g-pr" data-w="prima" value="0"${W.prima===false?' checked':''}> <span>No<small>Percentuale fissa: decidete voi quanto paga ogni casa.</small></span></label></div>
+    ${W.prima===true?`<h3>Quale casa c'era già?</h3><p class="sub">Le bollette di prima sono sue.</p><div class="opz opm">${[0,1].map(i=>`<label><input type="radio" name="g-gia" data-w="giaA" value="${i}"${W.giaA===i?' checked':''}> <span>${esc(gN(i))}</span></label>`).join('')}</div>`:''}`;
+  if(p==='perc')return `<h2>Quanto paga ogni casa?</h2><p class="sub">In percentuale: il totale deve fare 100.</p>
+    <div class="gin">${W.nomi.map((v,i)=>`<label class="grow"><span style="flex:1">${esc(gN(i))}</span><input class="pc" data-pc="${i}" inputmode="decimal" value="${esc(String(W.perc[i]))}" aria-label="Percentuale di ${esc(gN(i))}"> %</label>`).join('')}</div>
+    <p class="sub" id="g-sum" style="margin-top:8px">Totale: ${String(gSum()).replace('.',',')}%</p>`;
+  if(p==='mese')return `<h2>Da quale mese dividete?</h2><p class="sub">Il primo mese da dividere.${gStima()?' Le bollette di prima restano tutte di «'+esc(gN(gA()))+'».':''}</p>
+    <div class="gin"><input type="month" data-w="inizio" value="${esc(W.inizio)}" aria-label="Primo mese da dividere"></div>
+    ${gStima()?`<h3>Città</h3><p class="sub">Il gas dipende dal freddo: l'app usa le temperature di questa città. Adesso: <b>${esc(W.citta.n)}</b>.</p>
+    <div class="grow"><input id="g-cq" autocomplete="off" placeholder="Cerca un comune" aria-label="Cerca un comune"><button type="button" class="g" data-g="citq">Cerca</button></div>
+    <div class="gnum" id="g-cr">${GCIT.map((x,i)=>`<button type="button" class="g" data-g="cit" data-v="${i}">${esc(x.name+(x.admin2&&x.admin2!==x.name?' ('+x.admin2+')':x.admin1?' ('+x.admin1+')':''))}</button>`).join('')}</div>`:''}`;
+  if(p==='persone'){const a=gA();return `<h2>Chi vive in ogni casa?</h2><p class="sub">Per ogni nome scegli quante persone sono. Chi passa solo ogni tanto lo aggiungi dopo in Impostazioni, come «a giorni».</p>
+    ${W.pers.map((L,i)=>`<h3>${esc(gN(i))}</h3>${i===a?'<p class="sub">Un nome solo, anche quello di una famiglia.</p>':''}<div class="gin">${(i===a?L.slice(0,1):L).map((q,j)=>`<div class="grow"><input data-pn="${i},${j}" value="${esc(q.nome||'')}" maxlength="40" autocomplete="off" placeholder="${i===a?'Famiglia '+(i+1):'Persona '+(j+1)}" aria-label="Nome"><select data-pq="${i},${j}" aria-label="Quante persone">${gOpt(q.n||1)}</select>${j?`<button type="button" class="g" data-g="pdel" data-v="${i},${j}" aria-label="Togli">✕</button>`:''}</div>`).join('')}</div>${i===a?'':`<div class="btns" style="margin-top:6px"><button type="button" class="g" data-g="padd" data-v="${i}">Aggiungi un nome</button></div>`}`).join('')}`}
+  if(p==='paga'){const a=gA(),op=[];W.pers.forEach((L,i)=>(i===a?L.slice(0,1):L).forEach((q,j)=>op.push([i+','+j,(q.nome||'').trim()||(i===a?'Famiglia '+(i+1):'Persona '+(j+1)),gN(i)])));
+    return `<h2>Chi paga le bollette al fornitore?</h2><p class="sub">Se paga una persona, l'app dice agli altri quanto darle.</p><div class="opz opm">
+    ${op.map(([k,n,h])=>`<label><input type="radio" name="g-resp" data-w="resp" value="${k}"${W.resp===k?' checked':''}> <span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}
+    <label><input type="radio" name="g-resp" data-w="resp" value="ognuno"${W.resp==='ognuno'?' checked':''}> <span>Ognuno paga la sua parte<small>Ciascuno paga direttamente il fornitore.</small></span></label></div>`}
+  if(p==='fine'){const L=W.modo==='raccolta'?['Solo raccolta delle bollette, senza divisione.']:[W.nc+' case: '+W.nomi.map((v,i)=>gN(i)).join(', ')+'.',gStima()?'Stima dai consumi passati: le bollette di prima sono di «'+gN(gA())+'».':'Percentuale fissa: '+W.nomi.map((v,i)=>gN(i)+' '+String(W.perc[i]).replace('.',',')+'%').join(', ')+'.','Si divide da '+lab(W.inizio)+'.'];
+    return `<h2>Tutto pronto</h2><ul class="gfin">${L.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul><p class="sub" style="margin-top:10px">Ora inserisci le bollette: con il PDF oppure a mano. Tutto si cambia quando vuoi in Impostazioni.</p>
+    <div class="btns" style="margin-top:14px"><button type="button" data-g="bollette">Inserisci le bollette</button><button type="button" class="g" data-g="chiudi">Chiudi</button></div>`}
+  return ''};
+const gRender=(msg='')=>{const P=gPassi();if(!P.includes(W.p))W.p=P[0];const q=P.filter(x=>x!=='intro'&&x!=='fine'),k=q.indexOf(W.p);
+  $('gw').innerHTML=`<div class="gtop"><span>${k>=0?'Domanda '+(k+1)+' di '+q.length:''}</span>${W.p!=='fine'?`<button type="button" class="gx" data-g="salta">${W.intro?'Salta':'Chiudi'}</button>`:''}</div>${gBody()}
+    <div class="gmsg" id="g-msg" aria-live="polite">${esc(msg)}</div>${W.p==='intro'||W.p==='fine'?'':`<div class="gbt">${P.indexOf(W.p)>0&&P[P.indexOf(W.p)-1]!=='intro'?'<button type="button" class="g" data-g="indietro">Indietro</button>':''}<span class="sp"></span><button type="button" data-g="avanti">${P[P.indexOf(W.p)+1]==='fine'?'Fatto':'Avanti'}</button></div>`}`;
+  const f=$('gw').querySelector('h2');if(f){f.tabIndex=-1;f.focus({preventScroll:true})}$('gw').scrollTop=0;$('guida').scrollTop=0};
+const gOk=()=>{const p=W.p;
+  if(p==='bollette'&&!W.gas&&!W.luce)return 'Scegli almeno gas o luce.';
+  if(p==='prima'&&W.prima==null)return 'Scegli sì o no.';
+  if(p==='perc'){if(W.perc.some(v=>!Number.isFinite(+v)||+v<0))return 'Scrivi un numero per ogni casa.';if(Math.abs(gSum()-100)>0.05)return 'Il totale deve fare 100%: adesso fa '+String(gSum()).replace('.',',')+'%.'}
+  if(p==='mese'&&!okM(W.inizio))return 'Scegli il mese.';
+  if(p==='paga'&&!W.resp)return 'Scegli chi paga.';
+  return ''};
+// alla fine: le risposte diventano le impostazioni della casa
+const guidaApplica=()=>{const w=W,c=JSON.parse(JSON.stringify(S.cfg));Object.assign(c,{guida:1,modo:w.modo,gas:!!w.gas,luce:!!w.luce,acqua:!!w.acqua});
+  if(w.modo==='raccolta'){S.cfg=cfgClean(c);commit();return}
+  const st=gStima(),a=gA(),ord=[a,...[...Array(w.nc).keys()].filter(i=>i!==a)];
+  const ids=new Set(S.osp.map(p=>p.id)),nid=()=>{let i;do i='p'+Math.random().toString(36).slice(2,8);while(ids.has(i));ids.add(i);return i};
+  c.metodo=st?'stima':'perc';c.casaA=gN(ord[0]);c.casaT=gN(ord[1]);
+  c.case=ord.slice(2).map(i=>({id:w.ids[i]||'c'+Math.random().toString(36).slice(2,8),nome:gN(i),perc:st?0:+w.perc[i]||0}));
+  if(!st)c.perc=+w.perc[ord[1]]||0;if(st&&w.citta)c.citta=w.citta;
+  const key={},A0=w.pers[ord[0]][0]||{};c.al=(A0.nome||'').trim()||'Famiglia '+(ord[0]+1);c.nA=A0.n||1;key[ord[0]+',0']='al';
+  const T0=w.pers[ord[1]][0]||{};c.io=(T0.nome||'').trim()||'Persona 1';c.ioN=T0.n||1;key[ord[1]+',0']='tu';
+  const vecchi=Object.fromEntries(S.osp.map(p=>[p.id,p])),osp=w.nuova?[]:S.osp.filter(p=>p.tipo==='giorni'&&(!p.casa||c.case.some(h=>h.id===p.casa)));
+  ord.slice(1).forEach((i,k)=>{const casa=k?c.case[k-1].id:null;w.pers[i].forEach((q,j)=>{if(!k&&!j)return;const nome=(q.nome||'').trim()||(j?'':'Persona 1');if(!nome)return;
+    const v=q.id&&vecchi[q.id]&&vecchi[q.id].tipo==='fisso'?vecchi[q.id]:null,id=v?q.id:nid();key[i+','+j]=id;
+    const o={id,nome,tipo:'fisso',n:q.n||1};if(v&&v.dal)o.dal=v.dal;if(v&&v.al)o.al=v.al;if(casa)o.casa=casa;osp.push(o)})});
+  c.resp=w.resp==='ognuno'?'ognuno':key[w.resp]||'al';
+  S.cfg=cfgClean(c);S.osp=ospClean(osp,S.cfg);S.inizio=w.inizio;sel=null;commit()};
+const guidaChiudi=()=>{const d=$('guida');if(d.open){if(d.close)d.close();else d.removeAttribute('open')}};
+const guidaApri=intro=>{W=guidaDa();if(guidaServe())gVuota(W);W.intro=!!intro;W.p='';GCIT=[];gRender();const d=$('guida');if(!d.open){if(d.showModal)d.showModal();else d.setAttribute('open','')}const h=$('gw').querySelector('h2');if(h)h.focus({preventScroll:true})};
+// chiusa senza finire: la prima volta non si ripropone
+const guidaSegna=()=>{if(W&&W.p!=='fine'&&!S.cfg.guida&&guidaServe()){S.cfg.guida=1;commit()}};
+$('guida').addEventListener('close',guidaSegna);$('guida').addEventListener('cancel',guidaSegna);
+$('c-guida').addEventListener('click',()=>guidaApri(false));
+$('gw').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.nome!=null)W.nomi[+d.nome]=t.value;
+  else if(d.pc!=null){W.perc[+d.pc]=String(t.value).replace(',','.');const x=$('g-sum');if(x)x.textContent='Totale: '+String(gSum()).replace('.',',')+'%'}
+  else if(d.pn!=null){const [i,j]=d.pn.split(',').map(Number);W.pers[i][j].nome=t.value}
+  else if(d.w==='inizio')W.inizio=t.value});
+$('gw').addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.pq!=null){const [i,j]=d.pq.split(',').map(Number);W.pers[i][j].n=+t.value;return}
+  if(d.w==='modo')W.modo=t.value;else if(['gas','luce','acqua'].includes(d.w))W[d.w]=t.checked;
+  else if(d.w==='prima'){W.prima=t.value==='1';gRender();return}else if(d.w==='giaA'){W.giaA=+t.value;return}
+  else if(d.w==='resp')W.resp=t.value;else if(d.w==='inizio')W.inizio=t.value});
+$('gw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='g-cq'){e.preventDefault();$('gw').querySelector('[data-g="citq"]').click()}});
+$('gw').addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,P=gPassi(),k=P.indexOf(W.p);
+  if(g==='avanti'){const m=gOk();if(m)return gRender(m);if(P[k+1]==='fine')guidaApplica();W.p=P[k+1];return gRender()}
+  if(g==='indietro'){W.p=P[Math.max(0,k-1)];return gRender()}
+  if(g==='salta'||g==='chiudi'){guidaSegna();return guidaChiudi()}
+  if(g==='login'){guidaChiudi();const a=document.createElement('a');a.href='#login';document.body.appendChild(a);a.click();a.remove();return}
+  if(g==='bollette'){guidaChiudi();const a=document.createElement('a');a.href='#pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{$('fb').scrollIntoView({block:'center'})},300);return}
+  if(g==='nc'){gNc(+b.dataset.v);return gRender()}
+  if(g==='padd'){const i=+b.dataset.v;if(W.pers[i].length<8)W.pers[i].push({nome:'',n:1});gRender();const L=$('gw').querySelectorAll(`[data-pn^="${i},"]`);L[L.length-1]?.focus();return}
+  if(g==='pdel'){const [i,j]=b.dataset.v.split(',').map(Number);W.pers[i].splice(j,1);if(W.resp===i+','+j)W.resp=null;return gRender()}
+  if(g==='citq'){const q=$('g-cq').value.trim();if(q.length<2)return gRender('Scrivi almeno due lettere.');
+    try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=it&format=json&name='+encodeURIComponent(q));const d=await r.json();
+      GCIT=(d&&Array.isArray(d.results)?d.results:[]).filter(x=>Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)&&typeof x.name==='string');
+      gRender(GCIT.length?'':'Non trovo «'+q+'»: prova a scriverlo in un altro modo.')}catch(x){gRender('Non riesco a cercare: controlla la connessione.')}return}
+  if(g==='cit'){const x=GCIT[+b.dataset.v];if(x){W.citta={n:x.name,lat:x.latitude,lon:x.longitude};GCIT=[]}return gRender()}});
 if(ghOn())GS.ascolta=1;ghAvvio();
+setTimeout(()=>{if(guidaServe()&&(!ghOn()||GS.stato==='ok'))guidaApri(true)},ghOn()?3500:700);
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
 const SEZ=[...document.querySelectorAll('body>section.band')],TEL=matchMedia('(max-width:820px)');
 const TDI={bollette:'bollette',permanenza:'aggiungi',acqua:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro'};
