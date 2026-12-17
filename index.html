@@ -2569,8 +2569,8 @@ const gBody=()=>{const p=W.p;
     <div class="gnum">${[2,3,4,5,6].map(n=>`<button type="button" class="g${W.nc===n?' on':''}" data-g="nc" data-v="${n}" aria-pressed="${W.nc===n}">${n}</button>`).join('')}</div>`;
   if(p==='nomi')return `<h2>Come si chiamano le case?</h2><p class="sub">Scrivili come li diresti in una frase, per esempio «la casa sopra» o «Appartamento 2».</p>
     <div class="gin">${W.nomi.map((v,i)=>`<input data-nome="${i}" value="${esc(v)}" maxlength="40" autocomplete="off" placeholder="Appartamento ${i+1}" aria-label="Nome della casa ${i+1}">`).join('')}</div>`;
-  if(p==='prima')return `<h2>Avete le bollette di prima, quando c'era una casa sola?</h2>
-    <p class="sub">Con le bollette di almeno un anno di quando il contatore era di una casa sola, l'app impara quanto consuma quella casa e ogni mese stima la sua parte. Senza, si divide con una percentuale fissa.</p>
+  if(p==='prima')return `<h2>Avete le bollette di quando consumava una casa sola?</h2>
+    <p class="sub">Cioè di prima che l'altra casa iniziasse a consumare. Con almeno un anno di queste bollette l'app impara quanto consuma quella casa da sola e ogni mese stima la sua parte. Senza, si divide con una percentuale fissa.</p>
     <div class="opz opm"><label><input type="radio" name="g-pr" data-w="prima" value="1"${W.prima===true?' checked':''}> <span>Sì, le abbiamo<small>Stima dai consumi passati.</small></span></label>
     <label><input type="radio" name="g-pr" data-w="prima" value="0"${W.prima===false?' checked':''}> <span>No<small>Percentuale fissa: decidete voi quanto paga ogni casa.</small></span></label></div>
     ${W.prima===true?`<h3>Quale casa c'era già?</h3><p class="sub">Le bollette di prima sono sue.</p><div class="opz opm">${[0,1].map(i=>`<label><input type="radio" name="g-gia" data-w="giaA" value="${i}"${W.giaA===i?' checked':''}> <span>${esc(gN(i))}</span></label>`).join('')}</div>`:''}`;
