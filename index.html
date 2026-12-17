@@ -96,6 +96,7 @@ section[id],#riep,#stima{scroll-margin-top:58px}
 .lst .it label{font-size:14px;color:var(--sl);display:flex;align-items:center;gap:6px;margin:0}
 .lst select,#fpers select,.fpx select,select.sel{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;max-width:100%}
 .lst .it .x{margin-left:auto}
+.manu{margin-top:10px}.manu>summary{font-size:16px}
 .lst .it.on{border-color:var(--ink)}.casachip{margin:-4px 0 12px}.casachip a{color:inherit;font-weight:700}
 @media(max-width:600px){#ca-list .it .nm{flex:1 1 100%}}
 #guida{border:0;padding:0;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}
@@ -551,10 +552,12 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 <section class="band" id="impost"><div class="wrap">
   <details class="conto" id="aggiuntive"><summary>Impostazioni<small>Cosa usi, come dividi, chi vive in ogni appartamento e chi paga.</small></summary>
     <div class="btns" style="margin-top:16px"><button type="button" class="g" id="c-guida">Configurazione guidata</button></div>
-    <p class="sub" style="margin-top:4px">Rispondi a poche domande e l'app imposta tutto da sola. Qui sotto puoi cambiare ogni cosa anche a mano.</p>
-    <h3 style="margin-top:18px">Cosa vuoi fare</h3>
+    <p class="sub" style="margin-top:4px">Rispondi a poche domande e l'app imposta tutto da sola.</p>
+    <details class="fbd manu" id="manuale"><summary>Modifica a mano</summary>
+    <p class="sub" style="margin-top:2px">Tutte le impostazioni, una per una.</p>
+    <h3 style="margin-top:14px">Cosa vuoi fare</h3>
     <div class="opz opm" role="radiogroup" aria-label="Cosa vuoi fare">
-      <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette con un'altra persona o famiglia<small>Adesso con <span data-n="al">Famiglia 1</span>: il nome lo cambi in «Case e persone».</small></span></label>
+      <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette con un'altra persona o famiglia<small>Adesso con <span data-n="al">Famiglia 1</span>: il nome lo cambi più sotto, in «Case».</small></span></label>
       <label><input type="radio" name="c-modo" value="raccolta"> <span>Solo raccogliere le bollette<small>Nessuna divisione: tieni le bollette in un posto solo e vedi le statistiche.</small></span></label>
     </div>
     <h3 style="margin-top:24px">Bollette che usi</h3>
@@ -614,6 +617,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="btns" style="margin:4px 0 0"><button type="button" class="g" id="c-spadd">Aggiungi una voce</button></div>
     <div class="msg sub" id="cspmsg" aria-live="polite"></div>
     </div>
+    </details>
   </details>
 </div></section>
 
