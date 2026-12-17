@@ -551,16 +551,20 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <p class="sub">Spesa comune, condominio, rifiuti, internet: spese senza consumi da leggere, con l'importo che hanno, anche diverso ogni volta. Si dividono a persona tra chi vive in casa e vanno nel conto del mese, insieme alle bollette.</p>
   <div id="exlist"></div>
   <div class="xpre" id="xpre"><span>Aggiungi:</span><button type="button" class="g sm2" data-pre="spesa">Spesa comune</button><button type="button" class="g sm2" data-pre="internet">Internet</button><button type="button" class="g sm2" data-pre="affitto">Affitto</button><button type="button" class="g sm2" data-pre="tari">Rifiuti (TARI)</button><button type="button" class="g sm2" data-pre="condominio">Condominio</button></div>
-  <details class="conto agg" id="fxd"><summary>Aggiungi una spesa<small>Un mese solo, tutti i mesi o un importo diviso sui mesi.</small></summary>
+  <details class="conto agg" id="fxd"><summary><span id="fxt">Aggiungi una spesa</span><small>Un mese solo, tutti i mesi o un importo diviso sui mesi.</small></summary>
   <form id="fx" novalidate>
+    <fieldset class="xper" id="x-modw" hidden><legend>Cosa vuoi cambiare</legend><div class="opz opm">
+      <label><input type="radio" name="x-mod" value="da" id="x-mda"> <span>Cambia da un mese in poi<small>Per esempio un aumento: i mesi prima restano come erano.</small></span></label>
+      <label><input type="radio" name="x-mod" value="tutto"> <span>Correggi la spesa<small>Se avevi sbagliato a scriverla: vale per tutti i mesi, anche quelli passati.</small></span></label>
+    </div><div class="f" id="x-daw" style="margin-top:8px"><div><label for="x-da">Da che mese cambia</label><input id="x-da" type="month"></div></div></fieldset>
     <div class="f"><div><label for="x-nome">Che spesa è</label><div class="xnm"><button type="button" class="xicb" id="x-icb" aria-label="Cambia l'icona" aria-expanded="false" aria-controls="x-icp"></button><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet"></div>
     <div class="xicp" id="x-icp" hidden></div></div></div>
     <div class="f">
-      <div><label for="x-dal" id="x-dall">Dal</label><input id="x-dal" type="month" required></div>
+      <div id="x-dalw"><label for="x-dal" id="x-dall">Dal</label><input id="x-dal" type="month" required></div>
       <div id="x-alw"><label for="x-al">Al</label><input id="x-al" type="month"></div>
     </div>
     <div class="opz opm xdur">
-      <label><input type="checkbox" id="x-pres"> <span>Ancora adesso (presente)<small>Si conta ogni mese, da «Dal» in poi, finché non la cambi.</small></span></label>
+      <label><input type="checkbox" id="x-pres"> <span>Ancora adesso (presente)<small>Si conta ogni mese, finché non la cambi.</small></span></label>
       <label id="x-totw" hidden><input type="checkbox" id="x-tot"> <span>L'importo è per tutto il periodo<small>Per esempio la TARI dell'anno: si divide in parti uguali sui mesi.</small></span></label>
     </div>
     <div class="f">
@@ -2958,14 +2962,17 @@ const xStat=()=>{const el=$('xstat');if(!EXT()||RAC()||!S.ext.length){el.innerHT
     +`<tr class="tot"><th>Totale</th>${Y.map(y=>`<td>${E(tot[y])}</td>`).join('')}</tr><tr class="me"><th>${esc(cap(ME()))}<small>la sua parte</small></th>${Y.map(y=>`<td>${E(mio[y])}</td>`).join('')}</tr></tbody></table></div>`};
 const xsay=t=>{$('xmsg').textContent=t};
 // quanto dura: un mese solo (Al vuoto o uguale a Dal), ogni mese fino ad Al, ogni mese senza fine (presente), o un importo diviso sui mesi
-const xPer=()=>{if($('x-pres').checked)return 'sempre';const d=$('x-dal').value,a=$('x-al').value;if(!a||a===d)return 'una';return a>d&&$('x-tot').checked?'diviso':'periodo'};
+// modifica di una spesa che si ripete: da un mese in poi (la vecchia finisce il mese prima) o per tutti i mesi
+const xDa=()=>!$('x-modw').hidden&&$('x-mda').checked,xDal=()=>xDa()?$('x-da').value:$('x-dal').value;
+const xPer=()=>{if($('x-pres').checked)return 'sempre';const d=xDal(),a=$('x-al').value;if(!a||a===d)return 'una';return a>d&&$('x-tot').checked?'diviso':'periodo'};
 const xSetPer=p=>{$('x-pres').checked=p==='sempre';$('x-tot').checked=p==='diviso'};
-const xOgni=()=>{const pr=$('x-pres').checked,d=$('x-dal').value,a=$('x-al').value,p=xPer(),e=num($('x-eur').value),ok=okM(d)&&okM(a)&&a>d;
+const xOgni=()=>{$('x-daw').hidden=!xDa();$('x-dalw').hidden=xDa();const pr=$('x-pres').checked,d=xDal(),a=$('x-al').value,p=xPer(),e=num($('x-eur').value),ok=okM(d)&&okM(a)&&a>d;
   $('x-al').disabled=pr;$('x-alw').classList.toggle('off',pr);$('x-totw').hidden=pr||!ok;
   $('x-eurl').textContent=p==='diviso'?'Importo in tutto (€)':p==='una'?'Importo (€)':'Importo al mese (€)';
   $('x-hint').textContent=pr?(okM(d)?'Ogni mese da '+lab(d)+' in poi'+(e>0?', '+eu.format(e)+' al mese.':'.'):''):p==='una'?(okM(d)?'Solo '+lab(d)+'. Per più mesi scegli «Al» oppure «presente».':'')
     :p==='diviso'&&ok?(n=>n+' mesi'+(e>0?': '+eu.format(e/n)+' al mese.':'.'))(nMesi(d,a)):p==='periodo'&&ok?(n=>n+' mesi'+(e>0?', '+eu.format(e*n)+' in tutto.':'.'))(nMesi(d,a)):''};
 for(const id of ['x-pres','x-tot'])$(id).addEventListener('change',xOgni);
+for(const r of document.querySelectorAll('[name="x-mod"]'))r.addEventListener('change',xOgni);$('x-da').addEventListener('input',xOgni);
 for(const id of ['x-eur','x-dal','x-al'])$(id).addEventListener('input',xOgni);
 xOgni();
 const xIcSet=(k,man)=>{const f=$('fx');f.dataset.ic=k;if(man!=null)f.dataset.icm=man?'1':'';$('x-icb').innerHTML=xIcSvg(k);$('x-icb').setAttribute('aria-label','Icona: '+XIC[k][0]+'. Tocca per cambiarla');if(!$('x-icp').hidden)$('x-icp').innerHTML=xIcGrid(k,'')};
@@ -2973,7 +2980,7 @@ $('x-nome').addEventListener('input',()=>{if(!$('fx').dataset.icm)xIcSet(xIcSug(
 $('x-icb').addEventListener('click',()=>{const p=$('x-icp'),o=p.hidden;p.hidden=!o;$('x-icb').setAttribute('aria-expanded',String(o));if(o){p.innerHTML=xIcGrid($('fx').dataset.ic||'tag','');p.querySelector('[aria-pressed="true"]').focus()}});
 $('x-icp').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b)return;xIcSet(b.dataset.ic,true);$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');$('x-icb').focus()});
 xIcSet('tag',false);
-const xVuoto=()=>{for(const id of ['x-nome','x-eur','x-dal','x-al'])$(id).value='';$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');xIcSet('tag',false);xSetPer('una');$('x-chi').value='T';$('x-paga').value='';for(const i of $('x-ps').querySelectorAll('input'))i.checked=false;$('x-psw').hidden=true;$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;xOgni()};
+const xVuoto=()=>{for(const id of ['x-nome','x-eur','x-dal','x-al'])$(id).value='';$('x-modw').hidden=true;$('fxt').textContent='Aggiungi una spesa';$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');xIcSet('tag',false);xSetPer('una');$('x-chi').value='T';$('x-paga').value='';for(const i of $('x-ps').querySelectorAll('input'))i.checked=false;$('x-psw').hidden=true;$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;xOgni()};
 // spese pronte: compilano nome e durata; il mese è quello di oggi (o quello scelto in Home)
 const XPRE={spesa:['Spesa comune','una'],internet:['Internet','sempre'],affitto:['Affitto','sempre'],tari:['Rifiuti (TARI)','diviso'],condominio:['Condominio','una']};
 const xApri=(m,pre)=>{xVuoto();xsay('');const c=curM(),M=m&&m>=S.inizio?m:c>=S.inizio?c:S.inizio;$('x-dal').value=M;
@@ -2983,7 +2990,9 @@ for(const b of $('xpre').querySelectorAll('[data-pre]'))b.insertAdjacentHTML('af
 $('xpre').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b)xApri(null,b.dataset.pre)});
 $('x-annulla').addEventListener('click',()=>{xVuoto();xsay('')});
 $('fx').addEventListener('submit',e=>{e.preventDefault();
-  const p=xPer(),f=p==='periodo'||p==='diviso',nome=nomeOk($('x-nome').value),eur=num($('x-eur').value),ogni=p==='una'?'una':'mese',dal=$('x-dal').value,al=f?$('x-al').value:'',cv=$('x-chi').value,chi=cv==='sel'?'sel':cv==='tutti'&&!COI()?'tutti':'T',ps=chi==='sel'?[...$('x-ps').querySelectorAll('input:checked')].map(i=>i.value):[],paga=$('x-paga').value;
+  const DA=xDa()?$('x-da').value:'',o0=S.ext.find(x=>x.id===$('fx').dataset.k);
+  if(xDa()&&o0){if(!okM(DA))return xsay('Scegli da che mese cambia.');if(!(DA>o0.dal))return xsay('Il cambio deve essere dopo '+lab(o0.dal)+'. Per cambiare anche i mesi passati scegli «Correggi la spesa».');if(o0.al&&DA>o0.al)return xsay('La spesa finisce a '+lab(o0.al)+': scegli un mese fino a lì.')}
+  const p=xPer(),f=p==='periodo'||p==='diviso',nome=nomeOk($('x-nome').value),eur=num($('x-eur').value),ogni=p==='una'?'una':'mese',dal=xDal(),al=f?$('x-al').value:'',cv=$('x-chi').value,chi=cv==='sel'?'sel':cv==='tutti'&&!COI()?'tutti':'T',ps=chi==='sel'?[...$('x-ps').querySelectorAll('input:checked')].map(i=>i.value):[],paga=$('x-paga').value;
   if(!nome)return xsay('Scrivi che spesa è, per esempio Internet.');
   if(!okM(dal))return xsay(p==='una'?'Scrivi il mese della spesa.':'Scrivi da che mese.');
   if(f&&!okM(al))return xsay('Scrivi fino a che mese.');
@@ -2993,17 +3002,19 @@ $('fx').addEventListener('submit',e=>{e.preventDefault();
   if(chi==='sel'&&!ps.length)return xsay('Scegli chi divide la spesa.');
   if(p==='una'?dal<S.inizio:al&&al<S.inizio)return xsay('Si divide da '+lab(S.inizio)+': scegli un mese da lì in poi.');
   const k=$('fx').dataset.k,old=k?S.ext.find(x=>x.id===k):null;
-  if(!old&&S.ext.length>=30)return xsay('Ci sono già 30 spese: togline una prima.');
-  let id=old?old.id:'';if(!id){do{id='x'+Math.random().toString(36).slice(2,8)}while(S.ext.some(x=>x.id===id))}
+  if((!old||DA)&&S.ext.length>=30)return xsay('Ci sono già 30 spese: togline una prima.');
+  let id=old&&!DA?old.id:'';if(!id){do{id='x'+Math.random().toString(36).slice(2,8)}while(S.ext.some(x=>x.id===id))}
   const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi,ic:$('fx').dataset.ic&&XIC[$('fx').dataset.ic]?$('fx').dataset.ic:xIcSug(nome)};if(al)x.al=al;if(p==='diviso')x.tot=true;if(chi==='sel')x.ps=ps;if(paga)x.paga=paga;
-  if(old)S.ext[S.ext.indexOf(old)]=x;else S.ext.push(x);
+  if(old&&DA){old.al=prevM(DA);delete old.tot;S.ext.push(x)}else if(old)S.ext[S.ext.indexOf(old)]=x;else S.ext.push(x);
   const c=curM(),m=extAtt(x,c)?c:ogni==='mese'&&dal<S.inizio?S.inizio:dal;RP=m;
-  commit();xVuoto();const r=extDiv(x,m);
+  const vecchio=old&&DA?{e:old.euro,a:old.al}:null;commit();xVuoto();const r=extDiv(x,m);
+  if(vecchio)return xsay('Fatto: da '+lab(DA)+' «'+nome+'» è '+eu.format(x.euro)+(ogni==='mese'?' al mese':'')+'; fino a '+lab(vecchio.a)+' resta '+eu.format(vecchio.e)+'. I mesi passati non cambiano.');
   xsay((old?'Modificata':'Salvata')+' «'+nome+'». A '+lab(m)+' '+ME()+' paga '+eu.format(r.tu)+(p==='diviso'&&dal<S.inizio?' (i mesi prima di '+lab(S.inizio)+' non si dividono)':'')+': lo trovi in Home, in «Quanto paga ciascuno».')});
 $('exlist').addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!b)return;const x=S.ext.find(y=>y.id===b.dataset.id);if(!x)return;
   if(b.dataset.xa==='ic'){XICED=XICED===x.id?'':x.id;exRender();const f=$('exlist').querySelector(XICED?'.xicp-li [aria-pressed="true"]':'[data-xa="ic"][data-id="'+x.id+'"]');if(f)f.focus();return}
   if(b.dataset.xa==='set'){XICED='';x.ic=b.dataset.ic;commit();toast('Icona di «'+x.nome+'»: '+XIC[x.ic][0]+'.');return}
-  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;xIcSet(xIcK(x),!!x.ic);$('x-eur').value=x.euro.toFixed(2).replace('.',',');xSetPer(extPer(x));$('x-dal').value=x.dal;$('x-al').value=x.al||'';$('x-chi').value=x.chi;$('x-paga').value=x.paga||'';xOpts();for(const i of $('x-ps').querySelectorAll('input'))i.checked=(x.ps||[]).includes(i.value);xOgni();xsay('');
+  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;$('fxt').textContent='Modifica «'+x.nome+'»';xIcSet(xIcK(x),!!x.ic);
+    {const c=curM(),rip=x.ogni==='mese'&&!x.tot;$('x-modw').hidden=!rip;if(rip){const st=x.dal<c;document.querySelector('[name="x-mod"][value="'+(st?'da':'tutto')+'"]').checked=true;$('x-da').value=st?c:nextM(x.dal)}}$('x-eur').value=x.euro.toFixed(2).replace('.',',');xSetPer(extPer(x));$('x-dal').value=x.dal;$('x-al').value=x.al||'';$('x-chi').value=x.chi;$('x-paga').value=x.paga||'';xOpts();for(const i of $('x-ps').querySelectorAll('input'))i.checked=(x.ps||[]).includes(i.value);xOgni();xsay('');
     $('fx').querySelector('button[type="submit"]').textContent='Salva modifiche';$('x-annulla').hidden=false;$('fxd').open=true;$('x-nome').focus();return}
   const prev=JSON.parse(JSON.stringify(S.ext));S.ext=S.ext.filter(y=>y!==x);if($('fx').dataset.k===x.id)xVuoto();commit();toast('Tolta «'+x.nome+'».',()=>{S.ext=prev;commit()})});
 // ---- profilo (telefono): riquadro con il profilo, le case a riquadri, l'elenco delle pagine ----
@@ -3048,11 +3059,11 @@ function agRender(){if(!$('agcase'))return;const ult=o=>{const k=Object.keys(o).
   const T=[['ag-gas','gas','Gas',ult(S.bills)],['ag-luce','luce','Luce',ult(S.luce)],['ag-acqua','acqua','Acqua',aq?'Ultima: '+lab(aq.slice(0,7)):'Nessuna ancora'],
   ];
   // le spese che si ripetono ogni mese e sono ancora attive hanno il loro riquadro; le altre stanno in «Altre spese»
-  const cm=curM(),XR=S.ext.filter(x=>x.ogni==='mese'&&(!x.al||x.al>=cm)),nAl=nx-XR.length;
+  const cm=curM(),XR=[];for(const x of S.ext.filter(x=>x.ogni==='mese'&&(!x.al||x.al>=cm)).sort((a,b)=>a.dal<b.dal?-1:1)){const i=XR.findIndex(y=>y.nome===x.nome);if(i<0)XR.push(x);else if(x.dal<=cm)XR[i]=x}
   const xs=x=>{const p=extPer(x),E=eu.format(x.euro);return p==='una'?E+' · '+lab(x.dal):p==='sempre'?E+' al mese':p==='periodo'?E+' al mese fino a '+lab(x.al):E+' in tutto'};
   $('agcase').innerHTML=T.map(([k,i,t,x])=>tile('data-p="'+k+'"',i,t,x)).join('')
     +XR.map(x=>'<button type="button" class="pfk" data-p="ag-altre" data-x="'+esc(x.id)+'">'+xIcSvg(xIcK(x))+'<b>'+esc(x.nome)+'</b><small>'+esc(xs(x))+'</small></button>').join('')
-    +tile('data-p="ag-altre" data-nx="1"','boll','Altre spese',nAl?(nAl===1?'1 spesa':nAl+' spese')+' di un mese o finite · aggiungi':'Spesa comune, condominio… o una nuova')
+    +tile('data-p="ag-altre" data-nx="1"','boll','Altre spese',nx?'Tutte le spese ('+nx+') · aggiungine una':'Spesa comune, condominio… o una nuova')
   // persone: i giorni di chi c'è solo a volte, chi vive in casa, una persona nuova
   const coi=COI();
   $('agpers').innerHTML=ospiti().map(q=>tile('data-p="ag-perm" data-o="'+esc(q.id)+'"','cal','Giorni di '+xb(q.nome),'Quanti giorni c\'è, mese per mese')).join('')
