@@ -511,6 +511,10 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div id="gdsh-alt" hidden></div>
     <div class="msg sub" id="gdshmsg" aria-live="polite"></div>
   </div>
+  <h3 style="margin-top:22px">Copia dei dati</h3>
+  <p class="sub">Un file con tutti i dati della casa aperta: da tenere come scorta, o da caricare per rimettere i dati in una casa.</p>
+  <div class="btns"><button type="button" class="g" id="cp-save">Scarica una copia</button><button type="button" class="g" id="cp-load">Carica una copia</button></div>
+  <input type="file" id="bkfile" accept=".json,application/json" hidden>
 </div></section>
 
 
@@ -2309,7 +2313,7 @@ const autoAvvio=async()=>{if(await srvAvvio())return;if(!window.indexedDB||!wind
 const TIPI=[{description:'Copia di Energy Split',accept:{'application/json':['.json']}}];
 const bkmsg=t=>toast(t);
 const salvaCopia=async()=>{
-  const today=ymd(new Date()),name='gas-luce-copia-'+today+'.json',prev=[S.backup,S.bkSig];
+  const today=ymd(new Date()),name='Energy Split - '+(ghOn()&&isGD()?String(GH.casa||CASA0).replace(/[\\/:*?"<>|]/g,'')+' - ':'')+today+'.json',prev=[S.backup,S.bkSig];
   completa();S.backup=today;S.bkSig=sig();
   const txt=JSON.stringify(snapshot(),null,1);
   if(window.showSaveFilePicker){
@@ -2321,14 +2325,16 @@ const salvaCopia=async()=>{
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-  commit();bkmsg('Copia salvata nella cartella dei download: '+name+'. Spostala in Casa consumi › Copie divisione gas e luce.');toast('Copia salvata nei download.');
+  commit();bkmsg('Copia salvata nella cartella dei download: '+name+'.');toast('Copia salvata nei download.');
 };
 const leggiCopia=async f=>{
   try{
     const o=JSON.parse(await f.text());
     if(!o||o.app!=='divisione-metano') throw new Error('non è una copia di questa app');
     const prev=JSON.parse(JSON.stringify(snapshot()));
-    Object.assign(S,clean(o));sel=null;completa();S.bkSig=sig();save();render();
+    const nb=o.bills&&typeof o.bills==='object'?Object.keys(o.bills).length:0,nl=o.luce&&typeof o.luce==='object'?Object.keys(o.luce).length:0;
+    if(!confirm('Caricare «'+f.name+'»?\n\nDentro ci sono '+nb+' bollette del gas e '+nl+' della luce. I dati di adesso'+(ghOn()&&isGD()?' di «'+(GH.casa||CASA0)+'»':'')+' vengono sostituiti da quelli della copia.'))return;
+    Object.assign(S,clean(o));sel=null;completa();S.bkSig=sig();save();render();ghPlan();
     bkmsg('Copia caricata ('+f.name+'): '+Object.keys(S.bills).length+' bollette del gas e '+Object.keys(S.luce).length+' della luce.');
     toast('Copia caricata: '+f.name,()=>{Object.assign(S,clean(prev));commit()});
   }catch(e){const t='Non riesco a leggere il file: '+(e&&e.message?e.message:'formato sconosciuto')+'.';bkmsg(t);toast(t)}
@@ -2340,6 +2346,8 @@ const caricaCopia=async()=>{
   }
   $('bkfile').click();
 };
+$('cp-save').addEventListener('click',salvaCopia);$('cp-load').addEventListener('click',caricaCopia);
+$('bkfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)leggiCopia(f)});
 // ---- bollette in PDF ----
 let PDFR=null;
 const pmsg=t=>{$('pdfmsg').textContent=t};
