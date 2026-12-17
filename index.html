@@ -126,7 +126,7 @@ body.no-osp #permanenza{display:none!important}
 body.perc .c-stx,body.perc .c-stw{display:none!important}
 body.coinq .noco,body.coinq #riferimento{display:none!important}body:not(.perc) .c-pcx{display:none!important}
 .cres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cres:empty{display:none}
-body.raccolta .split,body.raccolta #riep,body.raccolta #permanenza,body.raccolta #conto{display:none!important}
+body.raccolta .split,body.raccolta #riep,body.raccolta #permanenza,body.raccolta #conto,body.raccolta #altre{display:none!important}
 body.no-gas .s-gas,body.no-luce .s-luce,body.no-acqua .s-acqua,body.no-acqua #acqua,body.no-gas .sv-g,body.no-luce .sv-l{display:none!important}
 body.no-gas #actl [data-a="t"][data-v="gas"],body.no-luce #actl [data-a="t"][data-v="luce"],body.no-acqua #actl [data-a="t"][data-v="acqua"]{display:none!important}
 body.no-gas .chg,body.no-luce .chl,body.no-gas .stab,body.no-luce .stab{display:none!important}
@@ -153,6 +153,7 @@ body.no-gas .hero{grid-template-areas:"lc"!important}body.no-luce .hero{grid-tem
 .rpa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rpc .rpl li{align-items:center}
 .rpc .tg{display:inline-block;margin-top:3px}
 button.sm2{min-height:34px;padding:4px 10px;font-size:13.5px}
+#fx select.sel{width:100%}#exlist .rpl{margin-top:0}#exlist .rpa{flex-wrap:nowrap}
 .rpc{margin-top:18px}.rpc h3{margin:0;font-size:16px}.rpc .rpl{margin-top:8px}.rpc .rpl b{font-size:16px}.rpc li.tot{border-bottom:0}.rpc li.tot span{font-weight:700}.rpc li.tot small{font-weight:400}
 a.bl{display:inline-flex;align-items:center;padding:10px 18px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
 .tg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
@@ -387,7 +388,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 </head>
 <body>
 
-<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep" class="split">Riepilogo</a><a href="#stima">Consumi</a><a href="#bollette">Bollette</a><a href="#pdf" data-n="glM">Gas e luce</a><a href="#acqua" class="s-acqua">Acqua</a><a href="#permanenza" class="split"><span data-n="permT">Permanenza ospiti</span></a><a href="#grafici">Statistiche</a><a href="#login">Login</a><a href="#conto" class="split">Come funziona</a></div></nav>
+<nav class="menu" aria-label="Sezioni"><div class="wrap"><a href="#riep" class="split">Riepilogo</a><a href="#stima">Consumi</a><a href="#bollette">Bollette</a><a href="#pdf" data-n="glM">Gas e luce</a><a href="#acqua" class="s-acqua">Acqua</a><a href="#altre" class="split">Altre spese</a><a href="#permanenza" class="split"><span data-n="permT">Permanenza ospiti</span></a><a href="#grafici">Statistiche</a><a href="#login">Login</a><a href="#conto" class="split">Come funziona</a></div></nav>
 
 <section class="band"><div class="wrap">
   <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0f3d26"/><path d="M32 12a20 20 0 0 0 0 40z" fill="#4ade80"/><path d="M32 12a20 20 0 0 1 0 40z" fill="#16a34a"/><path d="M35.4 17.5 23.8 35.2h7.6l-3.3 12.3 12.1-18.4h-7.7l2.9-11.6z" fill="#fff" stroke="#0f3d26" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Energy <span class="lt">Split</span></span></h1>
@@ -465,6 +466,26 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <p class="sub" id="abim" style="font-size:14px;margin:6px 0 0"></p>
     <div class="btns" style="margin-top:14px"><button type="submit">Salva bolletta dell'acqua</button></div>
     <div class="msg" id="amsg" aria-live="polite"></div>
+  </form>
+  </details>
+</div></section>
+
+<section class="band" id="altre"><div class="wrap">
+  <h2>Altre spese</h2>
+  <p class="sub">Internet, rifiuti, condominio, spesa comune: spese senza consumi da leggere. Si dividono a persona tra chi vive in casa e vanno nel conto del mese, insieme alle bollette.</p>
+  <div id="exlist"></div>
+  <details class="conto agg" id="fxd"><summary>Aggiungi una spesa<small>Una volta sola o tutti i mesi.</small></summary>
+  <form id="fx" novalidate>
+    <div class="f">
+      <div><label for="x-nome">Che spesa è</label><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet"></div>
+      <div><label for="x-eur">Importo (€)</label><input id="x-eur" inputmode="decimal" autocomplete="off" placeholder="30,00"></div>
+      <div><label for="x-ogni">Quando</label><select id="x-ogni" class="sel"><option value="una">Una volta</option><option value="mese">Ogni mese</option></select></div>
+      <div><label for="x-dal" id="x-dall">Mese</label><input id="x-dal" type="month" required></div>
+      <div id="x-alw" hidden><label for="x-al">Fino a (se finisce)</label><input id="x-al" type="month"></div>
+      <div class="noco"><label for="x-chi">Tra chi</label><select id="x-chi" class="sel"><option value="T">Solo chi vive in casa</option><option value="tutti">Tutte le case, a persona</option></select></div>
+    </div>
+    <div class="btns" style="margin-top:14px"><button type="submit">Salva spesa</button><button type="button" class="g" id="x-annulla" hidden>Annulla</button></div>
+    <div class="msg" id="xmsg" aria-live="polite"></div>
   </form>
   </details>
 </div></section>
@@ -859,7 +880,7 @@ const CFG0={modo:'dividi',metodo:'stima',perc:50,gas:true,luce:true,acqua:true,c
 const OSP0=[{id:'fra',nome:'Ospite 1',tipo:'giorni'}];
 const SP0=(fr=300,mie={g:5,l:50})=>[{id:'frigo',nome:'Frigorifero',t:'luce',q:fr,per:'anno',verso:'tuo'},{id:'mieg',nome:"Docce e acqua calda",t:'gas',q:mie.g,per:'mese',verso:'tuo'},{id:'miel',nome:'Consumi di luce',t:'luce',q:mie.l,per:'mese',verso:'tuo'}];
 const cfgNuova=()=>JSON.parse(JSON.stringify(CFG0));
-const S={pagX:{},cfg:cfgNuova(),tm:{},osp:JSON.parse(JSON.stringify(OSP0)),gio:{},gioS:{},sp:[],bills:{},luce:{},gg:{},gc:{},inizio:'2026-11',backup:'',bkSig:'',sto:{},stoL:{},fra:{},fraS:{},frigo:300,mie:{g:5,l:50},acqua:{},pag:{},pers:{su:2,tu:2,fra:2}};
+const S={pagX:{},cfg:cfgNuova(),tm:{},osp:JSON.parse(JSON.stringify(OSP0)),gio:{},gioS:{},sp:[],ext:[],bills:{},luce:{},gg:{},gc:{},inizio:'2026-11',backup:'',bkSig:'',sto:{},stoL:{},fra:{},fraS:{},frigo:300,mie:{g:5,l:50},acqua:{},pag:{},pers:{su:2,tu:2,fra:2}};
 let ripHide=false;
 let sel=null,heroM=null,undoFn=null,toastT=0,busy=false;
 const Y={sh:null,ref:null,g:null,l:null,fr:null};
@@ -957,8 +978,10 @@ const isoD=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.pa
 const aqClean=a=>{const r={};if(a&&typeof a==='object')for(const v of Object.values(a))if(v&&isoD(v.da)&&isoD(v.a)&&v.da<=v.a&&Number.isFinite(+v.euro)&&+v.euro>=0){
   r[v.da+'|'+v.a]={da:v.da,a:v.a,euro:+v.euro,mc:Number.isFinite(+v.mc)&&+v.mc>0?+v.mc:null}}return r};
 const persClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d)=>Number.isInteger(+v)&&+v>=0&&+v<=20&&v!==''&&v!=null?+v:d;return {su:f(p.su,2),tu:f(p.tu,2),fra:f(p.fra,2)}};
-const pagClean=p=>{const o={};if(p&&typeof p==='object')for(const [k,v] of Object.entries(p))if(okM(k)&&v&&typeof v.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&Number.isFinite(+v.e)){o[k]={d:v.d,e:+v.e};if(v.v&&typeof v.v==='object'){const w={};for(const [i,x] of Object.entries(v.v))if(/^(gas|luce|acqua\|.+)$/.test(i)&&x&&typeof x.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(+x.e))w[i]={d:x.d,e:+x.e};o[k].v=w}}return o};
+const pagClean=p=>{const o={};if(p&&typeof p==='object')for(const [k,v] of Object.entries(p))if(okM(k)&&v&&typeof v.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&Number.isFinite(+v.e)){o[k]={d:v.d,e:+v.e};if(v.v&&typeof v.v==='object'){const w={};for(const [i,x] of Object.entries(v.v))if(/^(gas|luce|acqua\|.+|ext\|[a-z0-9]{1,12})$/.test(i)&&x&&typeof x.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(+x.e))w[i]={d:x.d,e:+x.e};o[k].v=w}}return o};
 const mieClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d,mx)=>v!=null&&v!==''&&Number.isFinite(+v)&&+v>=0&&+v<=mx?+v:d;return {g:f(p.g,5,100),l:f(p.l,50,1000)}};
+// altre spese: {id, nome, euro, ogni:'una'|'mese', dal (mese), al (mese, solo ogni mese), chi:'T'|'tutti'}
+const extClean=a=>{const out=[],ids=new Set();if(!Array.isArray(a))return out;for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'',nome=nomeOk(x.nome),e=+x.euro;if(!id||ids.has(id)||!nome||!(Number.isFinite(e)&&e>0&&e<=1e6)||!okM(x.dal))continue;ids.add(id);const o={id,nome,euro:Math.round(e*100)/100,ogni:x.ogni==='mese'?'mese':'una',dal:x.dal,chi:x.chi==='tutti'?'tutti':'T'};if(o.ogni==='mese'&&okM(x.al)&&x.al>=x.dal)o.al=x.al;out.push(o);if(out.length>=30)break}return out};
 const clean=o=>{
   const bills={},luce={},g={},sto={},stoL={},K=['euro','tu','par','pc','eTu','ePar','lo','hi'];
   if(o&&o.bills&&typeof o.bills==='object') for(const v of Object.values(o.bills))
@@ -974,7 +997,7 @@ const clean=o=>{
     let ok=Number.isFinite(r.q);for(const k of K){r[k]=+v[k];if(!Number.isFinite(r[k]))ok=false}if(v.pp===true)r.pp=true;if(v.ex&&typeof v.ex==='object'){const ex={};for(const [k,w] of Object.entries(v.ex))if(/^c[0-9a-z]{1,8}$/.test(k)&&Number.isFinite(+w)&&+w>=0)ex[k]=+w;if(Object.keys(ex).length)r.ex=ex}if(ok)dst[v.mese]=r}};
   rd(o&&o.sto,sto);rd(o&&o.stoL,stoL);
   const frig=o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300,mieC=mieClean(o&&o.mie);
-  return {pagX:pagXClean(o&&o.pagX),cfg:cfgClean(o&&o.cfg),tm:tmClean(o&&o.tm),osp:ospClean(o&&o.osp,o&&o.cfg),gio:gioClean(o&&o.gio,31),gioS:gioClean(o&&o.gioS,31),sp:spClean(o&&o.sp,frig,mieC,!!o&&(o.frigo!=null||o.mie!=null)),bills,luce,gg:g,inizio:o&&okM(o.inizio)?o.inizio:'2026-11',backup:o&&typeof o.backup==='string'?o.backup:'',bkSig:o&&typeof o.bkSig==='string'?o.bkSig:'',sto,stoL,fra,fraS,acqua:aqClean(o&&o.acqua),mie:mieClean(o&&o.mie),pag:pagClean(o&&o.pag),pers:persClean(o&&o.pers),gc:gcl,frigo:o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300};
+  return {pagX:pagXClean(o&&o.pagX),ext:extClean(o&&o.ext),cfg:cfgClean(o&&o.cfg),tm:tmClean(o&&o.tm),osp:ospClean(o&&o.osp,o&&o.cfg),gio:gioClean(o&&o.gio,31),gioS:gioClean(o&&o.gioS,31),sp:spClean(o&&o.sp,frig,mieC,!!o&&(o.frigo!=null||o.mie!=null)),bills,luce,gg:g,inizio:o&&okM(o.inizio)?o.inizio:'2026-11',backup:o&&typeof o.backup==='string'?o.backup:'',bkSig:o&&typeof o.bkSig==='string'?o.bkSig:'',sto,stoL,fra,fraS,acqua:aqClean(o&&o.acqua),mie:mieClean(o&&o.mie),pag:pagClean(o&&o.pag),pers:persClean(o&&o.pers),gc:gcl,frigo:o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300};
 };
 const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typeof c.resp==='string'&&/^[a-z0-9]{1,12}$/.test(c.resp))o.resp=c.resp;
   if(c.modo==='raccolta')o.modo='raccolta';else if(c.modo==='coinq')o.modo='coinq';if(c.metodo==='perc')o.metodo='perc';if(Number.isFinite(+c.perc)&&+c.perc>=0&&+c.perc<=100&&c.perc!==''&&c.perc!=null)o.perc=Math.round(+c.perc*10)/10;
@@ -1005,12 +1028,12 @@ const spVecchie=sp=>sp.length===3&&sp[0].id==='frigo'&&sp[0].t==='luce'&&sp[0].p
   &&stab(sp.map(x=>x.nome))===stab(SP0().map(x=>x.nome));
 const spSync=()=>{if(spVecchie(S.sp)){S.frigo=Math.round(S.sp[0].q);S.mie={g:S.sp[1].q,l:S.sp[2].q}}};
 const tmClean=t=>{const o={};if(t&&typeof t==='object')for(const [k,v] of Object.entries(t))if(okM(k)&&Number.isFinite(+v)&&Math.abs(+v)<60)o[k]=+v;return o};
-const snapshot=()=>({app:'divisione-metano',v:2,pagX:S.pagX,cfg:S.cfg,tm:S.tm,osp:S.osp,gio:S.gio,gioS:S.gioS,sp:S.sp,bills:S.bills,luce:S.luce,gg:S.gg,inizio:S.inizio,backup:S.backup,bkSig:S.bkSig,sto:S.sto,stoL:S.stoL,fra:S.fra,fraS:S.fraS,acqua:S.acqua,pers:S.pers,gc:S.gc,frigo:S.frigo,mie:S.mie,pag:S.pag});
+const snapshot=()=>({app:'divisione-metano',v:2,pagX:S.pagX,ext:S.ext,cfg:S.cfg,tm:S.tm,osp:S.osp,gio:S.gio,gioS:S.gioS,sp:S.sp,bills:S.bills,luce:S.luce,gg:S.gg,inizio:S.inizio,backup:S.backup,bkSig:S.bkSig,sto:S.sto,stoL:S.stoL,fra:S.fra,fraS:S.fraS,acqua:S.acqua,pers:S.pers,gc:S.gc,frigo:S.frigo,mie:S.mie,pag:S.pag});
 const stab=v=>v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':String(JSON.stringify(v));
 const sig=(X=S)=>{const o={bills:X.bills,luce:X.luce,inizio:X.inizio,fra:X.fra,fraS:X.fraS,acqua:X.acqua,pers:X.pers,sto:X.sto,stoL:X.stoL,frigo:X.frigo,mie:X.mie,pag:X.pag};
   if(X.cfg&&stab(X.cfg)!==stab(CFG0))o.cfg=X.cfg;
   if(X.osp&&stab(X.osp)!==stab(OSP0))o.osp=X.osp;if(X.gio&&Object.keys(X.gio).length)o.gio=X.gio;if(X.gioS&&Object.keys(X.gioS).length)o.gioS=X.gioS;
-  if(X.sp&&!spVecchie(X.sp))o.sp=X.sp;if(X.pagX&&Object.keys(X.pagX).length)o.pagX=X.pagX;const s=stab(o);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length.toString(36)};
+  if(X.sp&&!spVecchie(X.sp))o.sp=X.sp;if(X.pagX&&Object.keys(X.pagX).length)o.pagX=X.pagX;if(X.ext&&X.ext.length)o.ext=X.ext;const s=stab(o);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length.toString(36)};
 const AUTO={h:null,stato:'no',err:'',ult:'',busy:false,again:false,srv:false};
 const VUOTO=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return false}})();
 const GKEY='divisione-metano-gh',GPATH='dati/dati.json';
@@ -1169,10 +1192,10 @@ const completa=()=>{let ch=false;
   for(const [m,p] of Object.entries(S.pag)){
     if(p.v){let tolto=false;for(const k of Object.keys(p.v))if(!vocePresente(m,k)){delete p.v[k];tolto=true}
       if(tolto){ch=true;if(!Object.keys(p.v).length)delete S.pag[m];else p.e=c3(Object.values(p.v).reduce((a,w)=>a+w.e,0))}}
-    else if(!S.bills[m]&&!S.luce[m]&&!Object.values(S.acqua).some(b=>b.a.slice(0,7)===m)){delete S.pag[m];ch=true}}
-  for(const m of Object.keys(S.pagX))if(!S.bills[m]&&!S.luce[m]&&!Object.values(S.acqua).some(b=>b.a.slice(0,7)===m)){delete S.pagX[m];ch=true}
+    else if(!S.bills[m]&&!S.luce[m]&&!Object.values(S.acqua).some(b=>b.a.slice(0,7)===m)&&!extIn(m)){delete S.pag[m];ch=true}}
+  for(const m of Object.keys(S.pagX))if(!S.bills[m]&&!S.luce[m]&&!Object.values(S.acqua).some(b=>b.a.slice(0,7)===m)&&!extIn(m)){delete S.pagX[m];ch=true}
   return ch};
-const vocePresente=(m,k)=>k==='gas'?!!S.bills[m]:k==='luce'?!!S.luce[m]:k.startsWith('acqua|')?!!S.acqua[k.slice(6)]:true;
+const vocePresente=(m,k)=>k==='gas'?!!S.bills[m]:k==='luce'?!!S.luce[m]:k.startsWith('acqua|')?!!S.acqua[k.slice(6)]:k.startsWith('ext|')?S.ext.some(x=>x.id===k.slice(4)&&extAtt(x,m)):true;
 const info=m=>{
   const gb=S.bills[m]&&S.bills[m].smc>0?S.bills[m]:null,lb=S.luce[m]&&S.luce[m].kwh>0?S.luce[m]:null;
   const gr=gb?rec('gas',gb):null,lr=lb?rec('luce',lb):null;
@@ -1560,6 +1583,21 @@ const okD=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&new Date(d+'T00
 const ggTra=(da,a)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(da+'T00:00:00Z'))/864e5)+1;
 // ---- riepilogo: quanto paga ciascuno, mese per mese (gas, luce e l'acqua della bolletta che finisce in quel mese) ----
 let RP=null;
+// ---- altre spese: importi fissi divisi a persona tra chi c'è nel mese (chi è a giorni conta i suoi giorni) ----
+const curM=()=>ymd(new Date()).slice(0,7);
+const extAtt=(x,m)=>m>=S.inizio&&(x.ogni==='mese'?x.dal<=m&&(!x.al||m<=x.al):x.dal===m);
+const extDel=m=>S.ext.filter(x=>extAtt(x,m));
+const extIn=m=>S.ext.some(x=>extAtt(x,m));
+const extTutti=x=>x.chi==='tutti'&&!COI();
+const extDiv=(x,m)=>{const w=presT(m),u=presU(w),T=extTutti(x),a=T?presA(m):0,H=T?CX().map(h=>presH(m,h.id)):[],tot=u+a+H.reduce((s,h)=>s+presU(h),0),o={tu:0,alt:{},al:0,fra:0,casa:0};
+  if(!(tot>0)){o.tu=o.casa=x.euro;return o}
+  for(const id in w){const v=x.euro*w[id]/tot;if(id==='tu')o.tu+=v;else{o.alt[id]=(o.alt[id]||0)+v;o.fra+=v}o.casa+=v}
+  for(const h of H)for(const id in h)o.alt[id]=(o.alt[id]||0)+x.euro*h[id]/tot;
+  o.al=x.euro*a/tot;return o};
+const extDet=x=>(x.ogni==='mese'?'ogni mese':'una volta')+(extTutti(x)?' · '+eu.format(x.euro)+' tra tutte le case':'');
+// i mesi in cui c'è una spesa: quelle di ogni mese arrivano fino a questo mese (o al mese in cui finiscono)
+const extMesi=()=>{const o=new Set(),c=curM();for(const x of S.ext){if(x.ogni!=='mese'){if(x.dal>=S.inizio)o.add(x.dal);continue}
+  let m=x.dal<S.inizio?S.inizio:x.dal;const fine=x.al||(c>m?c:m);for(let i=0;m<=fine&&i<600;i++,m=nextM(m))o.add(m)}return o};
 const conto=m=>{const I=info(m),r={m,v:[],tu:0,fra:0,gen:0,alt:{},manca:[],mancaH:[]};
   const addA=(id,v)=>{r.alt[id]=(r.alt[id]||0)+v};
   for(const [t,b,x,er] of [['gas',I.gb,I.gr,I.ge],['luce',I.lb,I.lr,I.le]]){const nome=t==='gas'?'Gas':'Luce';
@@ -1570,14 +1608,16 @@ const conto=m=>{const I=info(m),r={m,v:[],tu:0,fra:0,gen:0,alt:{},manca:[],manca
     if(b&&!x)r.mancaH.push(r.manca[r.manca.length-1])}
   for(const b of Object.values(S.acqua).filter(b=>b.a.slice(0,7)===m).sort((x,y)=>x.da<y.da?-1:1)){const a=aqDiv(b);if(a.tu<0.005&&a.fra<0.005)continue;
     r.v.push({t:'acqua',k:'acqua|'+b.da+'|'+b.a,nome:'Acqua',e:a.tu,eh:a.tu+Object.values(a.alt).reduce((s,x)=>s+x,0),det:aqPer(b).toLowerCase()});r.tu+=a.tu;r.fra+=a.fra;r.gen+=a.su;for(const id in a.alt)addA(id,a.alt[id])}
+  for(const x of extDel(m)){const a=extDiv(x,m);r.v.push({t:'ext',k:'ext|'+x.id,nome:x.nome,e:a.tu,eh:a.casa,det:extDet(x)});r.tu+=a.tu;r.fra+=a.fra;r.gen+=a.al;for(const id in a.alt)addA(id,a.alt[id])}
   return r};
-const rpMonths=()=>{const o=new Set(months(m=>m>=S.inizio));for(const b of Object.values(S.acqua)){const m=b.a.slice(0,7);if(m>=S.inizio)o.add(m)}return [...o].sort()};
+const rpMonths=()=>{const o=new Set(months(m=>m>=S.inizio));for(const b of Object.values(S.acqua)){const m=b.a.slice(0,7);if(m>=S.inizio)o.add(m)}for(const m of extMesi())o.add(m);return [...o].sort()};
 const rpDef=ms=>{for(let i=ms.length-1;i>=0;i--)if(conto(ms[i]).v.length)return ms[i];return ms[ms.length-1]};
-const NM={gas:['il gas','Gas',0],luce:['la luce','Luce',1],acqua:["l'acqua",'Acqua',1]};
+const NM={gas:['il gas','Gas',0],luce:['la luce','Luce',1],acqua:["l'acqua",'Acqua',1],ext:['le altre spese','Altre spese',1]};
+const nmL=k=>k.startsWith('ext|')?(S.ext.find(x=>x.id===k.slice(4))||{nome:'altra spesa'}).nome.toLowerCase():NM[nmK(k)][0].replace(/^(il |la |l')/,'');
 const nmK=k=>k.split('|')[0];
 const elenco=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
 const voci=ks=>[...new Set(ks.map(nmK))];
-const agg=(ks,b)=>{const t=voci(ks);return b+(t.length>1?(t.includes('gas')?'i':'e'):(NM[t[0]][2]?'a':'o'))};
+const agg=(ks,b)=>{const t=voci(ks);return b+(t.length>1?(t.includes('gas')?'i':'e'):t[0]==='ext'?'e':(NM[t[0]][2]?'a':'o'))};
 const ddm=d=>d.slice(8)+'/'+d.slice(5,7);
 const vocePag=(m,x)=>{const p=S.pag[m];if(!p||!p.v)return null;const w=p.v[x.k];if(!w)return {k:'da',txt:'da pagare'};
   const d=x.e-w.e;if(Math.abs(d)<0.5)return {k:'ok',txt:'pagat'+(NM[x.t][2]?'a':'o')+' il '+ddm(w.d)};
@@ -1587,11 +1627,11 @@ const statoPag=(m,due,c)=>{const p=S.pag[m];if(!p)return {k:'da',txt:'Da pagare'
     for(const x of c.v){const w=p.v[x.k];if(!w)nuovi.push(x.k);else if(Math.abs(x.e-w.e)<0.5)ok.push(x.k);else camb.push(x.k)}
     const tolti=Object.keys(p.v).filter(k=>!c.v.some(x=>x.k===k));
     const date=[...new Set(ok.map(k=>p.v[k].d))];
-    if(!nuovi.length&&!camb.length&&Math.abs(d)<0.5)return {k:'ok',txt:date.length>1?'Pagato: '+ok.map(k=>NM[nmK(k)][0].replace(/^(il |la |l')/,'')+' il '+dmy(p.v[k].d)).join(', '):'Pagato il '+dmy(p.d)}
+    if(!nuovi.length&&!camb.length&&Math.abs(d)<0.5)return {k:'ok',txt:date.length>1?'Pagato: '+ok.map(k=>nmL(k)+' il '+dmy(p.v[k].d)).join(', '):'Pagato il '+dmy(p.d)}
     if(nuovi.length||camb.length||tolti.length){const pz=[];
       if(ok.length){const n=voci(ok).map(t=>NM[t][1].toLowerCase());pz.push(cap(elenco(n))+' '+agg(ok,'pagat')+(date.length===1?' il '+dmy(date[0]):''))}
-      if(nuovi.length){const n=voci(nuovi).map(t=>NM[t][0]);pz.push((n.length>1?'mancano ':'manca ')+elenco(n))}
-      if(camb.length){const n=voci(camb).map(t=>NM[t][0]);pz.push(elenco(n)+(n.length>1?' sono ':' è ')+agg(camb,'cambiat')+' dopo il pagamento')}
+      if(nuovi.length){const n=voci(nuovi).map(t=>NM[t][0]);pz.push((n.length>1||voci(nuovi)[0]==='ext'?'mancano ':'manca ')+elenco(n))}
+      if(camb.length){const n=voci(camb).map(t=>NM[t][0]);pz.push(elenco(n)+(n.length>1||voci(camb)[0]==='ext'?' sono ':' è ')+agg(camb,'cambiat')+' dopo il pagamento')}
       if(tolti.length&&!nuovi.length&&!camb.length)pz.push('una voce pagata è stata tolta');
       let t=cap(pz.join(' · '));
       if(Math.abs(d)>=0.5)t+=d>0?': '+eu.format(d)+' da dare':': dato '+eu.format(-d)+' in più';
@@ -1623,7 +1663,7 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   if(RP&&!ms.includes(RP))RP=null;
   const m=RP||rpDef(ms),i=ms.indexOf(m),c=conto(m),RS=RESP(),rn=respN(),PG=paganti(m,c),Q=quoteM(m,c);
   let L=`<div class="rph"><h2>Quanto paga ciascuno</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
-  L+=`<p class="rpkl">${COI()?'Bollette del mese':'Parte '+esc(xp('di',S.cfg.casaT))}</p><div class="rpk">${E(casaE(c))}</div>`;
+  L+=`<p class="rpkl">${COI()?(c.v.some(x=>x.t==='ext')?'Spese del mese':'Bollette del mese'):'Parte '+esc(xp('di',S.cfg.casaT))}</p><div class="rpk">${E(casaE(c))}</div>`;
   if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>`<li><span>${esc(x.nome)}<small>${esc(x.det)}</small></span><b>${E(x.eh)}</b></li>`).join('')+'</ul>';
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
   if(c.v.length){const tot=Q.reduce((a,x)=>a+x.e,0),rq=Q.find(x=>x.id===RS);
@@ -1631,7 +1671,7 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
     for(const x of PG){const st=statoX(m,x,c),p=pagOf(m,x.id);
       L+=`<li><span>${esc(cap(x.nome))}<small>${esc(x.det)}</small><span class="tg ${st.k}">${st.k==='ok'?'✓ ':''}${esc(st.txt)}</span></span><span class="rpa"><b>${E(x.e)}</b>${st.k!=='ok'?`<button type="button" class="sm2" data-rp="pag" data-id="${esc(x.id)}">Segna pagato</button>`:''}${p?`<button type="button" class="g sm2" data-rp="unpag" data-id="${esc(x.id)}">Annulla</button>`:''}</span></li>`}
     if(rq&&rq.e>0.005)L+=`<li><span>${esc(cap(rq.nome))}<small>${esc(rq.det)} · ${xpl(rq.nome)?'pagano':'paga'} le bollette</small></span><span class="rpa"><b>${E(rq.e)}</b></span></li>`;
-    L+=`<li class="tot"><span>Totale<small>tutte le bollette del mese</small></span><span class="rpa"><b>${E(tot)}</b></span></li></ul></div>`}
+    L+=`<li class="tot"><span>Totale<small>${c.v.some(x=>x.t==='ext')?'bollette e altre spese del mese':'tutte le bollette del mese'}</small></span><span class="rpa"><b>${E(tot)}</b></span></li></ul></div>`}
   L+='<div class="btns">'+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
   // saldo: quanto manca a ognuno, su tutti i mesi
   const open={};
@@ -1693,6 +1733,7 @@ const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,cT=S.cfg.casaT,G=S.cfg.ga
     it(cap(elenco(fi.map(p=>p.nome)))+'.',(tanti?'Vivono '+inT+' e dividono '+(COI()?'le bollette':'la parte della casa')+' in parti uguali, persona per persona':cap(ve(fi[0].nome,'vive','vivono'))+' '+inT+' e paga '+(COI()?'tutte le bollette':'tutta la parte della casa')+', salvo i giorni degli ospiti')+(dd.length?' ('+elenco(dd.map(p=>p.nome+' '+per(p)))+')':'')+'.')}
   os.forEach((p,i)=>{const lu=xlui(p.nome);
     it(cap(p.nome)+'.','Nei giorni in cui '+ve(p.nome,'è','sono')+' '+inT+', la parte della casa si divide in parti uguali anche con '+lu+'; nei giorni in cui '+ve(p.nome,'c\'è','ci sono')+' solo '+lu+', la '+ve(p.nome,'paga','pagano')+' tutta '+lu+'.'+(i===os.length-1&&!COI()?' La parte '+np('di','al')+' non cambia.':''))});
+  if(S.ext.length)it('Altre spese.','Internet, rifiuti e le altre spese senza consumi vanno nel mese che scegli, o in tutti i mesi se si ripetono. Si dividono a persona tra chi vive '+inT+(COI()?'':' (o tra tutte le case, se lo scegli)')+'; chi c\'è a giorni conta i suoi giorni.');
   const rn=respN();it('Chi paga.',OGN()?'Ognuno paga la sua parte direttamente al fornitore: il riepilogo dice quanto tocca a ciascuno.':'Le bollette le '+(xpl(rn)?'pagano ':'paga ')+rn+': gli altri rimborsano la loro parte.');
   const ms=rpMonths().filter(m=>casaE(conto(m))>0.005);
   if(ms.length&&(fi.length||os.length)){const m=ms[ms.length-1],c=conto(m),ps=pagOrd(S.osp.filter(p=>(c.alt[p.id]||0)>0.005));
@@ -1746,6 +1787,7 @@ const spHTML=()=>S.sp.map(x=>`<div class="it" data-id="${esc(x.id)}"><input clas
 const render=()=>{
   applicaCfg();
   riepRender();
+  exRender();
   heroMonth();
   for(const [t,cn,ch] of [['gas','chartnoteG','chartG'],['luce','chartnote','chart']]){const g=chartHTML(t);$(cn).textContent=g.note;$(ch).innerHTML=g.html}
 
@@ -2703,9 +2745,37 @@ $('gw').addEventListener('click',async e=>{const b=e.target.closest('[data-g]');
   if(g==='cit'){const x=GCIT[+b.dataset.v];if(x){W.citta={n:x.name,lat:x.latitude,lon:x.longitude};GCIT=[]}return gRender()}});
 if(ghOn())GS.ascolta=1;ghAvvio();
 setTimeout(()=>{if(guidaServe()&&(!ghOn()||GS.stato==='ok'))guidaApri(true)},ghOn()?3500:700);
+// ---- altre spese: elenco e modulo ----
+const extTxt=x=>eu.format(x.euro)+' · '+(x.ogni==='mese'?'ogni mese da '+lab(x.dal)+(x.al?' a '+lab(x.al):''):'una volta, '+lab(x.dal))+(extTutti(x)?' · tra tutte le case':'');
+const exRender=()=>{$('exlist').innerHTML=S.ext.length?'<ul class="rpl">'+S.ext.map(x=>`<li><span>${esc(x.nome)}<small>${esc(extTxt(x))}</small></span><span class="rpa"><button type="button" class="g sm2" data-xa="ed" data-id="${esc(x.id)}">Modifica</button><button type="button" class="g sm2" data-xa="del" data-id="${esc(x.id)}">Elimina</button></span></li>`).join('')+'</ul>':'';
+  $('x-chi').options[0].textContent='Solo chi vive '+xp('in',S.cfg.casaT)};
+const xsay=t=>{$('xmsg').textContent=t};
+const xOgni=()=>{const r=$('x-ogni').value==='mese';$('x-alw').hidden=!r;$('x-dall').textContent=r?'Da':'Mese'};
+const xVuoto=()=>{for(const id of ['x-nome','x-eur','x-dal','x-al'])$(id).value='';$('x-ogni').value='una';$('x-chi').value='T';$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;xOgni()};
+$('x-ogni').addEventListener('change',xOgni);
+$('x-annulla').addEventListener('click',()=>{xVuoto();xsay('')});
+$('fx').addEventListener('submit',e=>{e.preventDefault();
+  const nome=nomeOk($('x-nome').value),eur=num($('x-eur').value),ogni=$('x-ogni').value==='mese'?'mese':'una',dal=$('x-dal').value,al=ogni==='mese'?$('x-al').value:'',chi=$('x-chi').value==='tutti'&&!COI()?'tutti':'T';
+  if(!nome)return xsay('Scrivi che spesa è, per esempio Internet.');
+  if(!(eur>0))return xsay('Scrivi l\'importo in euro.');
+  if(!okM(dal))return xsay(ogni==='mese'?'Scrivi da che mese si paga.':'Scrivi il mese della spesa.');
+  if(al&&al<dal)return xsay('Il mese di fine viene prima di quello di inizio.');
+  if(ogni==='una'?dal<S.inizio:al&&al<S.inizio)return xsay('Si divide da '+lab(S.inizio)+': scegli un mese da lì in poi.');
+  const k=$('fx').dataset.k,old=k?S.ext.find(x=>x.id===k):null;
+  if(!old&&S.ext.length>=30)return xsay('Ci sono già 30 spese: togline una prima.');
+  let id=old?old.id:'';if(!id){do{id='x'+Math.random().toString(36).slice(2,8)}while(S.ext.some(x=>x.id===id))}
+  const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi};if(al)x.al=al;
+  if(old)S.ext[S.ext.indexOf(old)]=x;else S.ext.push(x);
+  const c=curM(),m=extAtt(x,c)?c:ogni==='mese'&&dal<S.inizio?S.inizio:dal;RP=m;
+  commit();xVuoto();const a=extDiv(x,m);
+  xsay((old?'Modificata':'Salvata')+' «'+nome+'». A '+lab(m)+' '+ME()+' paga '+eu.format(a.tu)+': lo trovi in Home, in «Quanto paga ciascuno».')});
+$('exlist').addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!b)return;const x=S.ext.find(y=>y.id===b.dataset.id);if(!x)return;
+  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;$('x-eur').value=x.euro.toFixed(2).replace('.',',');$('x-ogni').value=x.ogni;$('x-dal').value=x.dal;$('x-al').value=x.al||'';$('x-chi').value=x.chi;xOgni();xsay('');
+    $('fx').querySelector('button[type="submit"]').textContent='Salva modifiche';$('x-annulla').hidden=false;$('fxd').open=true;$('x-nome').focus();return}
+  const prev=JSON.parse(JSON.stringify(S.ext));S.ext=S.ext.filter(y=>y!==x);if($('fx').dataset.k===x.id)xVuoto();commit();toast('Tolta «'+x.nome+'».',()=>{S.ext=prev;commit()})});
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
 const SEZ=[...document.querySelectorAll('body>section.band')],TEL=matchMedia('(max-width:820px)');
-const TDI={bollette:'bollette',permanenza:'aggiungi',acqua:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro'};
+const TDI={bollette:'bollette',permanenza:'aggiungi',acqua:'aggiungi',altre:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro'};
 for(const x of SEZ)x.dataset.tab=TDI[x.id]||'mese';
 const TPRIMA={mese:SEZ[0],bollette:$('bollette'),aggiungi:$('pdf'),grafici:$('grafici'),altro:$('login')};
 let TAB='mese';const TSC={};
