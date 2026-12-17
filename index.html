@@ -154,7 +154,7 @@ body.no-gas .hero{grid-template-areas:"lc"!important}body.no-luce .hero{grid-tem
 .rpa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rpc .rpl li{align-items:center}
 .rpc .tg{display:inline-block;margin-top:3px}
 button.sm2{min-height:34px;padding:4px 10px;font-size:13.5px}
-#fx select.sel{width:100%}.xper{border:0;padding:0;margin:14px 0 10px}.xper legend{font-weight:700;padding:0;margin-bottom:4px}#exlist .rpl{margin-top:0}#exlist .rpl li{flex-wrap:wrap;align-items:center}#exlist .rpl li>span:first-child{flex:1 1 200px;min-width:0}#exlist .rpa{flex-wrap:nowrap;flex:none;margin-left:auto}
+#fx select.sel{width:100%}.xpre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px}.xpre span{color:var(--sl);font-size:14px;margin-right:2px}.xper{border:0;padding:0;margin:14px 0 10px}.xper legend{font-weight:700;padding:0;margin-bottom:4px}#exlist .rpl{margin-top:0}#exlist .rpl li{flex-wrap:wrap;align-items:center}#exlist .rpl li>span:first-child{flex:1 1 200px;min-width:0}#exlist .rpa{flex-wrap:nowrap;flex:none;margin-left:auto}
 .rpc{margin-top:18px}.rpc h3{margin:0;font-size:16px}.rpc .rpl{margin-top:8px}.rpc .rpl b{font-size:16px}.rpc li.tot{border-bottom:0}.rpc li.tot span{font-weight:700}.rpc li.tot small{font-weight:400}
 a.bl{display:inline-flex;align-items:center;padding:10px 18px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
 .tg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
@@ -475,6 +475,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <h2>Altre spese</h2>
   <p class="sub">Spesa comune, condominio, rifiuti, internet: spese senza consumi da leggere, con l'importo che hanno, anche diverso ogni volta. Si dividono a persona tra chi vive in casa e vanno nel conto del mese, insieme alle bollette.</p>
   <div id="exlist"></div>
+  <div class="xpre" id="xpre"><span>Aggiungi:</span><button type="button" class="g sm2" data-pre="spesa">Spesa comune</button><button type="button" class="g sm2" data-pre="internet">Internet</button><button type="button" class="g sm2" data-pre="affitto">Affitto</button><button type="button" class="g sm2" data-pre="tari">Rifiuti (TARI)</button><button type="button" class="g sm2" data-pre="condominio">Condominio</button></div>
   <details class="conto agg" id="fxd"><summary>Aggiungi una spesa<small>Un mese solo, tutti i mesi o un importo diviso sui mesi.</small></summary>
   <form id="fx" novalidate>
     <div class="f"><div><label for="x-nome">Che spesa è</label><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet"></div></div>
@@ -1706,7 +1707,7 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
       L+=`<li><span>${esc(cap(x.nome))}<small>${esc(x.det)}</small><span class="tg ${ok?'ok':'da'}">${ok?'✓ Ricevuto il '+esc(dmy(p.d)):'Da ricevere'}</span></span><span class="rpa"><b>${E(-x.e)}</b>${!ok?`<button type="button" class="sm2" data-rp="pag" data-id="${esc(x.id)}">Segna ricevuto</button>`:''}${p?`<button type="button" class="g sm2" data-rp="unpag" data-id="${esc(x.id)}">Annulla</button>`:''}</span></li>`}
     if(rq&&rq.e>0.005)L+=`<li><span>${esc(cap(rq.nome))}<small>${esc(rq.det)} · ${xpl(rq.nome)?'pagano':'paga'} le bollette</small></span><span class="rpa"><b>${E(rq.e)}</b></span></li>`;
     L+=`<li class="tot"><span>Totale<small>${c.v.some(x=>x.t==='ext')?'bollette e altre spese del mese':'tutte le bollette del mese'}</small></span><span class="rpa"><b>${E(tot)}</b></span></li></ul></div>`}
-  L+='<div class="btns">'+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+'</div>';
+  L+='<div class="btns">'+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+(EXT()?'<button type="button" class="g" data-rp="spesa">+ Aggiungi spesa</button>':'')+'</div>';
   // saldo: quanto manca a ognuno, su tutti i mesi
   const open={};
   for(const x of ms){const cx=conto(x);for(const y of paganti(x,cx)){const p=pagOf(x,y.id),d=p?y.e-p.e:y.e;if(Math.abs(d)<0.5)continue;const o=open[y.id]=open[y.id]||{nome:y.nome,s:0,ms:[]};o.s+=d;o.ms.push(x)}
@@ -1730,6 +1731,7 @@ $('riep').addEventListener('click',async e=>{const b=e.target.closest('[data-rp]
   if((a==='pag'||a==='unpag')&&id&&x0){const prev=JSON.parse(JSON.stringify(S.pagX[m]||null)),o=S.pagX[m]=S.pagX[m]||{};
     if(a==='pag')o[id]={d:ymd(new Date()),e:Math.round(x0.e*100)/100};else delete o[id];if(!Object.keys(o).length)delete S.pagX[m];
     commit();foc();toast(chi+(x0.e<0?(a==='pag'?': segnato come ricevuto.':': di nuovo da ricevere.'):(a==='pag'?': segnato come pagato.':': di nuovo da pagare.')),()=>{if(prev)S.pagX[m]=prev;else delete S.pagX[m];commit()});return}
+  if(a==='spesa'){xApri(m);return}
   if(a==='copia'){const ok=await copiaTesto(rpTesto(m));toast(ok?'Riepilogo copiato: incollalo su WhatsApp.':'Non riesco a copiare il riepilogo.')}});
 // menu: evidenzia la sezione in cui sei
 const menuOn=()=>{const L=[...document.querySelectorAll('.menu a')];let cur=L[0];for(const a of L){const t=document.querySelector(a.getAttribute('href'));if(t&&t.getBoundingClientRect().top<90)cur=a}
@@ -2803,6 +2805,12 @@ for(const r of document.querySelectorAll('[name="x-per"]'))r.addEventListener('c
 for(const id of ['x-eur','x-dal','x-al'])$(id).addEventListener('input',xOgni);
 xOgni();
 const xVuoto=()=>{for(const id of ['x-nome','x-eur','x-dal','x-al'])$(id).value='';xSetPer('una');$('x-chi').value='T';$('x-paga').value='';for(const i of $('x-ps').querySelectorAll('input'))i.checked=false;$('x-psw').hidden=true;$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;xOgni()};
+// spese pronte: compilano nome e durata; il mese è quello di oggi (o quello scelto in Home)
+const XPRE={spesa:['Spesa comune','una'],internet:['Internet','sempre'],affitto:['Affitto','sempre'],tari:['Rifiuti (TARI)','diviso'],condominio:['Condominio','una']};
+const xApri=(m,pre)=>{xVuoto();xsay('');const c=curM(),M=m&&m>=S.inizio?m:c>=S.inizio?c:S.inizio;$('x-dal').value=M;
+  if(pre){const [n,p]=XPRE[pre];$('x-nome').value=n;xSetPer(p);if(p==='diviso'){let a=M;for(let i=0;i<11;i++)a=nextM(a);$('x-al').value=a}}
+  xOgni();$('fxd').open=true;(pre?$('x-eur'):$('x-nome')).focus()};
+$('xpre').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b)xApri(null,b.dataset.pre)});
 $('x-annulla').addEventListener('click',()=>{xVuoto();xsay('')});
 $('fx').addEventListener('submit',e=>{e.preventDefault();
   const p=xPer(),f=p==='periodo'||p==='diviso',nome=nomeOk($('x-nome').value),eur=num($('x-eur').value),ogni=p==='una'?'una':'mese',dal=$('x-dal').value,al=f?$('x-al').value:'',cv=$('x-chi').value,chi=cv==='sel'?'sel':cv==='tutti'&&!COI()?'tutti':'T',ps=chi==='sel'?[...$('x-ps').querySelectorAll('input:checked')].map(i=>i.value):[],paga=$('x-paga').value;
