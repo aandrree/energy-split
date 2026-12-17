@@ -3047,10 +3047,12 @@ function agRender(){if(!$('agcase'))return;const ult=o=>{const k=Object.keys(o).
   const aq=Object.values(S.acqua).map(b=>b.a).sort().pop(),nx=(S.ext||[]).length,tile=(a,i,t,x,cl)=>'<button type="button" class="pfk'+(cl?' '+cl:'')+'" '+a+'>'+ico(i,'k')+'<b>'+esc(t)+'</b><small>'+esc(x)+'</small></button>';
   const T=[['ag-gas','gas','Gas',ult(S.bills)],['ag-luce','luce','Luce',ult(S.luce)],['ag-acqua','acqua','Acqua',aq?'Ultima: '+lab(aq.slice(0,7)):'Nessuna ancora'],
   ];
+  // le spese che si ripetono ogni mese e sono ancora attive hanno il loro riquadro; le altre stanno in «Altre spese»
+  const cm=curM(),XR=S.ext.filter(x=>x.ogni==='mese'&&(!x.al||x.al>=cm)),nAl=nx-XR.length;
   const xs=x=>{const p=extPer(x),E=eu.format(x.euro);return p==='una'?E+' · '+lab(x.dal):p==='sempre'?E+' al mese':p==='periodo'?E+' al mese fino a '+lab(x.al):E+' in tutto'};
   $('agcase').innerHTML=T.map(([k,i,t,x])=>tile('data-p="'+k+'"',i,t,x)).join('')
-    +S.ext.map(x=>'<button type="button" class="pfk" data-p="ag-altre" data-x="'+esc(x.id)+'">'+xIcSvg(xIcK(x))+'<b>'+esc(x.nome)+'</b><small>'+esc(xs(x))+'</small></button>').join('')
-    +tile('data-p="ag-altre" data-nx="1"','piu','Nuova spesa',nx?'Un\'altra spesa da dividere':'Internet, rifiuti, condominio…','nuova')
+    +XR.map(x=>'<button type="button" class="pfk" data-p="ag-altre" data-x="'+esc(x.id)+'">'+xIcSvg(xIcK(x))+'<b>'+esc(x.nome)+'</b><small>'+esc(xs(x))+'</small></button>').join('')
+    +tile('data-p="ag-altre" data-nx="1"','boll','Altre spese',nAl?(nAl===1?'1 spesa':nAl+' spese')+' di un mese o finite · aggiungi':'Spesa comune, condominio… o una nuova')
   // persone: i giorni di chi c'è solo a volte, chi vive in casa, una persona nuova
   const coi=COI();
   $('agpers').innerHTML=ospiti().map(q=>tile('data-p="ag-perm" data-o="'+esc(q.id)+'"','cal','Giorni di '+xb(q.nome),'Quanti giorni c\'è, mese per mese')).join('')
