@@ -660,8 +660,8 @@ button.pfk small{font-size:13px;color:var(--sl)}
     <div class="split">
     <h3 class="noco" style="margin-top:24px">Come dividere</h3>
     <div class="opz opm noco" role="radiogroup" aria-label="Come dividere">
-      <label><input type="radio" name="c-met" value="stima"> <span>Stima dai consumi passati<small>Per due appartamenti con un solo contatore. Con le bollette di prima della divisione l'app impara quanto consuma <span data-n="cAs">Appartamento 1 da solo</span>. Ogni mese stima quella parte, e il resto della bolletta è <span data-n="dcT">di Appartamento 2</span>.</small></span></label>
       <label><input type="radio" name="c-met" value="perc"> <span>Percentuale fissa<small>Scegli quanto paga ogni appartamento.</small></span></label>
+      <label><input type="radio" name="c-met" value="stima"> <span>Stima dai consumi passati<small>Per due appartamenti con un solo contatore. Con le bollette di prima della divisione l'app impara quanto consuma <span data-n="cAs">Appartamento 1 da solo</span>. Ogni mese stima quella parte, e il resto della bolletta è <span data-n="dcT">di Appartamento 2</span>.</small></span></label>
     </div>
     <div class="f" id="c-percw" style="margin-top:10px">
       <div><label for="c-percA" data-n="pcA">Parte di Appartamento 1 (%)</label><input id="c-percA" inputmode="decimal" autocomplete="off" placeholder="50"></div>
@@ -2135,13 +2135,16 @@ $('c-sp').addEventListener('click',e=>{const el=e.target.closest('[data-k="x"]')
 const rifai=(fn,t)=>{const prev=prima();fn();S.sto={};S.stoL={};commit();toast(t,()=>{Object.assign(S,clean(prev));commit()})};
 document.querySelectorAll('[name="c-met"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked||r.value===S.cfg.metodo)return;const v=r.value==='perc'?'perc':'stima';
   if(months(m=>m>=S.inizio).length&&!confirm('Cambiare il modo di dividere?\n\nTutti i mesi già divisi si rifanno con il modo nuovo. Puoi annullare subito dopo.')){r.checked=false;applicaCfg();return}
-  rifai(()=>{S.cfg.metodo=v},v==='perc'?'Ora '+S.cfg.casaT+' paga il '+fmt(S.cfg.perc)+'% di ogni bolletta.':'Ora la divisione usa la stima dei consumi.');$('cmmsg').textContent=''}));
+  rifai(()=>{S.cfg.metodo=v;if(v==='perc')percPari()},v==='perc'?'Diviso in parti uguali tra '+percN()+' appartamenti ('+fmt(gPari(percN())[0])+'% ciascuno): puoi cambiarlo qui sotto.':'Ora la divisione usa la stima dei consumi.');$('cmmsg').textContent=''}));
 // riscaldamento e condizionatore: cambiano la stima, quindi i mesi già divisi si rifanno
 const climaCambia=(fn,t)=>{if(months(m=>m>=S.inizio).length&&!confirm('Cambiare?\n\nI mesi già divisi si rifanno con la stima nuova. Puoi annullare subito dopo.')){applicaCfg();return}rifai(fn,t)};
 document.querySelectorAll('[name="c-risc"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;const v=r.value==='ele'?'ele':'gas';if(v===RISC())return;
   climaCambia(()=>{if(v==='ele')S.cfg.risc='ele';else delete S.cfg.risc},v==='ele'?'Ora la stima tiene conto del riscaldamento elettrico.':'Ora la stima tiene conto della caldaia a gas.')}));
 document.querySelectorAll('[name="c-cond"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;const v=r.value!=='0';if(v===COND())return;
   climaCambia(()=>{if(v)delete S.cfg.cond;else S.cfg.cond=false},v?'Ora la stima tiene conto del condizionatore.':'Ora la stima non corregge più la luce per il caldo.')}));
+// parti uguali tra tutti gli appartamenti (quello che c'era già prende l'avanzo dell'arrotondamento)
+const percN=()=>2+S.cfg.case.length,percPari=()=>{const b=gPari(percN())[0];S.cfg.perc=b;for(const h of S.cfg.case)h.perc=b;return b},
+  percEPari=()=>{const b=gPari(percN())[0];return S.cfg.perc===b&&S.cfg.case.every(h=>h.perc===b)};
 // le due percentuali sono legate: se ne cambi una, l'altra fa 100
 for(const [id,ot] of [['c-perc','c-percA'],['c-percA','c-perc']])$(id).addEventListener('input',()=>{const v=num($(id).value);if(v>=0&&v+SX()<=100)$(ot).value=fmt(Math.round((100-v-SX())*10)/10)});
 $('c-percA').addEventListener('change',()=>{const v=num($('c-percA').value);if(!(v>=0&&v+SX()<=100)){$('cmmsg').textContent=SX()?'Con gli altri appartamenti si arriva oltre il 100%: scrivi un numero più basso.':'Scrivi un numero da 0 a 100.';applicaCfg();return}
@@ -2172,12 +2175,12 @@ for(const k of ['casaT','casaA'])$('c-'+k).addEventListener('change',()=>{const 
 // appartamenti in più (solo con la percentuale fissa)
 $('c-caseadd').addEventListener('click',()=>{if(S.cfg.case.length>=6)return $('cnmsg').textContent='Al massimo 8 appartamenti.';
   let id;do{id='c'+Math.random().toString(36).slice(2,7)}while(S.cfg.case.some(h=>h.id===id));const nome='Appartamento '+(S.cfg.case.length+3);
-  rifai(()=>{S.cfg.case.push({id,nome,perc:0})},'Aggiunto: '+nome+'.');$('cnmsg').textContent='Aggiunto '+nome+': scrivi la sua percentuale qui sopra e chi ci vive qui sotto.'});
+  const pari=percEPari();rifai(()=>{S.cfg.case.push({id,nome,perc:0});if(pari)percPari()},'Aggiunto: '+nome+'.');$('cnmsg').textContent=pari?'Aggiunto '+nome+': ora ogni appartamento paga il '+fmt(S.cfg.perc)+'%'+(100%percN()?' circa':'')+'. Puoi cambiarlo qui sopra; chi ci vive lo scrivi qui sotto.':'Aggiunto '+nome+': scrivi la sua percentuale qui sopra e chi ci vive qui sotto.'});
 $('c-casex').addEventListener('change',e=>{const it=e.target.closest('[data-h]');if(!it)return;const h=S.cfg.case.find(x=>x.id===it.dataset.h);if(!h)return;
   const n=e.target.value.trim().replace(/\s+/g,' ').slice(0,40);if(!n){applicaCfg();return}h.nome=n;commit();$('cnmsg').textContent='Salvato: «'+n+'».'});
 $('c-casex').addEventListener('click',e=>{const b=e.target.closest('[data-k="xh"]'),it=e.target.closest('[data-h]');if(!b||!it)return;const h=S.cfg.case.find(x=>x.id===it.dataset.h);if(!h)return;
-  const L=pplH(h.id);if(!confirm('Togliere '+h.nome+'?'+(L.length?' Si tolgono anche le persone che ci vivono: '+elenco(L.map(p=>p.nome))+'.':'')+' La sua percentuale torna '+xp('a',S.cfg.casaA)+'.'))return;
-  rifai(()=>{S.cfg.case=S.cfg.case.filter(x=>x!==h);for(const p of L){delete S.gio[p.id];delete S.gioS[p.id]}S.osp=S.osp.filter(p=>p.casa!==h.id)},'Tolto: '+h.nome+'.')});
+  const L=pplH(h.id);const pari=percEPari();if(!confirm('Togliere '+h.nome+'?'+(L.length?' Si tolgono anche le persone che ci vivono: '+elenco(L.map(p=>p.nome))+'.':'')+(pari?' Gli altri si dividono di nuovo in parti uguali.':' La sua percentuale torna '+xp('a',S.cfg.casaA)+'.')))return;
+  rifai(()=>{S.cfg.case=S.cfg.case.filter(x=>x!==h);if(pari)percPari();for(const p of L){delete S.gio[p.id];delete S.gioS[p.id]}S.osp=S.osp.filter(p=>p.casa!==h.id)},'Tolto: '+h.nome+'.')});
 $('c-percw').addEventListener('change',e=>{const el=e.target.closest('[data-h]');if(!el)return;const h=S.cfg.case.find(x=>x.id===el.dataset.h);if(!h)return;const v=num(el.value);
   const altri=S.cfg.perc+SX()-h.perc;if(!(v>=0&&v+altri<=100)){$('cmmsg').textContent='Con gli altri appartamenti si arriva oltre il 100%: scrivi un numero più basso.';applicaCfg();return}
   const r=Math.round(v*10)/10;if(r===h.perc)return;rifai(()=>{h.perc=r},'Ora '+h.nome+' paga il '+fmt(r)+'% di ogni bolletta.');$('cmmsg').textContent=''});
