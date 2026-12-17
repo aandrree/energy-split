@@ -388,7 +388,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 /* profilo (telefono): una pagina con il profilo, le case e un elenco; ogni voce apre la sua pagina */
 #pgbar{display:none}
-@media(min-width:821px){#profilo{display:none!important}}
+@media(min-width:821px){#profilo,#privacy{display:none!important}}
 @media(max-width:820px){
   body[data-tab="altro"][data-pg] #pgbar{display:flex}
   body:not([data-pg]) section.band[data-tab="altro"]:not(#profilo){display:none!important}
@@ -410,6 +410,8 @@ button.pgb svg{width:20px;height:20px}
 .pfst{font-size:14px;color:var(--sl);margin-top:6px}
 .pfst.ok{color:#15803d;font-weight:700}
 .pfc .gbtn{margin-top:14px}
+button.pfgo{display:inline-flex;align-items:center;gap:2px;margin-top:12px;padding:8px 12px;border:0;background:none;color:var(--ink);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+button.pfgo svg{width:18px;height:18px}
 .pfh{margin:28px 0 12px}
 .pfcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 button.pfk{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:128px;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font-weight:400;box-shadow:0 4px 18px rgba(0,0,0,.06)}
@@ -602,7 +604,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <div class="msg sub" id="ghmsg" aria-live="polite"></div>
   </div>
   <div id="gdsh" data-pgx="case" hidden>
-    <h3 style="margin-top:22px">Le tue case</h3>
+    <h3 class="pgh" style="margin-top:22px">Le tue case</h3>
     <p class="sub">Ogni casa ha le sue bollette, persone e impostazioni, e la condividi con chi vuoi. Se qualcuno ti ha invitato in una sua casa, premi <b>Apri una casa condivisa con te</b> e scegli il file: da lì in poi la trovi in questo elenco.</p>
     <div class="lst" id="ca-list"></div>
     <div class="btns"><button type="button" class="g" id="ca-nuova">Nuova casa</button><button type="button" class="g" id="gdsh-apri">Apri una casa condivisa con te</button></div>
@@ -617,8 +619,8 @@ button.pfk small{font-size:13px;color:var(--sl)}
     <div id="gdsh-alt" hidden></div>
     <div class="msg sub" id="gdshmsg" aria-live="polite"></div>
   </div>
-  <div data-pgx="copia">
-  <h3 class="pgh" style="margin-top:22px">Copia dei dati</h3>
+  <div data-pgx="acc copia">
+  <h3 style="margin-top:22px">Copia dei dati</h3>
   <p class="sub">Un file con tutti i dati della casa aperta: da tenere come scorta, o da caricare per rimettere i dati in una casa.</p>
   <div class="btns"><button type="button" class="g" id="cp-save">Scarica una copia</button><button type="button" class="g" id="cp-load">Carica una copia</button></div>
   <input type="file" id="bkfile" accept=".json,application/json" hidden>
@@ -718,6 +720,10 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <details class="conto"><summary>Come fa il conto<small data-n="contoS">Tocca per leggere come divide gas, luce e acqua.</small></summary>
   <ul id="cfl"></ul>
   </details>
+</div></section>
+<section class="band" id="privacy" data-pgx="privacy"><div class="wrap">
+  <h2 class="pgh">Privacy</h2>
+  <p class="sub">Qui troverai l'informativa sulla privacy: è in preparazione.</p>
 </div></section>
 
 <nav class="tabbar" id="tabbar" aria-label="Schede"><button type="button" data-tab="mese"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5.5h-5V20H4z"/></svg></span>Home</button><button type="button" data-tab="bollette"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-3-1.8-3 1.8-3-1.8L6 21z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg></span>Bollette</button><button type="button" data-tab="aggiungi"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Aggiungi</button><button type="button" data-tab="grafici"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h18M6.5 20v-7M12 20V5M17.5 20v-10"/></svg></span>Statistiche</button><button type="button" data-tab="altro"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6"/></svg></span>Profilo</button></nav>
@@ -2908,6 +2914,7 @@ function ico(k,c){const IC={imp:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M1
   case:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.1c2.6.5 4.5 2.9 4.5 5.9"/>',
   acc:'<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
   copia:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  privacy:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
   rif:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   conto:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
   casa:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
@@ -2916,18 +2923,17 @@ function ico(k,c){const IC={imp:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M1
 function pfRender(){if(!$('pfc'))return;const on=ghOn(),gd=on&&isGD(),nm=String(ME()||'Tu').trim()||'Tu',salvo=on&&GS.stato==='ok'&&GH.sig===sig();
   const st=!on?'I dati restano solo in questo browser.':salvo?'✓ Tutto salvato online':GS.stato==='reauth'?'Ricollega Google per salvare online':GS.stato==='offline'?'Senza connessione: salvo appena torna':GS.stato==='err'?'Salvataggio online non riuscito':GS.stato==='conflitto'?'Da controllare: ci sono due versioni':'Salvo online…';
   $('pfc').innerHTML='<div class="pfav" aria-hidden="true">'+esc(nm.charAt(0).toUpperCase())+'</div><div class="pfn">'+esc(cap(nm))+'</div><div class="pfs">'+esc(gd?GH.email:on?'Collegato con GitHub':'Non hai ancora fatto l\'accesso')+'</div><div class="pfst'+(salvo?' ok':'')+'">'+esc(st)+'</div>'
-    +(gd?'':'<button type="button" class="gbtn" data-pf="in">'+$('gdin').innerHTML+'</button>');
+    +(gd?'':'<button type="button" class="gbtn" data-pf="in">'+$('gdin').innerHTML+'</button>')+'<button type="button" class="pfgo" data-pf="pg" data-p="acc">Account e accesso'+svgR.replace('<svg','<svg class="chev"')+'</button>';
   const nome=GH.casa||CASA0,L=gd?(GH.case||[]):[];
   let V=gd?(L.some(x=>x.id===GH.fid)||!GH.fid?L:[{id:GH.fid,nome,own:!GH.owner,owner:GH.owner||''},...L]):[];if(!V.length)V=[{id:GH.fid||'',nome,own:!GH.owner,owner:GH.owner||''}];
-  $('pfcase').innerHTML=V.map(c=>{const ap=!gd||!c.id||c.id===GH.fid,sub=!gd?'Solo in questo browser':[ap?'Aperta':'',c.own?(ap?'':'Tua'):'Di '+c.owner].filter(Boolean).join(' · ');
+  $('pfcase').innerHTML=V.map(c=>{const ap=!gd||!c.id||c.id===GH.fid,sub=!gd?'Solo in questo browser':[ap?'Aperta · gestisci':'',c.own?(ap?'':'Tua'):'Di '+c.owner].filter(Boolean).join(' · ');
     return '<button type="button" class="pfk'+(ap?' ap':'')+'" data-pf="casa" data-c="'+esc(c.id)+'">'+ico('casa','k')+'<b>'+esc(c.nome)+'</b><small>'+esc(sub)+'</small></button>'}).join('')
-    +(gd?'<button type="button" class="pfk nuova" data-pf="nuova">'+ico('piu','k')+'<b>Nuova casa</b><small>Altre bollette e persone</small></button>':'');
+    +(gd?'<button type="button" class="pfk nuova" data-pf="nuova">'+ico('piu','k')+'<b>Nuova casa</b><small>Crea o apri una casa condivisa</small></button>':'');
   $('pfh-case').textContent=gd?'Le tue case':'La tua casa';
   const it=(k,t,x)=>'<li><button type="button" data-pf="pg" data-p="'+k+'">'+ico(k)+'<span>'+esc(t)+'<small>'+esc(x)+'</small></span>'+svgR.replace('<svg','<svg class="chev"')+'</button></li>';
-  $('pfm').innerHTML=it('imp','Impostazioni','Cosa usi, come dividi, chi vive in casa e chi paga')+it('guida','Configurazione guidata','Poche domande e l\'app imposta tutto da sola')
-    +(gd?it('case','Case e condivisione','Le tue case e chi può vederle'):'')+it('acc','Account e accesso',gd?'Google Drive e salvataggio online':'Accedi per salvare online e usare più dispositivi')
-    +it('copia','Copia dei dati','Scarica o carica un file con tutti i dati')+(!$('riferimento').hidden?it('rif','Bollette di riferimento','Togli dal calcolo i mesi strani'):'')
-    +it('conto','Come fa il conto','Come divide bollette e spese, passo per passo')}
+  $('pfm').innerHTML=it('guida','Configurazione guidata','Poche domande e l\'app imposta tutto da sola')+it('imp','Modifica configurazione','A mano, voce per voce: cosa usi, come dividi, chi vive in casa e chi paga')
+    +(!$('riferimento').hidden?it('rif','Bollette di riferimento','Togli dal calcolo i mesi strani'):'')
+    +it('conto','Come fa il conto','Come divide bollette e spese, passo per passo')+it('privacy','Privacy','Come vengono trattati i tuoi dati')}
 let PFAP=0;
 $('profilo').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b){if(e.target.closest('#pfc'))pgVai('acc',true);return}
   const k=b.dataset.pf;
@@ -2937,7 +2943,7 @@ $('profilo').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');
   if(k==='casa'){const id=b.dataset.c;if(!ghOn()||!isGD())return pgVai('acc',true);if(id&&id!==GH.fid){if(PFAP)return;PFAP=1;b.classList.add('wait');b.querySelector('small').textContent='Apro la casa…';caSay('');return caApri(id).finally(()=>{PFAP=0;const t=$('camsg').textContent;if(t)toast(t);pfRender()})}return pgVai('case',true)}});
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
 const SEZ=[...document.querySelectorAll('body>section.band')],TEL=matchMedia('(max-width:820px)');
-const TDI={profilo:'altro',bollette:'bollette',permanenza:'aggiungi',acqua:'aggiungi',altre:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro'};
+const TDI={profilo:'altro',bollette:'bollette',permanenza:'aggiungi',acqua:'aggiungi',altre:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro',privacy:'altro'};
 for(const x of SEZ)x.dataset.tab=TDI[x.id]||'mese';
 const TPRIMA={mese:SEZ[0],bollette:$('bollette'),aggiungi:$('pdf'),grafici:$('grafici'),altro:$('profilo')};
 let TAB='mese';const TSC={};
@@ -2950,13 +2956,13 @@ const tabDi=el=>el&&el.closest?el.closest('section.band[data-tab]')?.dataset.tab
 
 // pagine del profilo: sul telefono la scheda mostra il profilo; ogni voce apre la sua pagina, con ← e il tasto Indietro
 let PG='',PGNEXT=null;
-const PGT={imp:'Impostazioni',case:'Case e condivisione',acc:'Account e accesso',copia:'Copia dei dati',conto:'Come fa il conto',rif:'Bollette di riferimento'};
-const pgDi=el=>el&&el.closest&&el.closest('[data-pgx]')?el.closest('[data-pgx]').dataset.pgx:'';
+const PGT={imp:'Modifica configurazione',case:'Le tue case',privacy:'Privacy',acc:'Account e accesso',copia:'Copia dei dati',conto:'Come fa il conto',rif:'Bollette di riferimento'};
+const pgDi=el=>el&&el.closest&&el.closest('[data-pgx]')?el.closest('[data-pgx]').dataset.pgx.split(' ')[0]:'';
 const pgVai=(p,push)=>{if(!TEL.matches)p='';const B=document.body,cambia=p!==PG;
   if(p&&push&&cambia)history.pushState({tab:'altro',pg:p},'');
   PG=p;if(p)B.dataset.pg=p;else delete B.dataset.pg;
-  for(const el of document.querySelectorAll('[data-pgx]'))el.classList.toggle('pgoff',!!p&&el.dataset.pgx!==p);
-  for(const x of SEZ)if(x.dataset.tab==='altro'&&!x.dataset.pgx&&x.id!=='profilo')x.classList.toggle('pgoff',!!p&&!x.querySelector('[data-pgx="'+p+'"]'));
+  for(const el of document.querySelectorAll('[data-pgx]'))el.classList.toggle('pgoff',!!p&&!el.dataset.pgx.split(' ').includes(p));
+  for(const x of SEZ)if(x.dataset.tab==='altro'&&!x.dataset.pgx&&x.id!=='profilo')x.classList.toggle('pgoff',!!p&&!x.querySelector('[data-pgx~="'+p+'"]'));
   $('pgtit').textContent=PGT[p]||'';
   if(p==='imp'){$('aggiuntive').open=true;$('manuale').open=true}if(p==='conto')$('conto').querySelector('details').open=true;
   if(cambia&&TAB==='altro')scrollTo(0,0)};
