@@ -781,6 +781,8 @@ const BOL=(()=>{
 <script>
 {
 const KEY='divisione-metano-v1';
+// dopo «Esci» niente deve riscrivere i dati sul dispositivo
+let ESCI=false;
 const GG0={"2021-01":551,"2021-02":370,"2021-03":340,"2021-04":140,"2021-05":0,"2021-06":0,"2021-07":0,"2021-08":0,"2021-09":0,"2021-10":147,"2021-11":356,"2021-12":544,"2022-01":530,"2022-02":375,"2022-03":362,"2022-04":128,"2022-05":0,"2022-06":0,"2022-07":0,"2022-08":0,"2022-09":0,"2022-10":57,"2022-11":325,"2022-12":469,"2023-01":476,"2023-02":390,"2023-03":292,"2023-04":130,"2023-05":0,"2023-06":0,"2023-07":0,"2023-08":0,"2023-09":0,"2023-10":96,"2023-11":353,"2023-12":462,"2024-01":523,"2024-02":349,"2024-03":295,"2024-04":76,"2024-05":0,"2024-06":0,"2024-07":0,"2024-08":0,"2024-09":0,"2024-10":75,"2024-11":379,"2024-12":498,"2025-01":482,"2025-02":389,"2025-03":302,"2025-04":95,"2025-05":0,"2025-06":0,"2025-07":0,"2025-08":0,"2025-09":0,"2025-10":117,"2025-11":361,"2025-12":428,"2026-01":515,"2026-02":336,"2026-03":282,"2026-04":61,"2026-05":0,"2026-06":0,"2026-07":0,"2026-08":0,"2026-09":0,"2026-10":104,"2026-11":343};
 const GC0={"2021-06":96,"2021-07":84,"2021-08":80,"2021-09":27,"2022-05":27,"2022-06":118,"2022-07":222,"2022-08":135,"2022-09":17,"2023-06":69,"2023-07":105,"2023-08":129,"2023-09":22,"2024-06":26,"2024-07":123,"2024-08":157,"2024-09":15,"2025-05":7,"2025-06":160,"2025-07":108,"2025-08":110,"2025-09":6,"2026-05":70,"2026-06":172,"2026-07":228,"2026-08":221,"2026-09":65};
 const SEED=[];
@@ -937,7 +939,7 @@ const GKEY='divisione-metano-gh',GPATH='dati/dati.json';
 const GH=(()=>{try{const o=JSON.parse(localStorage.getItem(GKEY)||'null');return o&&typeof o==='object'?o:{}}catch(e){return {}}})();
 const GS={stato:'no',err:'',busy:false,again:false,t:0,conf:null,confQ:'',checked:false};
 const ghOn=()=>!!(GH.repo&&GH.tok);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(snapshot()));return true}catch(e){st('Non riesco a salvare nel browser: usa "Salva una copia" per non perdere i dati.');return false}};
+const save=()=>{if(ESCI)return true;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));return true}catch(e){st('Non riesco a salvare nel browser: usa "Salva una copia" per non perdere i dati.');return false}};
 const loadAll=()=>{
   let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){st('Questo browser non lascia salvare i dati: quello che inserisci si perde chiudendo la pagina.')}
   if(raw){try{Object.assign(S,clean(JSON.parse(raw)));return}catch(e){st('I dati salvati sono illeggibili: carica una copia di sicurezza.')}}
@@ -1942,7 +1944,7 @@ const aggiornaGG=async manual=>{
 };
 
 // ---- salvataggio online su GitHub: un file JSON nel repository privato, ogni salvataggio è un commit ----
-const ghMeta=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GH))}catch(e){}};
+const ghMeta=()=>{if(ESCI)return;try{localStorage.setItem(GKEY,JSON.stringify(GH))}catch(e){}};
 const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const quando=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return '';const g=ymd(d);return (g===ymd(new Date())?'oggi':'il '+dmy(g))+' alle '+hhmm(d)};
 const b64e=t=>{const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
@@ -2008,10 +2010,14 @@ const ghCollega=async e=>{e.preventDefault();let repo=$('gh-repo').value.trim().
 const ghScollega=async()=>{if(!confirm('Uscire da questo dispositivo?\n\nI dati restano online su GitHub. Da qui si cancellano la chiave e tutti i dati: bollette, persone e PDF letti. Per rivederli rientra con la chiave.'))return;
   if(GH.sig!==sig()){$('ghmsg').textContent='Salvo online le ultime modifiche…';try{await ghSync()}catch(e){}
     if(GH.sig!==sig()&&!confirm('Non riesco a salvare online le ultime modifiche: se esci adesso si perdono.\n\nUscire lo stesso?')){$('ghmsg').textContent='';return}}
-  for(const k of Object.keys(GH))delete GH[k];
+  ESCI=true;for(const k of Object.keys(GH))delete GH[k];
   try{for(const k of [KEY,GKEY,PKEY])localStorage.removeItem(k)}catch(e){}
-  try{const db=await idb();await new Promise(ok=>{const t=db.transaction('h','readwrite');t.objectStore('h').delete('dir');t.oncomplete=ok;t.onerror=ok})}catch(e){}
+  // la cartella del salvataggio automatico: se il browser non risponde, si ricarica lo stesso
+  const dir=(async()=>{const db=await idb();await new Promise(ok=>{const t=db.transaction('h','readwrite');t.objectStore('h').delete('dir');t.oncomplete=ok;t.onerror=ok})})().catch(()=>{});
+  await Promise.race([dir,new Promise(ok=>setTimeout(ok,800))]);
   location.reload()};
+// «Esci» in un'altra scheda o finestra dell'app: anche qui si dimentica tutto e si ricarica
+addEventListener('storage',e=>{if(ESCI)return;if(e.key===null||(e.key===KEY||e.key===GKEY)&&e.newValue===null){ESCI=true;for(const k of Object.keys(GH))delete GH[k];location.reload()}});
 const ghAvvio=()=>{if(!ghOn())return;GS.stato='attesa';ghSync({check:true});
   addEventListener('online',()=>ghSync({check:true}));
   setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)};
