@@ -544,7 +544,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <p class="sub" style="margin-top:8px">Per ogni nome scegli quante persone sono. <b>Vive qui</b>: dal mese al mese che scegli; in «al» lascia <b>presente</b> se ci vive ancora. Così chi arriva o se ne va non cambia i mesi già divisi. <b>A giorni</b>: chi passa ogni tanto; i giorni li scrivi mese per mese in Aggiungi › Permanenza.</p>
     <h3 style="margin-top:18px;font-size:16px">Chi paga le bollette</h3>
     <div class="f"><div><label for="c-resp">Chi paga il fornitore</label><select id="c-resp" class="sel"></select></div></div>
-    <p class="sub" style="margin-top:8px">Gli altri gli danno la loro parte: il riepilogo dice quanto deve dare ciascuno.</p>
+    <p class="sub" style="margin-top:8px">Se paga una persona, gli altri le danno la loro parte. Con «Ognuno paga la sua parte» ciascuno paga direttamente il fornitore. In tutti e due i casi il riepilogo dice quanto tocca a ciascuno.</p>
     <div class="msg sub" id="cnmsg" aria-live="polite"></div>
     </div>
     <div class="split c-stw">
@@ -878,9 +878,11 @@ const xbl=x=>{const b=xb(x);return b.toLowerCase()===x.toLowerCase()?b:b.toLower
 const hT=()=>xbl(S.cfg.casaT),hA=()=>xbl(S.cfg.casaA);
 const PERC=()=>S.cfg.metodo==='perc';
 // chi paga le bollette al fornitore: l'altra casa ('al'), tu ('tu') o una persona della tua casa; gli altri gli danno la loro parte
-const RESP=()=>{const r=S.cfg.resp;return r==='tu'?'tu':r!=='al'&&S.osp.some(p=>p.id===r)?r:'al'};
+// ognuno: nessuno raccoglie, ognuno paga la sua parte direttamente al fornitore
+const OGN=()=>S.cfg.resp==='ognuno';
+const RESP=()=>{const r=S.cfg.resp;return r==='ognuno'?'ognuno':r==='tu'?'tu':r!=='al'&&S.osp.some(p=>p.id===r)?r:'al'};
 const ME=()=>S.cfg.io;
-const respN=()=>{const r=RESP();return r==='al'?nn('al'):r==='tu'?ME():S.osp.find(p=>p.id===r).nome};
+const respN=()=>{const r=RESP();return r==='ognuno'?'ognuno':r==='al'?nn('al'):r==='tu'?ME():S.osp.find(p=>p.id===r).nome};
 const svgL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const svgR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
@@ -1525,7 +1527,7 @@ const rpTesto=m=>{const c=conto(m),E=x=>eu.format(x),rn=respN();let t=cap(hT())+
   for(const x of c.v)t+=x.nome+' ('+x.det+'): '+E(x.eh)+'\n';
   t+='Parte '+xp('di',S.cfg.casaT)+': '+E(casaE(c))+'\n';
   for(const x of paganti(m,c)){const st=statoX(m,x,c);t+='\n'+cap(x.nome)+': '+E(x.e)+' ('+x.det+')'+(st.k==='ok'?' – pagato':'')}
-  t+='\n\nDa dare '+xp('a',rn)+', che '+(xpl(rn)?'pagano':'paga')+' le bollette.';
+  t+=OGN()?'\n\nOgnuno paga la sua parte direttamente al fornitore.':'\n\nDa dare '+xp('a',rn)+', che '+(xpl(rn)?'pagano':'paga')+' le bollette.';
   if(c.manca.length)t+='\n'+c.manca.join(' ');return t};
 const copiaTesto=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){
   const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
@@ -1538,7 +1540,7 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
   if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>`<li><span>${esc(x.nome)}<small>${esc(x.det)}</small></span><b>${E(x.eh)}</b></li>`).join('')+'</ul>';
   for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
   if(c.v.length){const tot=Q.reduce((a,x)=>a+x.e,0),rq=Q.find(x=>x.id===RS);
-    L+='<div class="rpc"><h3>Chi paga</h3><p class="sm sub">Si dà tutto '+esc(xp('a',rn))+', che '+(xpl(rn)?'pagano':'paga')+' le bollette.</p><ul class="rpl">';
+    L+='<div class="rpc"><h3>Chi paga</h3><p class="sm sub">'+(OGN()?'Ognuno paga la sua parte direttamente al fornitore.':'Si dà tutto '+esc(xp('a',rn))+', che '+(xpl(rn)?'pagano':'paga')+' le bollette.')+'</p><ul class="rpl">';
     for(const x of PG){const st=statoX(m,x,c),p=pagOf(m,x.id);
       L+=`<li><span>${esc(cap(x.nome))}<small>${esc(x.det)}</small><span class="tg ${st.k}">${st.k==='ok'?'✓ ':''}${esc(st.txt)}</span></span><span class="rpa"><b>${E(x.e)}</b>${st.k!=='ok'?`<button type="button" class="sm2" data-rp="pag" data-id="${esc(x.id)}">Segna pagato</button>`:''}${p?`<button type="button" class="g sm2" data-rp="unpag" data-id="${esc(x.id)}">Annulla</button>`:''}</span></li>`}
     if(rq&&rq.e>0.005)L+=`<li><span>${esc(cap(rq.nome))}<small>${esc(rq.det)} · ${xpl(rq.nome)?'pagano':'paga'} le bollette</small></span><span class="rpa"><b>${E(rq.e)}</b></span></li>`;
@@ -1603,7 +1605,7 @@ const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,cT=S.cfg.casaT,G=S.cfg.ga
     it(cap(elenco(fi.map(p=>p.nome)))+'.',(tanti?'Vivono '+inT+' e dividono la parte della casa in parti uguali, persona per persona':cap(ve(fi[0].nome,'vive','vivono'))+' '+inT+' e paga tutta la parte della casa, salvo i giorni degli ospiti')+(dd.length?' ('+elenco(dd.map(p=>p.nome+' '+per(p)))+')':'')+'.')}
   os.forEach((p,i)=>{const lu=xlui(p.nome);
     it(cap(p.nome)+'.','Nei giorni in cui '+ve(p.nome,'è','sono')+' '+inT+', la parte della casa si divide in parti uguali anche con '+lu+'; nei giorni in cui '+ve(p.nome,'c\'è','ci sono')+' solo '+lu+', la '+ve(p.nome,'paga','pagano')+' tutta '+lu+'.'+(i===os.length-1?' La parte '+np('di','al')+' non cambia.':''))});
-  const rn=respN();it('Chi paga.','Le bollette le '+(xpl(rn)?'pagano ':'paga ')+rn+': gli altri '+(xpl(rn)?'gli':'gli')+' danno la loro parte.');
+  const rn=respN();it('Chi paga.',OGN()?'Ognuno paga la sua parte direttamente al fornitore: il riepilogo dice quanto tocca a ciascuno.':'Le bollette le '+(xpl(rn)?'pagano ':'paga ')+rn+': gli altri gli danno la loro parte.');
   const ms=rpMonths().filter(m=>casaE(conto(m))>0.005);
   if(ms.length&&(fi.length||os.length)){const m=ms[ms.length-1],c=conto(m),ps=pagOrd(S.osp.filter(p=>(c.alt[p.id]||0)>0.005));
     if(ps.length)it('Esempio.','A '+lab(m)+' la parte '+diT+' è '+eu.format(casaE(c))+': '+elenco([ME()+' '+eu.format(c.tu),...ps.map(p=>p.nome+' '+eu.format(c.alt[p.id])+(p.tipo==='giorni'?' ('+gTxt(p,m)+')':''))])+'.')}
@@ -1634,7 +1636,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   const g=curG();$('ospsel').innerHTML=ospiti().length>1?ospiti().map(p=>`<button type="button" class="g${p.id===g.id?' on':''}" aria-pressed="${p.id===g.id}" data-osp="${esc(p.id)}">${esc(xb(p.nome))}</button>`).join(''):'';
   if(!$('c-pers').contains(document.activeElement))$('c-pers').innerHTML=persHTML();
   if(!$('c-persA').contains(document.activeElement))$('c-persA').innerHTML=pRow(pAl(),false);
-  if(document.activeElement!==$('c-resp')){const o=[['al',cap(nn('al'))],['tu',cap(ME())],...S.osp.map(p=>[p.id,cap(p.nome)])];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
+  if(document.activeElement!==$('c-resp')){const o=[['al',cap(nn('al'))],['tu',cap(ME())],...S.osp.map(p=>[p.id,cap(p.nome)]),['ognuno','Ognuno paga la sua parte']];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
   if(!$('c-sp').contains(document.activeElement))$('c-sp').innerHTML=spHTML();
   $('c-cit').textContent=c.citta.n};
 const pRow=(p,x)=>{const n=p.n||1,F=p.tipo==='fisso';return `<div class="it" data-id="${esc(p.id)}"><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome" placeholder="${p.id==='al'?'Famiglia 1':p.id==='tu'?'Persona 1':'Nome'}">
@@ -1851,7 +1853,7 @@ $('f-mese').addEventListener('change',()=>{if(FB){FB=null;say('')}});
 const nuovoId=p=>{let i;do{i=p+Math.random().toString(36).slice(2,8)}while(S.osp.some(x=>x.id===i)||S.sp.some(x=>x.id===i));return i};
 const prima=()=>JSON.parse(JSON.stringify(snapshot()));
 const RIC=' Le bollette già divise mostrano Ricalcola: premilo per aggiornarle.';
-$('c-resp').addEventListener('change',()=>{S.cfg.resp=$('c-resp').value;commit();$('cnmsg').textContent='Salvato: le bollette le '+(xpl(respN())?'pagano ':'paga ')+respN()+'.'});
+$('c-resp').addEventListener('change',()=>{S.cfg.resp=$('c-resp').value;commit();$('cnmsg').textContent=OGN()?'Salvato: ognuno paga la sua parte direttamente al fornitore.':'Salvato: le bollette le '+(xpl(respN())?'pagano ':'paga ')+respN()+'.'});
 $('fpers').addEventListener('submit',e=>{e.preventDefault();const n=nomeOk($('c-pn').value),t=$('c-pt').value==='giorni'?'giorni':'fisso';
   if(!n)return $('cnmsg').textContent='Scrivi il nome.';if(S.osp.length>=16)return $('cnmsg').textContent='Al massimo 16 nomi.';
   const p={id:nuovoId('p'),nome:n,tipo:t};if(t==='fisso'){const sm=months(m=>m>=S.inizio);p.dal=sm.length?sm[sm.length-1]:S.inizio}
