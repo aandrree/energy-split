@@ -414,6 +414,7 @@ button.pgb svg{width:20px;height:20px}
 .pfcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 button.pfk{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:128px;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font-weight:400;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 button.pfk.ap{border:2px solid var(--ink);padding:15px}
+button.pfk.wait{opacity:.6;pointer-events:none}
 button.pfk svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}
 button.pfk.nuova{border-style:dashed;box-shadow:none;color:var(--sl)}
 button.pfk b{font-size:16px;color:var(--ink);overflow-wrap:anywhere}
@@ -2927,12 +2928,13 @@ function pfRender(){if(!$('pfc'))return;const on=ghOn(),gd=on&&isGD(),nm=String(
     +(gd?it('case','Case e condivisione','Le tue case e chi può vederle'):'')+it('acc','Account e accesso',gd?'Google Drive e salvataggio online':'Accedi per salvare online e usare più dispositivi')
     +it('copia','Copia dei dati','Scarica o carica un file con tutti i dati')+(!$('riferimento').hidden?it('rif','Bollette di riferimento','Togli dal calcolo i mesi strani'):'')
     +it('conto','Come fa il conto','Come divide bollette e spese, passo per passo')}
+let PFAP=0;
 $('profilo').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b){if(e.target.closest('#pfc'))pgVai('acc',true);return}
   const k=b.dataset.pf;
   if(k==='in')return $('gdin').click();
   if(k==='pg'){if(b.dataset.p==='guida')return guidaApri(false);return pgVai(b.dataset.p,true)}
   if(k==='nuova'){pgVai('case',true);return $('ca-nuova').click()}
-  if(k==='casa'){const id=b.dataset.c;if(!ghOn()||!isGD())return pgVai('acc',true);if(id&&id!==GH.fid)return caApri(id);return pgVai('case',true)}});
+  if(k==='casa'){const id=b.dataset.c;if(!ghOn()||!isGD())return pgVai('acc',true);if(id&&id!==GH.fid){if(PFAP)return;PFAP=1;b.classList.add('wait');b.querySelector('small').textContent='Apro la casa…';caSay('');return caApri(id).finally(()=>{PFAP=0;const t=$('camsg').textContent;if(t)toast(t);pfRender()})}return pgVai('case',true)}});
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
 const SEZ=[...document.querySelectorAll('body>section.band')],TEL=matchMedia('(max-width:820px)');
 const TDI={profilo:'altro',bollette:'bollette',permanenza:'aggiungi',acqua:'aggiungi',altre:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro'};
