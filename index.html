@@ -473,18 +473,19 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 <section class="band" id="altre"><div class="wrap">
   <h2>Altre spese</h2>
-  <p class="sub">Internet, rifiuti, condominio, spesa comune: spese senza consumi da leggere. Si dividono a persona tra chi vive in casa e vanno nel conto del mese, insieme alle bollette.</p>
+  <p class="sub">Spesa comune, condominio, rifiuti, internet: spese senza consumi da leggere, con l'importo che hanno, anche diverso ogni volta. Si dividono a persona tra chi vive in casa e vanno nel conto del mese, insieme alle bollette.</p>
   <div id="exlist"></div>
-  <details class="conto agg" id="fxd"><summary>Aggiungi una spesa<small>Una volta sola o tutti i mesi.</small></summary>
+  <details class="conto agg" id="fxd"><summary>Aggiungi una spesa<small>Ogni volta con il suo importo.</small></summary>
   <form id="fx" novalidate>
     <div class="f">
       <div><label for="x-nome">Che spesa è</label><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet"></div>
       <div><label for="x-eur">Importo (€)</label><input id="x-eur" inputmode="decimal" autocomplete="off" placeholder="30,00"></div>
-      <div><label for="x-ogni">Quando</label><select id="x-ogni" class="sel"><option value="una">Una volta</option><option value="mese">Ogni mese</option></select></div>
+      <div><label for="x-ogni">Quando</label><select id="x-ogni" class="sel"><option value="una">Solo un mese</option><option value="mese">Ogni mese uguale</option></select></div>
       <div><label for="x-dal" id="x-dall">Mese</label><input id="x-dal" type="month" required></div>
       <div id="x-alw" hidden><label for="x-al">Fino a (se finisce)</label><input id="x-al" type="month"></div>
       <div class="noco"><label for="x-chi">Tra chi</label><select id="x-chi" class="sel"><option value="T">Solo chi vive in casa</option><option value="tutti">Tutte le case, a persona</option></select></div>
     </div>
+    <p class="sub" id="x-hint" style="font-size:14px;margin:6px 0 0"></p>
     <div class="btns" style="margin-top:14px"><button type="submit">Salva spesa</button><button type="button" class="g" id="x-annulla" hidden>Annulla</button></div>
     <div class="msg" id="xmsg" aria-live="polite"></div>
   </form>
@@ -1597,7 +1598,7 @@ const extDiv=(x,m)=>{const w=presT(m),u=presU(w),T=extTutti(x),a=T?presA(m):0,H=
   for(const id in w){const v=x.euro*w[id]/tot;if(id==='tu')o.tu+=v;else{o.alt[id]=(o.alt[id]||0)+v;o.fra+=v}o.casa+=v}
   for(const h of H)for(const id in h)o.alt[id]=(o.alt[id]||0)+x.euro*h[id]/tot;
   o.al=x.euro*a/tot;return o};
-const extDet=x=>(x.ogni==='mese'?'ogni mese':'una volta')+(extTutti(x)?' · '+eu.format(x.euro)+' tra tutte le case':'');
+const extDet=x=>(x.ogni==='mese'?'ogni mese':'solo questo mese')+(extTutti(x)?' · '+eu.format(x.euro)+' tra tutte le case':'');
 // i mesi in cui c'è una spesa: quelle di ogni mese arrivano fino a questo mese (o al mese in cui finiscono)
 const extMesi=()=>{const o=new Set(),c=curM();for(const x of S.ext){if(x.ogni!=='mese'){if(x.dal>=S.inizio)o.add(x.dal);continue}
   let m=x.dal<S.inizio?S.inizio:x.dal;const fine=x.al||(c>m?c:m);for(let i=0;m<=fine&&i<600;i++,m=nextM(m))o.add(m)}return o};
@@ -2750,11 +2751,13 @@ $('gw').addEventListener('click',async e=>{const b=e.target.closest('[data-g]');
 if(ghOn())GS.ascolta=1;ghAvvio();
 setTimeout(()=>{if(guidaServe()&&(!ghOn()||GS.stato==='ok'))guidaApri(true)},ghOn()?3500:700);
 // ---- altre spese: elenco e modulo ----
-const extTxt=x=>eu.format(x.euro)+' · '+(x.ogni==='mese'?'ogni mese da '+lab(x.dal)+(x.al?' a '+lab(x.al):''):'una volta, '+lab(x.dal))+(extTutti(x)?' · tra tutte le case':'');
+const extTxt=x=>eu.format(x.euro)+' · '+(x.ogni==='mese'?'ogni mese da '+lab(x.dal)+(x.al?' a '+lab(x.al):''):lab(x.dal))+(extTutti(x)?' · tra tutte le case':'');
 const exRender=()=>{$('exlist').innerHTML=S.ext.length?'<ul class="rpl">'+S.ext.map(x=>`<li><span>${esc(x.nome)}<small>${esc(extTxt(x))}</small></span><span class="rpa"><button type="button" class="g sm2" data-xa="ed" data-id="${esc(x.id)}">Modifica</button><button type="button" class="g sm2" data-xa="del" data-id="${esc(x.id)}">Elimina</button></span></li>`).join('')+'</ul>':'';
   $('x-chi').options[0].textContent='Solo chi vive '+xp('in',S.cfg.casaT)};
 const xsay=t=>{$('xmsg').textContent=t};
-const xOgni=()=>{const r=$('x-ogni').value==='mese';$('x-alw').hidden=!r;$('x-dall').textContent=r?'Da':'Mese'};
+const xOgni=()=>{const r=$('x-ogni').value==='mese';$('x-alw').hidden=!r;$('x-dall').textContent=r?'Da':'Mese';
+  $('x-hint').textContent=r?'Per le spese uguali tutti i mesi, come internet: la scrivi una volta sola. Se l\'importo cambia, metti «Fino a» e aggiungine una nuova dal mese dopo.':'Per le spese che cambiano, come la spesa comune: aggiungila ogni volta con il suo importo, anche più di una nello stesso mese.'};
+xOgni();
 const xVuoto=()=>{for(const id of ['x-nome','x-eur','x-dal','x-al'])$(id).value='';$('x-ogni').value='una';$('x-chi').value='T';$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;xOgni()};
 $('x-ogni').addEventListener('change',xOgni);
 $('x-annulla').addEventListener('click',()=>{xVuoto();xsay('')});
