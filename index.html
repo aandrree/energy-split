@@ -154,7 +154,7 @@ body.no-gas .hero{grid-template-areas:"lc"!important}body.no-luce .hero{grid-tem
 .rpa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rpc .rpl li{align-items:center}
 .rpc .tg{display:inline-block;margin-top:3px}
 button.sm2{min-height:34px;padding:4px 10px;font-size:13.5px}
-#fx select.sel{width:100%}#exlist .rpl{margin-top:0}#exlist .rpa{flex-wrap:nowrap}
+#fx select.sel{width:100%}.xper{border:0;padding:0;margin:14px 0 10px}.xper legend{font-weight:700;padding:0;margin-bottom:4px}#exlist .rpl{margin-top:0}#exlist .rpl li{flex-wrap:wrap;align-items:center}#exlist .rpl li>span:first-child{flex:1 1 200px;min-width:0}#exlist .rpa{flex-wrap:nowrap;flex:none;margin-left:auto}
 .rpc{margin-top:18px}.rpc h3{margin:0;font-size:16px}.rpc .rpl{margin-top:8px}.rpc .rpl b{font-size:16px}.rpc li.tot{border-bottom:0}.rpc li.tot span{font-weight:700}.rpc li.tot small{font-weight:400}
 a.bl{display:inline-flex;align-items:center;padding:10px 18px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
 .tg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
@@ -475,14 +475,19 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <h2>Altre spese</h2>
   <p class="sub">Spesa comune, condominio, rifiuti, internet: spese senza consumi da leggere, con l'importo che hanno, anche diverso ogni volta. Si dividono a persona tra chi vive in casa e vanno nel conto del mese, insieme alle bollette.</p>
   <div id="exlist"></div>
-  <details class="conto agg" id="fxd"><summary>Aggiungi una spesa<small>Ogni volta con il suo importo.</small></summary>
+  <details class="conto agg" id="fxd"><summary>Aggiungi una spesa<small>Un mese solo, tutti i mesi o un importo diviso sui mesi.</small></summary>
   <form id="fx" novalidate>
+    <div class="f"><div><label for="x-nome">Che spesa è</label><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet"></div></div>
+    <fieldset class="xper"><legend>Quanto dura</legend><div class="opz opm">
+      <label><input type="radio" name="x-per" value="una" checked> <span>Solo un mese<small>Per esempio una spesa comune o una rata del condominio.</small></span></label>
+      <label><input type="radio" name="x-per" value="sempre"> <span>Ogni mese, senza fine<small>Stesso importo da un mese in poi: arriva da sola fino a oggi e continua. Per esempio internet.</small></span></label>
+      <label><input type="radio" name="x-per" value="periodo"> <span>Ogni mese, da un mese a un altro<small>Stesso importo ogni mese, con un inizio e una fine. Per esempio un abbonamento di un anno.</small></span></label>
+      <label><input type="radio" name="x-per" value="diviso"> <span>Un importo diviso su più mesi<small>Una spesa sola, divisa in parti uguali sui mesi che scegli. Per esempio la TARI dell'anno.</small></span></label>
+    </div></fieldset>
     <div class="f">
-      <div><label for="x-nome">Che spesa è</label><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet"></div>
-      <div><label for="x-eur">Importo (€)</label><input id="x-eur" inputmode="decimal" autocomplete="off" placeholder="30,00"></div>
-      <div><label for="x-ogni">Quando</label><select id="x-ogni" class="sel"><option value="una">Solo un mese</option><option value="mese">Ogni mese uguale</option></select></div>
       <div><label for="x-dal" id="x-dall">Mese</label><input id="x-dal" type="month" required></div>
-      <div id="x-alw" hidden><label for="x-al">Fino a (se finisce)</label><input id="x-al" type="month"></div>
+      <div id="x-alw" hidden><label for="x-al">Fino a</label><input id="x-al" type="month"></div>
+      <div><label for="x-eur" id="x-eurl">Importo (€)</label><input id="x-eur" inputmode="decimal" autocomplete="off" placeholder="30,00"></div>
       <div class="noco"><label for="x-chi">Tra chi</label><select id="x-chi" class="sel"><option value="T">Solo chi vive in casa</option><option value="tutti">Tutte le case, a persona</option></select></div>
     </div>
     <p class="sub" id="x-hint" style="font-size:14px;margin:6px 0 0"></p>
@@ -984,7 +989,7 @@ const persClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d)=>Number.isIntege
 const pagClean=p=>{const o={};if(p&&typeof p==='object')for(const [k,v] of Object.entries(p))if(okM(k)&&v&&typeof v.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&Number.isFinite(+v.e)){o[k]={d:v.d,e:+v.e};if(v.v&&typeof v.v==='object'){const w={};for(const [i,x] of Object.entries(v.v))if(/^(gas|luce|acqua\|.+|ext\|[a-z0-9]{1,12})$/.test(i)&&x&&typeof x.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(+x.e))w[i]={d:x.d,e:+x.e};o[k].v=w}}return o};
 const mieClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d,mx)=>v!=null&&v!==''&&Number.isFinite(+v)&&+v>=0&&+v<=mx?+v:d;return {g:f(p.g,5,100),l:f(p.l,50,1000)}};
 // altre spese: {id, nome, euro, ogni:'una'|'mese', dal (mese), al (mese, solo ogni mese), chi:'T'|'tutti'}
-const extClean=a=>{const out=[],ids=new Set();if(!Array.isArray(a))return out;for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'',nome=nomeOk(x.nome),e=+x.euro;if(!id||ids.has(id)||!nome||!(Number.isFinite(e)&&e>0&&e<=1e6)||!okM(x.dal))continue;ids.add(id);const o={id,nome,euro:Math.round(e*100)/100,ogni:x.ogni==='mese'?'mese':'una',dal:x.dal,chi:x.chi==='tutti'?'tutti':'T'};if(o.ogni==='mese'&&okM(x.al)&&x.al>=x.dal)o.al=x.al;out.push(o);if(out.length>=30)break}return out};
+const extClean=a=>{const out=[],ids=new Set();if(!Array.isArray(a))return out;for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'',nome=nomeOk(x.nome),e=+x.euro;if(!id||ids.has(id)||!nome||!(Number.isFinite(e)&&e>0&&e<=1e6)||!okM(x.dal))continue;ids.add(id);const o={id,nome,euro:Math.round(e*100)/100,ogni:x.ogni==='mese'?'mese':'una',dal:x.dal,chi:x.chi==='tutti'?'tutti':'T'};if(o.ogni==='mese'&&okM(x.al)&&x.al>=x.dal){o.al=x.al;if(x.tot===true)o.tot=true}out.push(o);if(out.length>=30)break}return out};
 const clean=o=>{
   const bills={},luce={},g={},sto={},stoL={},K=['euro','tu','par','pc','eTu','ePar','lo','hi'];
   if(o&&o.bills&&typeof o.bills==='object') for(const v of Object.values(o.bills))
@@ -1593,15 +1598,19 @@ const extDel=m=>S.ext.filter(x=>extAtt(x,m));
 const extIn=m=>S.ext.some(x=>extAtt(x,m));
 const EXT=()=>S.cfg.ext!==false;
 const extTutti=x=>x.chi==='tutti'&&!COI();
-const extDiv=(x,m)=>{const w=presT(m),u=presU(w),T=extTutti(x),a=T?presA(m):0,H=T?CX().map(h=>presH(m,h.id)):[],tot=u+a+H.reduce((s,h)=>s+presU(h),0),o={tu:0,alt:{},al:0,fra:0,casa:0};
-  if(!(tot>0)){o.tu=o.casa=x.euro;return o}
-  for(const id in w){const v=x.euro*w[id]/tot;if(id==='tu')o.tu+=v;else{o.alt[id]=(o.alt[id]||0)+v;o.fra+=v}o.casa+=v}
-  for(const h of H)for(const id in h)o.alt[id]=(o.alt[id]||0)+x.euro*h[id]/tot;
-  o.al=x.euro*a/tot;return o};
-const extDet=x=>(x.ogni==='mese'?'ogni mese':'solo questo mese')+(extTutti(x)?' · '+eu.format(x.euro)+' tra tutte le case':'');
-// i mesi in cui c'è una spesa: quelle di ogni mese arrivano fino a questo mese (o al mese in cui finiscono)
+const nMesi=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5)-+a.slice(5))+1;
+// quanto vale la spesa in un mese: con «diviso sui mesi» l'importo è in tutto e ogni mese ne ha una parte uguale
+const extE=x=>x.tot&&x.al?x.euro/nMesi(x.dal,x.al):x.euro;
+const extPer=x=>x.ogni!=='mese'?'una':!x.al?'sempre':x.tot?'diviso':'periodo';
+const extDiv=(x,m)=>{const E=extE(x),w=presT(m),u=presU(w),T=extTutti(x),a=T?presA(m):0,H=T?CX().map(h=>presH(m,h.id)):[],tot=u+a+H.reduce((s,h)=>s+presU(h),0),o={tu:0,alt:{},al:0,fra:0,casa:0};
+  if(!(tot>0)){o.tu=o.casa=E;return o}
+  for(const id in w){const v=E*w[id]/tot;if(id==='tu')o.tu+=v;else{o.alt[id]=(o.alt[id]||0)+v;o.fra+=v}o.casa+=v}
+  for(const h of H)for(const id in h)o.alt[id]=(o.alt[id]||0)+E*h[id]/tot;
+  o.al=E*a/tot;return o};
+const extDet=x=>{const p=extPer(x);return (p==='una'?'solo questo mese':p==='sempre'?'ogni mese':p==='periodo'?'ogni mese fino a '+lab(x.al):'parte di '+eu.format(x.euro)+' su '+nMesi(x.dal,x.al)+' mesi')+(extTutti(x)?' · '+eu.format(extE(x))+' tra tutte le case':'')};
+// i mesi in cui c'è una spesa: quelle che si ripetono compaiono fino a questo mese (o al mese in cui finiscono), non nei mesi futuri
 const extMesi=()=>{const o=new Set(),c=curM();for(const x of S.ext){if(x.ogni!=='mese'){if(x.dal>=S.inizio)o.add(x.dal);continue}
-  let m=x.dal<S.inizio?S.inizio:x.dal;const fine=x.al||(c>m?c:m);for(let i=0;m<=fine&&i<600;i++,m=nextM(m))o.add(m)}return o};
+  let m=x.dal<S.inizio?S.inizio:x.dal;const ora=c>m?c:m,fine=x.al&&x.al<ora?x.al:ora;for(let i=0;m<=fine&&i<600;i++,m=nextM(m))o.add(m)}return o};
 const conto=m=>{const I=info(m),r={m,v:[],tu:0,fra:0,gen:0,alt:{},manca:[],mancaH:[]};
   const addA=(id,v)=>{r.alt[id]=(r.alt[id]||0)+v};
   for(const [t,b,x,er] of [['gas',I.gb,I.gr,I.ge],['luce',I.lb,I.lr,I.le]]){const nome=t==='gas'?'Gas':'Luce';
@@ -1737,7 +1746,7 @@ const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,cT=S.cfg.casaT,G=S.cfg.ga
     it(cap(elenco(fi.map(p=>p.nome)))+'.',(tanti?'Vivono '+inT+' e dividono '+(COI()?'le bollette':'la parte della casa')+' in parti uguali, persona per persona':cap(ve(fi[0].nome,'vive','vivono'))+' '+inT+' e paga '+(COI()?'tutte le bollette':'tutta la parte della casa')+', salvo i giorni degli ospiti')+(dd.length?' ('+elenco(dd.map(p=>p.nome+' '+per(p)))+')':'')+'.')}
   os.forEach((p,i)=>{const lu=xlui(p.nome);
     it(cap(p.nome)+'.','Nei giorni in cui '+ve(p.nome,'è','sono')+' '+inT+', la parte della casa si divide in parti uguali anche con '+lu+'; nei giorni in cui '+ve(p.nome,'c\'è','ci sono')+' solo '+lu+', la '+ve(p.nome,'paga','pagano')+' tutta '+lu+'.'+(i===os.length-1&&!COI()?' La parte '+np('di','al')+' non cambia.':''))});
-  if(S.ext.length)it('Altre spese.','Internet, rifiuti e le altre spese senza consumi vanno nel mese che scegli, o in tutti i mesi se si ripetono. Si dividono a persona tra chi vive '+inT+(COI()?'':' (o tra tutte le case, se lo scegli)')+'; chi c\'è a giorni conta i suoi giorni.');
+  if(S.ext.length)it('Altre spese.','Le spese senza consumi vanno nei mesi che scegli: un mese solo, ogni mese da un mese in poi o da un mese a un altro. Un importo diviso su più mesi conta una parte uguale in ognuno. Si dividono a persona tra chi vive '+inT+(COI()?'':' (o tra tutte le case, se lo scegli)')+'; chi c\'è a giorni conta i suoi giorni.');
   const rn=respN();it('Chi paga.',OGN()?'Ognuno paga la sua parte direttamente al fornitore: il riepilogo dice quanto tocca a ciascuno.':'Le bollette le '+(xpl(rn)?'pagano ':'paga ')+rn+': gli altri rimborsano la loro parte.');
   const ms=rpMonths().filter(m=>casaE(conto(m))>0.005);
   if(ms.length&&(fi.length||os.length)){const m=ms[ms.length-1],c=conto(m),ps=pagOrd(S.osp.filter(p=>(c.alt[p.id]||0)>0.005));
@@ -2751,33 +2760,41 @@ $('gw').addEventListener('click',async e=>{const b=e.target.closest('[data-g]');
 if(ghOn())GS.ascolta=1;ghAvvio();
 setTimeout(()=>{if(guidaServe()&&(!ghOn()||GS.stato==='ok'))guidaApri(true)},ghOn()?3500:700);
 // ---- altre spese: elenco e modulo ----
-const extTxt=x=>eu.format(x.euro)+' · '+(x.ogni==='mese'?'ogni mese da '+lab(x.dal)+(x.al?' a '+lab(x.al):''):lab(x.dal))+(extTutti(x)?' · tra tutte le case':'');
+const extTxt=x=>{const p=extPer(x),E=eu.format(x.euro);return (p==='una'?E+' · '+lab(x.dal):p==='sempre'?E+' al mese · da '+lab(x.dal)+', senza fine':p==='periodo'?E+' al mese · da '+lab(x.dal)+' a '+lab(x.al):E+' in tutto · da '+lab(x.dal)+' a '+lab(x.al)+' ('+eu.format(extE(x))+' al mese)')+(extTutti(x)?' · tra tutte le case':'')};
 const exRender=()=>{$('exlist').innerHTML=S.ext.length?'<ul class="rpl">'+S.ext.map(x=>`<li><span>${esc(x.nome)}<small>${esc(extTxt(x))}</small></span><span class="rpa"><button type="button" class="g sm2" data-xa="ed" data-id="${esc(x.id)}">Modifica</button><button type="button" class="g sm2" data-xa="del" data-id="${esc(x.id)}">Elimina</button></span></li>`).join('')+'</ul>':'';
   $('x-chi').options[0].textContent='Solo chi vive '+xp('in',S.cfg.casaT)};
 const xsay=t=>{$('xmsg').textContent=t};
-const xOgni=()=>{const r=$('x-ogni').value==='mese';$('x-alw').hidden=!r;$('x-dall').textContent=r?'Da':'Mese';
-  $('x-hint').textContent=r?'Per le spese uguali tutti i mesi, come internet: la scrivi una volta sola. Se l\'importo cambia, metti «Fino a» e aggiungine una nuova dal mese dopo.':'Per le spese che cambiano, come la spesa comune: aggiungila ogni volta con il suo importo, anche più di una nello stesso mese.'};
+const xPer=()=>(document.querySelector('[name="x-per"]:checked')||{value:'una'}).value;
+const xSetPer=p=>{for(const r of document.querySelectorAll('[name="x-per"]'))r.checked=r.value===p};
+const xOgni=()=>{const p=xPer(),f=p==='periodo'||p==='diviso';$('x-alw').hidden=!f;$('x-dall').textContent=p==='una'?'Mese':'Da';
+  $('x-eurl').textContent=p==='diviso'?'Importo in tutto (€)':p==='una'?'Importo (€)':'Importo al mese (€)';
+  const e=num($('x-eur').value),d=$('x-dal').value,a=$('x-al').value,ok=okM(d)&&okM(a)&&a>=d;
+  $('x-hint').textContent=p==='diviso'?(ok?(n=>n+(n===1?' mese':' mesi')+(e>0?': '+eu.format(e/n)+' al mese.':'.'))(nMesi(d,a)):'Scrivi il primo e l\'ultimo mese: l\'importo si divide in parti uguali.')
+    :p==='sempre'?'Se un giorno finisce o cambia prezzo, premi Modifica e scegli «da un mese a un altro».':p==='periodo'&&ok?(n=>n+(n===1?' mese':' mesi')+(e>0?', '+eu.format(e*n)+' in tutto.':'.'))(nMesi(d,a)):''};
+for(const r of document.querySelectorAll('[name="x-per"]'))r.addEventListener('change',xOgni);
+for(const id of ['x-eur','x-dal','x-al'])$(id).addEventListener('input',xOgni);
 xOgni();
-const xVuoto=()=>{for(const id of ['x-nome','x-eur','x-dal','x-al'])$(id).value='';$('x-ogni').value='una';$('x-chi').value='T';$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;xOgni()};
-$('x-ogni').addEventListener('change',xOgni);
+const xVuoto=()=>{for(const id of ['x-nome','x-eur','x-dal','x-al'])$(id).value='';xSetPer('una');$('x-chi').value='T';$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;xOgni()};
 $('x-annulla').addEventListener('click',()=>{xVuoto();xsay('')});
 $('fx').addEventListener('submit',e=>{e.preventDefault();
-  const nome=nomeOk($('x-nome').value),eur=num($('x-eur').value),ogni=$('x-ogni').value==='mese'?'mese':'una',dal=$('x-dal').value,al=ogni==='mese'?$('x-al').value:'',chi=$('x-chi').value==='tutti'&&!COI()?'tutti':'T';
+  const p=xPer(),f=p==='periodo'||p==='diviso',nome=nomeOk($('x-nome').value),eur=num($('x-eur').value),ogni=p==='una'?'una':'mese',dal=$('x-dal').value,al=f?$('x-al').value:'',chi=$('x-chi').value==='tutti'&&!COI()?'tutti':'T';
   if(!nome)return xsay('Scrivi che spesa è, per esempio Internet.');
+  if(!okM(dal))return xsay(p==='una'?'Scrivi il mese della spesa.':'Scrivi da che mese.');
+  if(f&&!okM(al))return xsay('Scrivi fino a che mese.');
+  if(f&&al<dal)return xsay('Il mese di fine viene prima di quello di inizio.');
+  if(p==='diviso'&&nMesi(dal,al)<2)return xsay('Per dividere l\'importo servono almeno due mesi: se è un mese solo scegli «Solo un mese».');
   if(!(eur>0))return xsay('Scrivi l\'importo in euro.');
-  if(!okM(dal))return xsay(ogni==='mese'?'Scrivi da che mese si paga.':'Scrivi il mese della spesa.');
-  if(al&&al<dal)return xsay('Il mese di fine viene prima di quello di inizio.');
-  if(ogni==='una'?dal<S.inizio:al&&al<S.inizio)return xsay('Si divide da '+lab(S.inizio)+': scegli un mese da lì in poi.');
+  if(p==='una'?dal<S.inizio:al&&al<S.inizio)return xsay('Si divide da '+lab(S.inizio)+': scegli un mese da lì in poi.');
   const k=$('fx').dataset.k,old=k?S.ext.find(x=>x.id===k):null;
   if(!old&&S.ext.length>=30)return xsay('Ci sono già 30 spese: togline una prima.');
   let id=old?old.id:'';if(!id){do{id='x'+Math.random().toString(36).slice(2,8)}while(S.ext.some(x=>x.id===id))}
-  const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi};if(al)x.al=al;
+  const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi};if(al)x.al=al;if(p==='diviso')x.tot=true;
   if(old)S.ext[S.ext.indexOf(old)]=x;else S.ext.push(x);
   const c=curM(),m=extAtt(x,c)?c:ogni==='mese'&&dal<S.inizio?S.inizio:dal;RP=m;
-  commit();xVuoto();const a=extDiv(x,m);
-  xsay((old?'Modificata':'Salvata')+' «'+nome+'». A '+lab(m)+' '+ME()+' paga '+eu.format(a.tu)+': lo trovi in Home, in «Quanto paga ciascuno».')});
+  commit();xVuoto();const r=extDiv(x,m);
+  xsay((old?'Modificata':'Salvata')+' «'+nome+'». A '+lab(m)+' '+ME()+' paga '+eu.format(r.tu)+(p==='diviso'&&dal<S.inizio?' (i mesi prima di '+lab(S.inizio)+' non si dividono)':'')+': lo trovi in Home, in «Quanto paga ciascuno».')});
 $('exlist').addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!b)return;const x=S.ext.find(y=>y.id===b.dataset.id);if(!x)return;
-  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;$('x-eur').value=x.euro.toFixed(2).replace('.',',');$('x-ogni').value=x.ogni;$('x-dal').value=x.dal;$('x-al').value=x.al||'';$('x-chi').value=x.chi;xOgni();xsay('');
+  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;$('x-eur').value=x.euro.toFixed(2).replace('.',',');xSetPer(extPer(x));$('x-dal').value=x.dal;$('x-al').value=x.al||'';$('x-chi').value=x.chi;xOgni();xsay('');
     $('fx').querySelector('button[type="submit"]').textContent='Salva modifiche';$('x-annulla').hidden=false;$('fxd').open=true;$('x-nome').focus();return}
   const prev=JSON.parse(JSON.stringify(S.ext));S.ext=S.ext.filter(y=>y!==x);if($('fx').dataset.k===x.id)xVuoto();commit();toast('Tolta «'+x.nome+'».',()=>{S.ext=prev;commit()})});
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
