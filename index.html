@@ -604,11 +604,16 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
     <div class="msg sub" id="cnmsg" aria-live="polite"></div>
     </div>
     <div class="split c-stw">
-    <h3 style="margin-top:24px">Città</h3>
-    <p class="sub" style="margin-bottom:8px">Serve alla stima: il gas dipende dal freddo, quindi l'app usa le temperature di questa città. Adesso: <b id="c-cit">Milano</b>.</p>
+    <h3 style="margin-top:24px">Città e clima</h3>
+    <p class="sub" style="margin-bottom:8px">Servono alla stima: i consumi di gas e luce dipendono anche dal caldo e dal freddo, quindi l'app usa le temperature di questa città. Adesso: <b id="c-cit">Milano</b>.</p>
     <form id="fcit" class="cerca" novalidate><input id="c-cq" autocomplete="off" placeholder="Cerca un comune" aria-label="Cerca un comune"><button type="submit" class="g">Cerca</button></form>
     <div id="c-cr" class="cres"></div>
     <div class="msg sub" id="ccmsg" aria-live="polite"></div>
+    <h3 style="margin-top:18px;font-size:16px"><span data-n="riscA">Come si scalda Appartamento 1</span></h3>
+    <div class="opz opm" role="radiogroup" aria-label="Riscaldamento"><label><input type="radio" name="c-risc" value="gas"> <span>Caldaia a gas</span></label><label><input type="radio" name="c-risc" value="ele"> <span>Pompa di calore o stufe elettriche</span></label></div>
+    <h3 style="margin-top:18px;font-size:16px">D'estate usa il condizionatore?</h3>
+    <div class="opz opr" role="radiogroup" aria-label="Condizionatore"><label><input type="radio" name="c-cond" value="1"> <span>Sì</span></label><label><input type="radio" name="c-cond" value="0"> <span>No</span></label></div>
+    <p class="sub" style="margin-top:8px">Contano solo per <span data-n="cAx">Appartamento 1</span>: è la casa di cui l'app impara i consumi dalle bollette di prima.</p>
     </div>
     <div class="split c-stw">
     <h3 style="margin-top:24px">Spostare consumi</h3>
@@ -974,7 +979,7 @@ const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typ
   for(const k of ['nA','ioN'])if(Number.isInteger(+c[k])&&+c[k]>=1&&+c[k]<=20&&c[k]!==''&&c[k]!=null)o[k]=+c[k];for(const k of ['io','al'])if(c[k+'Tipo']==='giorni')o[k+'Tipo']='giorni';for(const k of ['ioDal','ioAl','alDal','alAl'])if(okM(c[k]))o[k]=c[k];for(const k of ['io','al'])if(o[k+'Dal']&&o[k+'Al']&&o[k+'Al']<o[k+'Dal'])o[k+'Al']='';if(Array.isArray(c.case)){const ids=new Set();for(const h of c.case){if(!h||typeof h!=='object'||!/^c[0-9a-z]{1,8}$/.test(h.id)||ids.has(h.id))continue;const nome=typeof h.nome==='string'&&h.nome.trim()?h.nome.trim().replace(/\s+/g,' ').slice(0,40):'';if(!nome)continue;const pc=Number.isFinite(+h.perc)&&+h.perc>=0&&+h.perc<=100?Math.round(+h.perc*10)/10:0;ids.add(h.id);o.case.push({id:h.id,nome,perc:pc});if(o.case.length>=6)break}const sx=o.case.reduce((a,h)=>a+h.perc,0);if(sx>100)for(const h of o.case)h.perc=0;else if(o.perc+sx>100)o.perc=Math.round((100-sx)*10)/10}if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);if(typeof c.io==='string'&&c.io.trim())o.io=c.io.trim().replace(/\s+/g,' ').slice(0,40);
   // una volta sola: i vecchi nomi preimpostati delle case diventano Appartamento 1 e 2
   if(!(c.nv>=3)){if(o.casaA==='la casa su'||o.casaA==="l'appartamento 1")o.casaA='Appartamento 1';if(o.casaT==='la casa giù'||o.casaT==="l'appartamento 2")o.casaT='Appartamento 2'}
-  if(c.guida)o.guida=1;
+  if(c.guida)o.guida=1;if(c.risc==='ele')o.risc='ele';if(c.cond===false)o.cond=false;
   return o};
 // pagamenti delle altre persone: {mese:{id:{d,e}}}
 const pagXClean=a=>{const o={};if(a&&typeof a==='object')for(const [m,v] of Object.entries(a)){if(!okM(m)||!v||typeof v!=='object')continue;const w={};
@@ -1022,11 +1027,16 @@ const loadAll=()=>{
 // ---- calcolo ----
 // Luce e caldo: quanti kWh in più per ogni grado giorno di caldo. Si confronta ogni mese con lo stesso mese degli
 // altri anni (più caldo del solito → quanti kWh in più del solito), con tutte le bollette di riferimento.
-const kcL=()=>{const by={};
-  for(const b of list('luce')){if(b.mese>=S.inizio||b.escludi)continue;const c=gc(b.mese);if(c==null)continue;const k=b.mese.slice(5);(by[k]=by[k]||[]).push([b.kwh/days(b.mese),c/days(b.mese)])}
+const kxL=(f,max)=>{const by={};
+  for(const b of list('luce')){if(b.mese>=S.inizio||b.escludi)continue;const c=f(b.mese);if(c==null||!Number.isFinite(c))continue;const k=b.mese.slice(5);(by[k]=by[k]||[]).push([b.kwh/days(b.mese),c/days(b.mese)])}
   let n=0,d=0;for(const a of Object.values(by)){if(a.length<2)continue;const my=a.reduce((s,p)=>s+p[0],0)/a.length,mx=a.reduce((s,p)=>s+p[1],0)/a.length;
     for(const [y,x] of a){n+=(x-mx)*(y-my);d+=(x-mx)*(x-mx)}}
-  return d>=2?Math.min(4,Math.max(0,n/d)):0};
+  return d>=2?Math.min(max,Math.max(0,n/d)):0};
+// come si scalda e si raffresca la casa di cui si stimano i consumi: caldaia a gas o elettricità; condizionatore sì o no
+const RISC=()=>S.cfg.risc==='ele'?'ele':'gas',COND=()=>S.cfg.cond!==false;
+const kcL=()=>COND()?kxL(gc,4):0;
+// luce e freddo, con il riscaldamento elettrico: kWh in più per ogni grado giorno, con lo stesso confronto tra gli anni
+const khL=()=>RISC()==='ele'?kxL(gg,20):0;
 // quanto vale ogni consumo spostato in un mese (da quando ci sei)
 const spMese=(t,m)=>m<S.inizio?[]:S.sp.filter(x=>x.t===t&&x.q>0).map(x=>({nome:x.nome,verso:x.verso,q:x.per==='anno'?x.q*days(m)/365:x.q*12*days(m)/365}));
 // la stima serve lo storico completo: almeno una bolletta di riferimento per ognuno dei 12 mesi dell'anno
@@ -1041,12 +1051,22 @@ const stima=(t,m)=>{
   if(t==='luce'){
     if(!past.length) return {err:'Manca lo storico della luce di '+nome+' degli anni passati: inserisci almeno una bolletta della luce di quel mese.',short:'luce: manca lo storico di '+nome};
     const C=gc(m),kc=C!=null?kcL():0,dm=days(m),avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+    const H=gg(m),kh=khL();
+    if(kh&&(H==null||!Number.isFinite(H)))return {err:'Mancano i gradi giorno di '+lab(m)+": l'app li scarica da sola quando il mese è finito (serve internet).",short:'luce: mancano i gradi giorno'};
     const base=past.map(b=>b.kwh*dm/days(b.mese));
-    const adj=past.map((b,i)=>{const cb=gc(b.mese);return kc&&cb!=null?Math.max(0,base[i]+kc*(C-cb*dm/days(b.mese))):base[i]});
+    const dC=past.map(b=>{const cb=gc(b.mese);return kc&&cb!=null?kc*(C-cb*dm/days(b.mese)):0});
+    const dH=past.map(b=>{const hb=gg(b.mese);return kh&&hb!=null&&Number.isFinite(hb)?kh*(H-hb*dm/days(b.mese)):0});
+    const adj=past.map((b,i)=>(kc&&gc(b.mese)!=null)||dH[i]?Math.max(0,base[i]+dC[i]+dH[i]):base[i]);
     // consumi spostati: verso la tua casa si tolgono dalla stima dell'altra, verso l'altra si aggiungono
     const sp=spMese('luce',m),d=sp.reduce((a,x)=>a+(x.verso==='tuo'?x.q:-x.q),0);
     v=adj.map(x=>Math.max(0,x-d));
-    return {mid:avg(v),lo:Math.min(...v),hi:Math.max(...v),sp,caldo:avg(adj)-avg(base)};
+    return {mid:avg(v),lo:Math.min(...v),hi:Math.max(...v),sp,caldo:kh?avg(dC):avg(adj)-avg(base),freddo:kh?avg(dH):0};
+  } else if(RISC()==='ele'){
+    // riscaldamento elettrico: il gas (cucina, acqua calda) non dipende dal freddo, conta la media dello stesso mese negli anni passati
+    v=past.map(b=>b.smc*days(m)/days(b.mese));
+    if(!v.length) return {err:'Manca lo storico del gas di '+nome+' degli anni passati: inserisci almeno una bolletta di quel mese.',short:'gas: manca lo storico di '+nome};
+    const sp=spMese('gas',m),d=sp.reduce((a,x)=>a+(x.verso==='tuo'?x.q:-x.q),0);
+    if(sp.length){v=v.map(x=>Math.max(0,x-d));return {mid:v.reduce((a,b)=>a+b,0)/v.length,lo:Math.min(...v),hi:Math.max(...v),sp}}
   } else {
     const G=gg(m);
     if(G==null||!Number.isFinite(G)) return {err:'Mancano i gradi giorno di '+lab(m)+": l'app li scarica da sola quando il mese è finito (serve internet).",short:'gas: mancano i gradi giorno'};
@@ -1068,14 +1088,15 @@ const med=a=>{const v=a.slice().sort((x,y)=>x-y),n=v.length;return n?(n%2?v[(n-1
 const anomalie=t=>{
   const all=list(t),refs=all.filter(b=>b.mese<S.inizio),out={};
   const est=refs.filter(b=>t==='gas'&&!b.escludi&&gg(b.mese)===0),bd=est.length?est.reduce((a,b)=>a+b.smc,0)/est.reduce((a,b)=>a+days(b.mese),0):0;
-  const kc=t==='luce'?kcL():0,M={};for(const b of refs){if(t==='luce'){M[b.mese]={v:b.kwh/days(b.mese),x:(gc(b.mese)||0)/days(b.mese),c:'l'};continue}
+  const kc=t==='luce'?kcL():0,kh=t==='luce'?khL():0,M={};for(const b of refs){if(t==='luce'){M[b.mese]={v:b.kwh/days(b.mese),x:(gc(b.mese)||0)/days(b.mese),h:(gg(b.mese)||0)/days(b.mese),c:'l'};continue}
+    if(RISC()==='ele'){M[b.mese]={v:b.smc/days(b.mese),c:'e'};continue}
     const G=gg(b.mese);if(G==null)continue;M[b.mese]=G===0?{v:b.smc/days(b.mese),c:'e'}:{v:Math.max(0,b.smc-bd*days(b.mese))/G,c:'w'}}
   const pr=b=>b.euro/Q(t,b),okP=b=>b.euro>0&&!b.ric&&!b.solo,pref=refs.filter(b=>!b.escludi&&okP(b)),abs=t==='gas'?40:60;
   for(const b of all){const r={};
     if(M[b.mese]){const me=M[b.mese],oth=refs.filter(o=>o!==b&&!o.escludi&&M[o.mese]&&M[o.mese].c===me.c);
       let pool=oth.filter(o=>o.mese.slice(5)===b.mese.slice(5)),same=true;if(pool.length<2){pool=oth;same=false}
       if(pool.length>=(same?2:3)){
-        if(me.c==='l'){const db=days(b.mese),ex=med(pool.map(o=>(M[o.mese].v+kc*(me.x-M[o.mese].x))*db));if(ex>0&&Math.abs(b.kwh/ex-1)>=0.3&&Math.abs(b.kwh-ex)>=abs)r.c={d:b.kwh/ex-1,same,caldo:kc>0&&me.x>0}}
+        if(me.c==='l'){const db=days(b.mese),ex=med(pool.map(o=>(M[o.mese].v+kc*(me.x-M[o.mese].x)+kh*(me.h-M[o.mese].h))*db));if(ex>0&&Math.abs(b.kwh/ex-1)>=0.3&&Math.abs(b.kwh-ex)>=abs)r.c={d:b.kwh/ex-1,same,caldo:kc>0&&me.x>0}}
         else{const m=med(pool.map(o=>M[o.mese].v));const sc=me.c==='w'?gg(b.mese):days(b.mese);if(m>0&&Math.abs(me.v/m-1)>=0.3&&Math.abs(me.v-m)*sc>=abs)r.c={d:me.v/m-1,same}}}}
     const po=pref.filter(o=>o!==b).map(pr);
     if(po.length>=3&&okP(b)){const m=med(po);if(m>0&&Math.abs(pr(b)/m-1)>=0.35)r.p={v:pr(b),m}}
@@ -1200,7 +1221,7 @@ const chartHTML=t=>{
 const fitLabels=()=>{for(const i of document.querySelectorAll('.bar i[data-l]'))for(const o of i.dataset.l.split('|')){i.textContent=o;if(!o||i.scrollWidth<=i.clientWidth+1)break}};
 let fitRaf=0,lastW=0;addEventListener('resize',()=>{cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitLabels();const w=$('ach').clientWidth;if(w!==lastW){lastW=w;disegnaAndamento()}})});
 const heroMonth=()=>{const nav=navMonths();if(sel&&!nav.includes(sel))sel=null;heroM=sel||nav[nav.length-1];return nav};
-const caldoTxt=s=>s.caldo>=5?', più ≈ '+n0.format(s.caldo)+' kWh per il caldo':s.caldo<=-5?', meno ≈ '+n0.format(-s.caldo)+' kWh perché fa meno caldo del solito':'';
+const caldoTxt=s=>(s.caldo>=5?', più ≈ '+n0.format(s.caldo)+' kWh per il caldo':s.caldo<=-5?', meno ≈ '+n0.format(-s.caldo)+' kWh perché fa meno caldo del solito':'')+(s.freddo>=5?', più ≈ '+n0.format(s.freddo)+' kWh per il freddo':s.freddo<=-5?', meno ≈ '+n0.format(-s.freddo)+' kWh perché fa meno freddo del solito':'');
 // frase sui consumi spostati: «Comprende il frigorifero (≈ 25 kWh)…», «Passano alla casa su: …»
 const spFrase=(sp,u,nq)=>{const p=[],v=x=>x.nome.charAt(0).toLowerCase()+x.nome.slice(1)+' (≈ '+nq.format(x.q)+' '+u+')';
   const a=sp.filter(x=>x.verso==='tuo'),b=sp.filter(x=>x.verso==='altri');
@@ -1208,6 +1229,7 @@ const spFrase=(sp,u,nq)=>{const p=[],v=x=>x.nome.charAt(0).toLowerCase()+x.nome.
 const notaGas=(m,cls)=>{if(m<S.inizio)return '';const s=stima('gas',m);if(s.err||!s.sp||!s.sp.length)return '';return `<p class="${cls}">${esc(spFrase(s.sp,'smc',n1).join(' '))}</p>`};
 const notaLuce=(m,cls)=>{if(m<S.inizio)return '';const s=stima('luce',m);if(s.err)return '';const p=spFrase(s.sp||[],'kWh',n0);
   if(Math.abs(s.caldo)>=5)p.push(s.caldo>0?'Per il caldo, '+xp('a',S.cfg.casaA)+' ≈ '+n0.format(s.caldo)+' kWh in più.':'Mese più fresco: '+xp('a',S.cfg.casaA)+' ≈ '+n0.format(-s.caldo)+' kWh in meno.');
+  if(Math.abs(s.freddo||0)>=5)p.push(s.freddo>0?'Per il freddo, '+xp('a',S.cfg.casaA)+' ≈ '+n0.format(s.freddo)+' kWh in più.':'Mese meno freddo: '+xp('a',S.cfg.casaA)+' ≈ '+n0.format(-s.freddo)+' kWh in meno.');
   return p.length?`<p class="${cls}">${esc(p.join(' '))}</p>`:''};
 const boxHTML=(t,nav)=>{
   const m=heroM,i=nav.indexOf(m),last=i===nav.length-1,nm=nextM(m),gas=t==='gas',del=gas?'del gas':'della luce',u=U(t),nq=gas?n1:n0;
@@ -1636,7 +1658,7 @@ const menuOn=()=>{const L=[...document.querySelectorAll('.menu a')];let cur=L[0]
 let menuR=0;addEventListener('scroll',()=>{if(!menuR)menuR=requestAnimationFrame(()=>{menuR=0;menuOn()})},{passive:true});
 const servizi=()=>['gas','luce','acqua'].filter(k=>S.cfg[k]);
 const glTxt=()=>S.cfg.gas&&S.cfg.luce?'gas e luce':S.cfg.gas?'gas':'luce';
-const NF={inT:()=>xp('in',S.cfg.casaT),dcT:()=>xp('di',S.cfg.casaT),cTc:()=>cap(S.cfg.casaT),pcT:()=>'Parte '+xp('di',S.cfg.casaT)+' (%)',pcA:()=>'Parte '+xp('di',S.cfg.casaA)+' (%)',cAs:()=>S.cfg.casaA+' '+xsolo(S.cfg.casaA),chiT:()=>'Chi vive '+xp('in',S.cfg.casaT),chiA:()=>'Chi vive '+xp('in',S.cfg.casaA),daI:()=>'da '+lab(S.inizio),contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nbl('os'),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nbl('os'),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
+const NF={riscA:()=>'Come si scalda '+S.cfg.casaA,cAx:()=>S.cfg.casaA,inT:()=>xp('in',S.cfg.casaT),dcT:()=>xp('di',S.cfg.casaT),cTc:()=>cap(S.cfg.casaT),pcT:()=>'Parte '+xp('di',S.cfg.casaT)+' (%)',pcA:()=>'Parte '+xp('di',S.cfg.casaA)+' (%)',cAs:()=>S.cfg.casaA+' '+xsolo(S.cfg.casaA),chiT:()=>'Chi vive '+xp('in',S.cfg.casaT),chiA:()=>'Chi vive '+xp('in',S.cfg.casaA),daI:()=>'da '+lab(S.inizio),contoS:()=>'Tocca per leggere come '+(PERC()?'divide':'stima e divide')+' '+elenco(servizi())+'.',cons:()=>vb('al','consuma','consumano'),permT:()=>ospiti().length>1?'Permanenza ospiti':'Permanenza '+nbl('os'),al:()=>nn('al'),dial:()=>np('di','al'),osb:()=>nbl('os'),stato:()=>vb('os',fem('os')?'stata':'stato',fem('os')?'state':'stati'),Solo:()=>cap(solo()),lui:()=>lui(),
   glM:()=>cap(glTxt()),pdfT:()=>'Bollette '+glTxt(),bolT:()=>RAC()?'Bollette':'Bollette divise',
   bolS:()=>RAC()?'Tutte le bollette, mese per mese.':'Le bollette di ogni mese, e come si dividono tra '+S.cfg.casaT+' e '+S.cfg.casaA+'.',
   sottot:()=>RAC()?'Le bollette di '+elenco(servizi())+' in un posto solo.':'Come si dividono le bollette di '+elenco(servizi())+' tra '+S.cfg.casaT+' e '+S.cfg.casaA+', e quanto paga ciascuno.'};
@@ -1650,8 +1672,8 @@ const contoLista=()=>{const al=nn('al'),cA=S.cfg.casaA,cT=S.cfg.casaT,G=S.cfg.ga
     for(const h of X){const L2=pplH(h.id);it(cap(h.nome)+'.',L2.length?'La sua parte si divide tra chi ci vive: '+elenco(L2.map(p=>p.nome+((p.n||1)>1?' ('+p.n+' persone)':'')+(p.tipo==='giorni'?' nei suoi giorni':'')))+'.':'Nessuno ci vive ancora: la sua parte resta '+xp('a',cA)+'.')}}
   else{
     const nA=NA(),nAt=(nA===1?'una persona':nA+' persone')+(S.cfg.alTipo==='giorni'?' nei giorni in cui c\'è':''),ppT=(t,ch)=>{const mc=mancaRef(t);it(ch,'Si divide per persone, perché per la stima servono le bollette di tutti i 12 mesi prima di '+lab(S.inizio)+' e '+(mc.length===1?'manca '+mc[0]:'mancano '+elenco(mc))+'. Ogni giorno '+cA+' conta '+nAt+', '+inT+' ogni persona presente.')};
-    if(G&&!storicoOk('gas'))ppT('gas','Gas.');else if(G)it('Gas.','Dagli anni passati l\'app ricava quanti smc '+vb('al','usa','usano')+' '+al+' per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è '+diT+'.');
-    if(Lu&&!storicoOk('luce'))ppT('luce','Luce.');else if(Lu)it('Luce.',cap(vb('al','il suo','il loro'))+' consumo atteso è la media dello stesso mese negli anni passati, corretta per il caldo (i condizionatori). Il resto è '+diT+'.');
+    if(G&&!storicoOk('gas'))ppT('gas','Gas.');else if(G&&RISC()==='ele')it('Gas.',cap(vb('al','il suo','il loro'))+' consumo atteso è la media dello stesso mese negli anni passati: '+cA+' si scalda con l\'elettricità, quindi il gas non dipende dal freddo. Il resto è '+diT+'.');else if(G)it('Gas.','Dagli anni passati l\'app ricava quanti smc '+vb('al','usa','usano')+' '+al+' per ogni grado giorno, cioè per quanto freddo fa, e li moltiplica per i gradi giorno del mese nuovo. Il resto è '+diT+'.');
+    if(Lu&&!storicoOk('luce'))ppT('luce','Luce.');else if(Lu)it('Luce.',cap(vb('al','il suo','il loro'))+' consumo atteso è la media dello stesso mese negli anni passati'+((c=>c.length?', corretta '+c.join(' e '):'')([COND()?'per il caldo (i condizionatori)':'',RISC()==='ele'?'per il freddo (il riscaldamento elettrico)':''].filter(Boolean)))+'. Il resto è '+diT+'.');
     const sp=S.sp.filter(x=>x.q>0&&S.cfg[x.t]),v=x=>x.nome.charAt(0).toLowerCase()+x.nome.slice(1)+' ('+fmt(x.q)+' '+U(x.t)+(x.per==='anno'?" all'anno":' al mese')+')';
     const a=sp.filter(x=>x.verso==='tuo'),b=sp.filter(x=>x.verso==='altri');
     if(sp.length)it('Consumi spostati.',[a.length&&'Passano '+xp('a',cT)+': '+elenco(a.map(v))+". L'app li toglie dalla stima "+np('di','al')+' e li mette nella parte '+diT+'.',b.length&&'Passano '+xp('a',cA)+': '+elenco(b.map(v))+". L'app li aggiunge alla "+vb('al','sua','loro')+' stima.'].filter(Boolean).join(' '));
@@ -1687,6 +1709,8 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   for(const k of ['gas','luce','acqua'])$('c-'+k).checked=c[k];
   for(const k of ['casaT','casaA'])if(document.activeElement!==$('c-'+k))$('c-'+k).value=c[k];
   for(const r of document.querySelectorAll('[name="c-met"]'))r.checked=r.value===c.metodo;
+  for(const r of document.querySelectorAll('[name="c-risc"]'))r.checked=r.value===(c.risc==='ele'?'ele':'gas');
+  for(const r of document.querySelectorAll('[name="c-cond"]'))r.checked=r.value===(c.cond===false?'0':'1');
   B.classList.toggle('perc',PERC());$('c-percw').style.display=PERC()?'':'none';
   if(document.activeElement!==$('c-perc')&&document.activeElement!==$('c-percA')){$('c-perc').value=fmt(c.perc);$('c-percA').value=fmt(Math.round((100-c.perc-SX())*10)/10)}
   if(!$('c-percw').contains(document.activeElement)){$('c-percw').querySelectorAll('.pcx').forEach(e=>e.remove());for(const h of c.case)$('c-percw').insertAdjacentHTML('beforeend',`<div class="pcx c-pcx"><label for="c-pc-${esc(h.id)}">Parte ${esc(xp('di',h.nome))} (%)</label><input id="c-pc-${esc(h.id)}" data-h="${esc(h.id)}" inputmode="decimal" autocomplete="off" value="${esc(fmt(h.perc))}"></div>`)}
@@ -1963,6 +1987,12 @@ const rifai=(fn,t)=>{const prev=prima();fn();S.sto={};S.stoL={};commit();toast(t
 document.querySelectorAll('[name="c-met"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked||r.value===S.cfg.metodo)return;const v=r.value==='perc'?'perc':'stima';
   if(months(m=>m>=S.inizio).length&&!confirm('Cambiare il modo di dividere?\n\nTutti i mesi già divisi si rifanno con il modo nuovo. Puoi annullare subito dopo.')){r.checked=false;applicaCfg();return}
   rifai(()=>{S.cfg.metodo=v},v==='perc'?'Ora '+S.cfg.casaT+' paga il '+fmt(S.cfg.perc)+'% di ogni bolletta.':'Ora la divisione usa la stima dei consumi.');$('cmmsg').textContent=''}));
+// riscaldamento e condizionatore: cambiano la stima, quindi i mesi già divisi si rifanno
+const climaCambia=(fn,t)=>{if(months(m=>m>=S.inizio).length&&!confirm('Cambiare?\n\nI mesi già divisi si rifanno con la stima nuova. Puoi annullare subito dopo.')){applicaCfg();return}rifai(fn,t)};
+document.querySelectorAll('[name="c-risc"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;const v=r.value==='ele'?'ele':'gas';if(v===RISC())return;
+  climaCambia(()=>{if(v==='ele')S.cfg.risc='ele';else delete S.cfg.risc},v==='ele'?'Ora la stima tiene conto del riscaldamento elettrico.':'Ora la stima tiene conto della caldaia a gas.')}));
+document.querySelectorAll('[name="c-cond"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;const v=r.value!=='0';if(v===COND())return;
+  climaCambia(()=>{if(v)delete S.cfg.cond;else S.cfg.cond=false},v?'Ora la stima tiene conto del condizionatore.':'Ora la stima non corregge più la luce per il caldo.')}));
 // le due percentuali sono legate: se ne cambi una, l'altra fa 100
 for(const [id,ot] of [['c-perc','c-percA'],['c-percA','c-perc']])$(id).addEventListener('input',()=>{const v=num($(id).value);if(v>=0&&v+SX()<=100)$(ot).value=fmt(Math.round((100-v-SX())*10)/10)});
 $('c-percA').addEventListener('change',()=>{const v=num($('c-percA').value);if(!(v>=0&&v+SX()<=100)){$('cmmsg').textContent=SX()?'Con gli altri appartamenti si arriva oltre il 100%: scrivi un numero più basso.':'Scrivi un numero da 0 a 100.';applicaCfg();return}
@@ -2541,12 +2571,12 @@ const gN=i=>(W.nomi[i]||'').trim()||'Appartamento '+(i+1);
 const gStima=()=>W.nc===2&&W.prima===true;
 const gA=()=>gStima()?W.giaA:0;
 const gPassi=()=>{const p=W.intro?['intro']:[];p.push('modo','bollette');if(W.modo==='raccolta')return [...p,'fine'];
-  p.push('case','nomi');if(W.nc===2)p.push('prima');if(!gStima())p.push('perc');p.push('mese','persone','paga','fine');return p};
+  p.push('case','nomi');if(W.nc===2)p.push('prima');if(!gStima())p.push('perc');p.push('mese');if(gStima())p.push('clima');p.push('persone','paga','fine');return p};
 const gPari=n=>{const b=Math.floor(1000/n)/10,a=Array(n).fill(b);a[n-1]=Math.round((100-b*(n-1))*10)/10;return a};
 const guidaDa=()=>{const c=S.cfg,hx=c.metodo==='perc'?c.case:[],pr=p=>({id:p.id,nome:p.nome,n:p.n||1});
   const w={p:'',modo:c.modo,gas:c.gas,luce:c.luce,acqua:c.acqua,nc:2+hx.length,nomi:[c.casaA,c.casaT,...hx.map(h=>h.nome)],ids:[null,null,...hx.map(h=>h.id)],
     prima:c.metodo==='stima',giaA:0,inizio:okM(S.inizio)?S.inizio:ymd(new Date()).slice(0,7),
-    perc:[Math.round((100-c.perc-hx.reduce((a,h)=>a+h.perc,0))*10)/10,c.perc,...hx.map(h=>h.perc)],citta:c.citta,
+    perc:[Math.round((100-c.perc-hx.reduce((a,h)=>a+h.perc,0))*10)/10,c.perc,...hx.map(h=>h.perc)],citta:c.citta,risc:c.risc==='ele'?'ele':'gas',cond:c.cond!==false,
     pers:[[{id:'al',nome:c.al,n:c.nA||1}],[{id:'tu',nome:c.io,n:c.ioN||1},...S.osp.filter(p=>!p.casa&&p.tipo==='fisso').map(pr)],...hx.map(h=>S.osp.filter(p=>p.casa===h.id&&p.tipo==='fisso').map(pr))],resp:null};
   const r=RESP();if(r==='ognuno')w.resp='ognuno';else w.pers.forEach((L,i)=>L.forEach((p,j)=>{if(p.id===r)w.resp=i+','+j}));
   return w};
@@ -2578,17 +2608,20 @@ const gBody=()=>{const p=W.p;
     <div class="gin">${W.nomi.map((v,i)=>`<label class="grow"><span style="flex:1">${esc(gN(i))}</span><input class="pc" data-pc="${i}" inputmode="decimal" value="${esc(String(W.perc[i]))}" aria-label="Percentuale di ${esc(gN(i))}"> %</label>`).join('')}</div>
     <p class="sub" id="g-sum" style="margin-top:8px">Totale: ${String(gSum()).replace('.',',')}%</p>`;
   if(p==='mese')return `<h2>Da quale mese dividete?</h2><p class="sub">Il primo mese da dividere.${gStima()?' Le bollette di prima restano tutte di «'+esc(gN(gA()))+'».':''}</p>
-    <div class="gin"><input type="month" data-w="inizio" value="${esc(W.inizio)}" aria-label="Primo mese da dividere"></div>
-    ${gStima()?`<h3>Città</h3><p class="sub">Il gas dipende dal freddo: l'app usa le temperature di questa città. Adesso: <b>${esc(W.citta.n)}</b>.</p>
+    <div class="gin"><input type="month" data-w="inizio" value="${esc(W.inizio)}" aria-label="Primo mese da dividere"></div>`;
+  if(p==='clima'){const a=esc(gN(gA()));return `<h2>Caldo e freddo</h2><p class="sub">I consumi di gas e luce dipendono anche dal caldo e dal freddo. Servono la città, per le temperature, e come si scalda e si raffresca «${a}», la casa di cui l'app impara i consumi.</p>
+    <h3>Città</h3><p class="sub">Adesso: <b>${esc(W.citta.n)}</b>.</p>
     <div class="grow"><input id="g-cq" autocomplete="off" placeholder="Cerca un comune" aria-label="Cerca un comune"><button type="button" class="g" data-g="citq">Cerca</button></div>
-    <div class="gnum" id="g-cr">${GCIT.map((x,i)=>`<button type="button" class="g" data-g="cit" data-v="${i}">${esc(x.name+(x.admin2&&x.admin2!==x.name?' ('+x.admin2+')':x.admin1?' ('+x.admin1+')':''))}</button>`).join('')}</div>`:''}`;
+    <div class="gnum" id="g-cr">${GCIT.map((x,i)=>`<button type="button" class="g" data-g="cit" data-v="${i}">${esc(x.name+(x.admin2&&x.admin2!==x.name?' ('+x.admin2+')':x.admin1?' ('+x.admin1+')':''))}</button>`).join('')}</div>
+    <h3>Come si scalda «${a}»?</h3><div class="opz opm"><label><input type="radio" name="g-risc" data-w="risc" value="gas"${W.risc!=='ele'?' checked':''}> <span>Caldaia a gas</span></label><label><input type="radio" name="g-risc" data-w="risc" value="ele"${W.risc==='ele'?' checked':''}> <span>Pompa di calore o stufe elettriche</span></label></div>
+    <h3>D'estate «${a}» usa il condizionatore?</h3><div class="opz opr"><label><input type="radio" name="g-cond" data-w="cond" value="1"${W.cond?' checked':''}> <span>Sì</span></label><label><input type="radio" name="g-cond" data-w="cond" value="0"${!W.cond?' checked':''}> <span>No</span></label></div>`}
   if(p==='persone'){const a=gA();return `<h2>Chi vive in ogni casa?</h2><p class="sub">Per ogni nome scegli quante persone sono. Chi passa solo ogni tanto lo aggiungi dopo in Impostazioni, come «a giorni».</p>
     ${W.pers.map((L,i)=>`<h3>${esc(gN(i))}</h3>${i===a?'<p class="sub">Un nome solo, anche quello di una famiglia.</p>':''}<div class="gin">${(i===a?L.slice(0,1):L).map((q,j)=>`<div class="grow"><input data-pn="${i},${j}" value="${esc(q.nome||'')}" maxlength="40" autocomplete="off" placeholder="${i===a?'Famiglia '+(i+1):'Persona '+(j+1)}" aria-label="Nome"><select data-pq="${i},${j}" aria-label="Quante persone">${gOpt(q.n||1)}</select>${j?`<button type="button" class="g" data-g="pdel" data-v="${i},${j}" aria-label="Togli">✕</button>`:''}</div>`).join('')}</div>${i===a?'':`<div class="btns" style="margin-top:6px"><button type="button" class="g" data-g="padd" data-v="${i}">Aggiungi un nome</button></div>`}`).join('')}`}
   if(p==='paga'){const a=gA(),op=[];W.pers.forEach((L,i)=>(i===a?L.slice(0,1):L).forEach((q,j)=>op.push([i+','+j,(q.nome||'').trim()||(i===a?'Famiglia '+(i+1):'Persona '+(j+1)),gN(i)])));
     return `<h2>Chi paga le bollette al fornitore?</h2><p class="sub">Se paga una persona, l'app dice agli altri quanto darle.</p><div class="opz opm">
     ${op.map(([k,n,h])=>`<label><input type="radio" name="g-resp" data-w="resp" value="${k}"${W.resp===k?' checked':''}> <span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}
     <label><input type="radio" name="g-resp" data-w="resp" value="ognuno"${W.resp==='ognuno'?' checked':''}> <span>Ognuno paga la sua parte<small>Ciascuno paga direttamente il fornitore.</small></span></label></div>`}
-  if(p==='fine'){const L=W.modo==='raccolta'?['Solo raccolta delle bollette, senza divisione.']:[W.nc+' case: '+W.nomi.map((v,i)=>gN(i)).join(', ')+'.',gStima()?'Stima dai consumi passati: le bollette di prima sono di «'+gN(gA())+'».':'Percentuale fissa: '+W.nomi.map((v,i)=>gN(i)+' '+String(W.perc[i]).replace('.',',')+'%').join(', ')+'.','Si divide da '+lab(W.inizio)+'.'];
+  if(p==='fine'){const L=W.modo==='raccolta'?['Solo raccolta delle bollette, senza divisione.']:[W.nc+' case: '+W.nomi.map((v,i)=>gN(i)).join(', ')+'.',gStima()?'Stima dai consumi passati: le bollette di prima sono di «'+gN(gA())+'».':'Percentuale fissa: '+W.nomi.map((v,i)=>gN(i)+' '+String(W.perc[i]).replace('.',',')+'%').join(', ')+'.','Si divide da '+lab(W.inizio)+'.',gStima()?cap(gN(gA()))+': '+(W.risc==='ele'?'riscaldamento elettrico':'caldaia a gas')+', '+(W.cond?'con':'senza')+' condizionatore, temperature di '+W.citta.n+'.':''].filter(Boolean);
     return `<h2>Tutto pronto</h2><ul class="gfin">${L.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul><p class="sub" style="margin-top:10px">Ora inserisci le bollette: con il PDF oppure a mano. Tutto si cambia quando vuoi in Impostazioni.</p>
     <div class="btns" style="margin-top:14px"><button type="button" data-g="bollette">Inserisci le bollette</button><button type="button" class="g" data-g="chiudi">Chiudi</button></div>`}
   return ''};
@@ -2610,7 +2643,7 @@ const guidaApplica=()=>{const w=W,c=JSON.parse(JSON.stringify(S.cfg));Object.ass
   const ids=new Set(S.osp.map(p=>p.id)),nid=()=>{let i;do i='p'+Math.random().toString(36).slice(2,8);while(ids.has(i));ids.add(i);return i};
   c.metodo=st?'stima':'perc';c.casaA=gN(ord[0]);c.casaT=gN(ord[1]);
   c.case=ord.slice(2).map(i=>({id:w.ids[i]||'c'+Math.random().toString(36).slice(2,8),nome:gN(i),perc:st?0:+w.perc[i]||0}));
-  if(!st)c.perc=+w.perc[ord[1]]||0;if(st&&w.citta)c.citta=w.citta;
+  if(!st)c.perc=+w.perc[ord[1]]||0;if(st&&w.citta)c.citta=w.citta;if(st){if(w.risc==='ele')c.risc='ele';else delete c.risc;if(w.cond===false)c.cond=false;else delete c.cond}
   const key={},A0=w.pers[ord[0]][0]||{};c.al=(A0.nome||'').trim()||'Famiglia '+(ord[0]+1);c.nA=A0.n||1;key[ord[0]+',0']='al';
   const T0=w.pers[ord[1]][0]||{};c.io=(T0.nome||'').trim()||'Persona 1';c.ioN=T0.n||1;key[ord[1]+',0']='tu';
   const vecchi=Object.fromEntries(S.osp.map(p=>[p.id,p])),osp=w.nuova?[]:S.osp.filter(p=>p.tipo==='giorni'&&(!p.casa||c.case.some(h=>h.id===p.casa)));
@@ -2634,7 +2667,7 @@ $('gw').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.pq!=null){const [i,j]=d.pq.split(',').map(Number);W.pers[i][j].n=+t.value;return}
   if(d.w==='modo')W.modo=t.value;else if(['gas','luce','acqua'].includes(d.w))W[d.w]=t.checked;
   else if(d.w==='prima'){W.prima=t.value==='1';gRender();return}else if(d.w==='giaA'){W.giaA=+t.value;return}
-  else if(d.w==='resp')W.resp=t.value;else if(d.w==='inizio')W.inizio=t.value});
+  else if(d.w==='risc')W.risc=t.value==='ele'?'ele':'gas';else if(d.w==='cond')W.cond=t.value!=='0';else if(d.w==='resp')W.resp=t.value;else if(d.w==='inizio')W.inizio=t.value});
 $('gw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='g-cq'){e.preventDefault();$('gw').querySelector('[data-g="citq"]').click()}});
 $('gw').addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,P=gPassi(),k=P.indexOf(W.p);
   if(g==='avanti'){const m=gOk();if(m)return gRender(m);if(P[k+1]==='fine')guidaApplica();W.p=P[k+1];return gRender()}
