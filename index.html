@@ -668,7 +668,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
     <div class="msg sub" id="camsg" aria-live="polite"></div>
     <div id="gdsh-own">
       <h3 style="margin-top:22px" id="gdsh-tit">Chi può vedere questa casa</h3>
-      <p class="sub">Scrivi l'indirizzo Gmail di chi divide le bollette con te: riceve un'email da Google e, entrando nell'app con quell'account, vede e modifica questa casa. Le altre tue case non le vede.</p>
+      <p class="sub">Scrivi l'indirizzo Gmail di chi divide le spese con te: riceve un'email da Google e, entrando nell'app con quell'account, vede e modifica questa casa. Le altre tue case non le vede.</p>
       <form id="gdshf" class="cerca" novalidate><input id="gdsh-mail" type="email" autocomplete="off" placeholder="nome@gmail.com" aria-label="Indirizzo Gmail"><button type="submit" class="g">Condividi</button></form>
       <div class="lst" id="gdsh-list"></div>
     </div>
@@ -703,8 +703,8 @@ button.pfk small{font-size:13px;color:var(--sl)}
     <div data-pgx="imp-modo">
     <h3 class="pgh" style="margin-top:14px">Cosa vuoi fare</h3>
     <div class="opz opm" role="radiogroup" aria-label="Cosa vuoi fare">
-      <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le bollette tra più case<small>Adesso con <span data-n="al">Famiglia 1</span>: il nome lo cambi in «Case».</small></span></label>
-      <label><input type="radio" name="c-modo" value="coinq"> <span>Dividere le bollette tra chi vive nella stessa casa<small>Per esempio coinquilini: ogni bolletta si divide tra le persone, contando i giorni in cui ci sono.</small></span></label>
+      <label><input type="radio" name="c-modo" value="dividi"> <span>Dividere le spese tra più case<small>Adesso con <span data-n="al">Famiglia 1</span>: il nome lo cambi in «Case».</small></span></label>
+      <label><input type="radio" name="c-modo" value="coinq"> <span>Dividere le spese tra chi vive nella stessa casa<small>Per esempio coinquilini: bollette e spese si dividono tra le persone, contando i giorni in cui ci sono.</small></span></label>
       <label><input type="radio" name="c-modo" value="raccolta"> <span>Solo raccogliere le bollette<small>Nessuna divisione: tieni le bollette in un posto solo e vedi le statistiche.</small></span></label>
     </div>
     </div>
@@ -1324,6 +1324,8 @@ const fraSolo=m=>gS(curG().id,m);
 const fraF=m=>1-quote(m).tu;
 const fraTxt=m=>{const d=fraDays(m),so=fraSolo(m);return d+(d===1?' giorno':' giorni')+' in casa'+(so?', '+so+' '+solo():'')};
 const completa=()=>{let ch=false;
+  // gas, luce, acqua e altre spese sono sempre disponibili: si vede quello che si inserisce
+  for(const k of ['gas','luce','acqua'])if(S.cfg[k]!==true){S.cfg[k]=true;ch=true}if('ext' in S.cfg){delete S.cfg.ext;ch=true}
   for(const t of TT){const so=stoOf(t);
     for(const b of list(t)) if(b.mese>=S.inizio){const s=so[b.mese];
       if(!s||s.q!==Q(t,b)||s.euro!==b.euro){const f=freeze(t,b);if(f){so[b.mese]=f;ch=true}else if(s){delete so[b.mese];ch=true}}
@@ -2247,7 +2249,7 @@ const mesiMeteo=(t,T)=>{const acc={};
 // ---- impostazioni generali ----
 document.querySelectorAll('[name="c-modo"]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;const v=r.value;
   if((v==='coinq')!==COI()&&v!=='raccolta'&&S.cfg.modo!=='raccolta'){if(months(m=>m>=S.inizio).length&&!confirm('Cambiare il modo di dividere?\n\nTutti i mesi già divisi si rifanno con il modo nuovo. Puoi annullare subito dopo.')){r.checked=false;applicaCfg();return}
-    rifai(()=>{S.cfg.modo=v},v==='coinq'?'Ora ogni bolletta si divide tra chi vive in casa.':'Ora le bollette si dividono tra le case.');$('csmsg').textContent='';return}
+    rifai(()=>{S.cfg.modo=v},v==='coinq'?'Ora bollette e spese si dividono tra chi vive in casa.':'Ora bollette e spese si dividono tra le case.');$('csmsg').textContent='';return}
   S.cfg.modo=v;commit();
   $('csmsg').textContent=r.value==='raccolta'?'Fatto: l\'app ora raccoglie solo le bollette. I conti della divisione restano salvati e tornano se scegli di nuovo di dividere.':'Fatto: l\'app divide di nuovo le bollette.'}));
 for(const k of ['gas','luce','acqua'])$('c-'+k).addEventListener('change',()=>{const v=$('c-'+k).checked;
@@ -2811,7 +2813,7 @@ let W=null,GCIT=[];
 const gN=i=>(W.nomi[i]||'').trim()||'Appartamento '+(i+1);
 const gStima=()=>W.nc===2&&W.prima===true;
 const gA=()=>gStima()?W.giaA:0;
-const gPassi=()=>{const p=W.intro?['intro']:[];p.push('modo','bollette');if(W.modo==='raccolta')return [...p,'fine'];if(W.modo==='coinq')return [...p,'mese','persone','paga','fine'];
+const gPassi=()=>{const p=W.intro?['intro']:[];p.push('modo');if(W.modo==='raccolta')return [...p,'fine'];if(W.modo==='coinq')return [...p,'mese','persone','paga','fine'];
   p.push('case','nomi');if(W.nc===2)p.push('prima');if(!gStima())p.push('perc');p.push('mese');if(gStima())p.push('clima');p.push('persone','paga','fine');return p};
 const gPari=n=>{const b=Math.floor(1000/n)/10,a=Array(n).fill(b);a[n-1]=Math.round((100-b*(n-1))*10)/10;return a};
 const guidaDa=()=>{const c=S.cfg,hx=c.metodo==='perc'?c.case:[],pr=p=>({id:p.id,nome:p.nome,n:p.n||1});
@@ -2832,12 +2834,12 @@ const gBody=()=>{const p=W.p;
   if(p==='intro')return `<h2>Benvenuto in Energy Split</h2><p class="sub">Rispondi a qualche domanda e l'app si imposta da sola. Ci vuole un minuto, e dopo puoi cambiare tutto in Impostazioni.</p>
     <div class="btns" style="margin-top:14px"><button type="button" data-g="avanti">Inizia</button><button type="button" class="g" data-g="login">Ho già i dati su Google</button></div>`;
   if(p==='modo')return `<h2>Cosa vuoi fare?</h2><div class="opz opm">
-    <label><input type="radio" name="g-modo" data-w="modo" value="dividi"${W.modo==='dividi'?' checked':''}> <span>Dividere le bollette tra più case<small>Per esempio due appartamenti con un solo contatore, o più famiglie che dividono le spese.</small></span></label>
-    <label><input type="radio" name="g-modo" data-w="modo" value="coinq"${W.modo==='coinq'?' checked':''}> <span>Dividere le bollette tra chi vive nella stessa casa<small>Per esempio coinquilini: ogni bolletta si divide tra le persone, contando i giorni in cui ci sono.</small></span></label>
+    <label><input type="radio" name="g-modo" data-w="modo" value="dividi"${W.modo==='dividi'?' checked':''}> <span>Dividere le spese tra più case<small>Per esempio due appartamenti con un solo contatore, o più famiglie che dividono le spese.</small></span></label>
+    <label><input type="radio" name="g-modo" data-w="modo" value="coinq"${W.modo==='coinq'?' checked':''}> <span>Dividere le spese tra chi vive nella stessa casa<small>Per esempio coinquilini: bollette e spese si dividono tra le persone, contando i giorni in cui ci sono.</small></span></label>
     <label><input type="radio" name="g-modo" data-w="modo" value="raccolta"${W.modo==='raccolta'?' checked':''}> <span>Solo tenere in ordine le mie bollette<small>Nessuna divisione: raccogli le bollette e vedi le statistiche.</small></span></label></div>`;
   if(p==='bollette')return `<h2>${W.modo==='raccolta'?'Quali bollette?':'Quali bollette e spese?'}</h2><p class="sub">Scegli quelle che vuoi inserire nell'app.</p><div class="opz opr">
     ${['gas','luce','acqua'].map(k=>`<label><input type="checkbox" data-w="${k}"${W[k]?' checked':''}> <span>${k[0].toUpperCase()+k.slice(1)}</span></label>`).join('')}${W.modo!=='raccolta'?`<label><input type="checkbox" data-w="ext"${W.ext?' checked':''}> <span>Altre spese<small>Internet, rifiuti, condominio, spesa comune.</small></span></label>`:''}</div>`;
-  if(p==='case')return `<h2>Quante case dividono le bollette?</h2><p class="sub">Una casa può essere un appartamento, una famiglia o una persona che paga la sua parte.</p>
+  if(p==='case')return `<h2>Quante case dividono le spese?</h2><p class="sub">Una casa può essere un appartamento, una famiglia o una persona che paga la sua parte.</p>
     <div class="gnum">${[2,3,4,5,6].map(n=>`<button type="button" class="g${W.nc===n?' on':''}" data-g="nc" data-v="${n}" aria-pressed="${W.nc===n}">${n}</button>`).join('')}</div>`;
   if(p==='nomi')return `<h2>Come si chiamano le case?</h2><p class="sub">Scrivili come li diresti in una frase, per esempio «la casa sopra» o «Appartamento 2».</p>
     <div class="gin">${W.nomi.map((v,i)=>`<input data-nome="${i}" value="${esc(v)}" maxlength="40" autocomplete="off" placeholder="Appartamento ${i+1}" aria-label="Nome della casa ${i+1}">`).join('')}</div>`;
@@ -2863,7 +2865,7 @@ const gBody=()=>{const p=W.p;
     return `<h2>Chi paga le bollette al fornitore?</h2><p class="sub">Se paga una persona, l'app dice agli altri quanto darle.</p><div class="opz opm">
     ${op.map(([k,n,h])=>`<label><input type="radio" name="g-resp" data-w="resp" value="${k}"${W.resp===k?' checked':''}> <span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}
     <label><input type="radio" name="g-resp" data-w="resp" value="ognuno"${W.resp==='ognuno'?' checked':''}> <span>Ognuno paga la sua parte<small>Ciascuno paga direttamente il fornitore.</small></span></label></div>`}
-  if(p==='fine'){const L=W.modo==='raccolta'?['Solo raccolta delle bollette, senza divisione.']:W.modo==='coinq'?['Ogni bolletta si divide tra chi vive in casa: '+(W.pers[1]||[]).map((q,j)=>(q.nome||'').trim()||'Persona '+(j+1)).join(', ')+'.','Si divide da '+lab(W.inizio)+'.']:[W.nc+' case: '+W.nomi.map((v,i)=>gN(i)).join(', ')+'.',gStima()?'Stima dai consumi passati: le bollette di prima sono di «'+gN(gA())+'».':'Percentuale fissa: '+W.nomi.map((v,i)=>gN(i)+' '+String(W.perc[i]).replace('.',',')+'%').join(', ')+'.','Si divide da '+lab(W.inizio)+'.',gStima()?cap(gN(gA()))+': '+(W.risc==='ele'?'riscaldamento elettrico':'caldaia a gas')+', '+(W.cond?'con':'senza')+' condizionatore, temperature di '+W.citta.n+'.':''].filter(Boolean);
+  if(p==='fine'){const L=W.modo==='raccolta'?['Solo raccolta delle bollette, senza divisione.']:W.modo==='coinq'?['Bollette e spese si dividono tra chi vive in casa: '+(W.pers[1]||[]).map((q,j)=>(q.nome||'').trim()||'Persona '+(j+1)).join(', ')+'.','Si divide da '+lab(W.inizio)+'.']:[W.nc+' case: '+W.nomi.map((v,i)=>gN(i)).join(', ')+'.',gStima()?'Stima dai consumi passati: le bollette di prima sono di «'+gN(gA())+'».':'Percentuale fissa: '+W.nomi.map((v,i)=>gN(i)+' '+String(W.perc[i]).replace('.',',')+'%').join(', ')+'.','Si divide da '+lab(W.inizio)+'.',gStima()?cap(gN(gA()))+': '+(W.risc==='ele'?'riscaldamento elettrico':'caldaia a gas')+', '+(W.cond?'con':'senza')+' condizionatore, temperature di '+W.citta.n+'.':''].filter(Boolean);
     return `<h2>Tutto pronto</h2><ul class="gfin">${L.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul><p class="sub" style="margin-top:10px">Ora inserisci le bollette: con il PDF oppure a mano. Tutto si cambia quando vuoi in Impostazioni.</p>
     <div class="btns" style="margin-top:14px"><button type="button" data-g="bollette">Inserisci le bollette</button><button type="button" class="g" data-g="chiudi">Chiudi</button></div>`}
   return ''};
@@ -3143,8 +3145,7 @@ function impRender(){if(!$('impm'))return;const c=S.cfg,rac=RAC(),coi=COI(),st=!
   const it=(k,ic,t,x)=>'<li><button type="button" data-p="'+k+'">'+ico(ic)+'<span>'+esc(t)+'<small>'+esc(x)+'</small></span>'+svgR.replace('<svg','<svg class="chev"')+'</button></li>';
   const B=[c.gas&&'gas',c.luce&&'luce',c.acqua&&'acqua',EXT()&&'altre spese'].filter(Boolean);
   const rs=$('c-resp').selectedOptions[0],tD=coi?'Da quando dividere':'Come dividere',tC=coi?'Persone':'Case e persone';
-  $('impm').innerHTML=it('imp-modo','modo','Cosa vuoi fare',rac?'Solo raccogliere le bollette':coi?'Dividere tra chi vive in casa':'Dividere tra più case')
-    +it('imp-boll','boll','Bollette e spese',cap(elenco(B)))
+  $('impm').innerHTML=it('imp-modo','modo','Cosa vuoi fare',rac?'Solo raccogliere le bollette':coi?'Dividere le spese tra chi vive in casa':'Dividere le spese tra più case')
     +(rac?'':it('imp-div','div',tD,cap((coi?'':PERC()?'Percentuale fissa, ':'Stima dai consumi, ')+'da '+lab(S.inizio)))
       +it('imp-case','pers',tC,coi?elenco([ME(),...S.osp.map(q=>q.nome)].filter(Boolean)):elenco([c.casaA,c.casaT,...CX().map(h=>h.nome)]))
       +it('imp-paga','paga','Chi paga le bollette',rs?rs.textContent:''))
