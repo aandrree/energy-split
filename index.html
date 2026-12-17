@@ -86,7 +86,7 @@ section[id],#riep,#stima{scroll-margin-top:58px}
 .opz.opr{display:flex;flex-wrap:wrap;gap:6px 22px}
 .opz label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
 .opz label[hidden]{display:none}.opz input{width:20px;height:20px;margin:0;accent-color:#16a34a;flex:none}
-.cerca{display:flex;gap:8px;max-width:460px}.cerca input{flex:1}
+.cerca{display:flex;gap:8px;max-width:460px}.shf+.shf{margin-top:8px}.cerca input{flex:1}
 #csmsg:empty,#cnmsg:empty,#ccmsg:empty,#cmmsg:empty,#cspmsg:empty{display:none}
 .opz label small{display:block;color:var(--sl);font-size:14px;font-weight:400;margin-top:1px}
 .opz.opm label{align-items:flex-start;padding:4px 0}.opz.opm input{margin-top:2px}
@@ -2547,7 +2547,7 @@ function shChi(){const L=chiL();
     return h+'</div>'}).join('')}
 function shBlock(e,ok){const M=mailOf(e.id),own=!GH.owner;let h='';
   for(const m of M)h+='<div class="shm"><span class="shm-e">'+esc(m)+'</span><span class="shm-s'+(ok.has(m)?' on':'')+'">'+(SHL==null?'':ok.has(m)?'✓ può vedere e modificare':'non ancora condivisa')+'</span>'+(own?'<span class="shm-a">'+(SHL&&!ok.has(m)?'<button type="button" class="g sm2" data-k="shgo" data-m="'+esc(m)+'">Condividi</button>':'')+'<button type="button" class="g sm2" data-k="shdel" data-m="'+esc(m)+'">Togli</button></span>':'')+'</div>';
-  if(own&&M.length<mailMax(e.id))h+='<form class="cerca shf" data-id="'+esc(e.id)+'" novalidate'+(M.length?' hidden':'')+'><input type="email" autocomplete="off" placeholder="Email '+esc(xp('di',e.nome))+'" aria-label="Email '+esc(xp('di',e.nome))+'"><button type="submit" class="g">Condividi</button></form>'+(M.length?'<button type="button" class="shpiu" data-k="shpiu">+ Un\'altra email</button>':'');
+  if(own){const n=mailMax(e.id);for(let i=M.length;i<n;i++){const ph='Email '+xp('di',e.nome)+(n>1?' · '+(i+1)+' di '+n:'');h+='<form class="cerca shf" data-id="'+esc(e.id)+'" novalidate><input type="email" autocomplete="off" placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'"><button type="submit" class="g">Condividi</button></form>'}}
   return h}
 function shIo(id){const m=String(GH.email||'').toLowerCase();if(!m)return;const mm=S.cfg.mail||{};for(const k of Object.keys(mm)){mm[k]=mm[k].filter(x=>x!==m);if(!mm[k].length)delete mm[k]}
   if(id){(mm[id]=mm[id]||[]).push(m)}if(Object.keys(mm).length)S.cfg.mail=mm;else delete S.cfg.mail;commit();if(id)toast('In questa casa sei '+cap(chiNome(id))+'.')}
