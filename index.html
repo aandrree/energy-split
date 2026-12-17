@@ -573,8 +573,9 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <h2>Andamento</h2>
   <p class="sub" id="asub"></p>
   <div class="actl" id="actl">
-    <div class="seg" role="group" aria-label="Gas o luce"><button type="button" class="g" data-a="t" data-v="gas">Gas</button><button type="button" class="g" data-a="t" data-v="luce">Luce</button><button type="button" class="g" data-a="t" data-v="acqua">Acqua</button></div>
-    <div class="seg" role="group" aria-label="Cosa mostrare"><button type="button" class="g" data-a="k" data-v="q">Consumo</button><button type="button" class="g" data-a="k" data-v="e">Spesa in €</button><button type="button" class="g" data-a="k" data-v="p">Prezzo</button></div>
+    <div class="seg" role="group" aria-label="Gas o luce"><button type="button" class="g" data-a="t" data-v="gas">Gas</button><button type="button" class="g" data-a="t" data-v="luce">Luce</button><button type="button" class="g" data-a="t" data-v="acqua">Acqua</button><button type="button" class="g" data-a="t" data-v="ext">Altre spese</button></div>
+    <div class="arng" id="axw" hidden><label>Quale spesa <select id="ax"></select></label></div>
+    <div class="seg" role="group" aria-label="Cosa mostrare" id="akind"><button type="button" class="g" data-a="k" data-v="q">Consumo</button><button type="button" class="g" data-a="k" data-v="e">Spesa in €</button><button type="button" class="g" data-a="k" data-v="p">Prezzo</button></div>
     <div class="seg" role="group" aria-label="Vista" id="aview"><button type="button" class="g" data-a="v" data-v="mesi">Mese per mese</button><button type="button" class="g" data-a="v" data-v="anni">Anni a confronto</button><button type="button" class="g" data-a="v" data-v="anno">Anno per anno</button></div>
     <div class="arng" role="group" aria-label="Periodo" id="arng"><label>Dal <select id="ada"></select></label><label>al <select id="aal"></select></label></div>
   </div>
@@ -1375,7 +1376,7 @@ const boxHTML=(t,nav)=>{
 };
 
 // ---- grafico dell'andamento: mese per mese, anni a confronto, anno per anno ----
-const A={t:'gas',v:'mesi',da:null,al:null,off:{},k:'q'};
+const A={t:'gas',v:'mesi',da:null,al:null,off:{},k:'q',x:''};
 const NS='http://www.w3.org/2000/svg';
 const passo=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
 const scalaY=max=>{const mx=max>0?max:1,s=passo(mx/4),top=Math.ceil(mx/s)*s,t=[];for(let k=0;k*s<=top+1e-9;k++)t.push(k*s);return {top,t}};
@@ -1471,17 +1472,23 @@ const disegnaAndamento=()=>{
   const host=$('ach');if(!host)return;recRender();
   for(const b of document.querySelectorAll('#actl [data-a]')){const on=String(A[b.dataset.a])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
   $('aview').hidden=A.t==='acqua';$('arng').hidden=A.v==='anni'||A.t==='acqua';
+  // altre spese: solo la spesa in euro (non hanno consumi); si sceglie quale, o tutte insieme
+  const xOk=EXT()&&!RAC()&&S.ext.length>0;$('actl').querySelector('[data-v="ext"]').style.display=xOk?'':'none';
+  const XN=[...new Set(S.ext.map(x=>x.nome))].sort((a,b)=>a.localeCompare(b,'it'));if(!XN.includes(A.x))A.x='';
+  $('axw').hidden=A.t!=='ext';$('akind').style.display=A.t==='ext'?'none':'';
+  if(A.t==='ext')$('ax').innerHTML='<option value="">Tutte</option>'+XN.map(n=>'<option'+(n===A.x?' selected':'')+'>'+esc(n)+'</option>').join('');
   if(A.t==='acqua'){aqStat();return}
-  const t=A.t,K=A.k,del=t==='gas'?'del gas':'della luce',val={};
+  const X=A.t==='ext',t=A.t,K=X?'e':A.k,XS=X?A.x:'',xin=x=>!XS||x.nome===XS,del=X?(XS?'per «'+XS+'»':'per le altre spese'):t==='gas'?'del gas':'della luce',val={};
   // K: q consumo, e spesa (totale della bolletta), p prezzo (euro della bolletta ÷ consumo, canone TV escluso)
   const u=K==='q'?U(t):K==='e'?'€':'€/'+U(t),dp=K==='p'?(t==='gas'?2:3):0;
   const nq=K==='q'?(t==='gas'?n1:n0):new Intl.NumberFormat('it-IT',{minimumFractionDigits:dp,maximumFractionDigits:dp});
   const F=v=>K==='e'?eu0.format(v):nq.format(v)+' '+u,COSA=K==='q'?'Consumo':K==='e'?'Spesa':'Prezzo';
   const minQ=t==='gas'?30:50;
-  for(const b of list(t)){if(K==='q')val[b.mese]=Q(t,b);else if(b.euro>0&&(K==='e'||Q(t,b)>=minQ))val[b.mese]=K==='e'?b.euro+(b.canone||0):b.euro/Q(t,b)}
+  if(X)for(const m of extMesi()){const v=extDel(m).filter(xin).reduce((a,x)=>a+extE(x),0);if(v>0)val[m]=v}
+  else for(const b of list(t)){if(K==='q')val[b.mese]=Q(t,b);else if(b.euro>0&&(K==='e'||Q(t,b)>=minQ))val[b.mese]=K==='e'?b.euro+(b.canone||0):b.euro/Q(t,b)}
   const ann=y=>{const mm=Object.keys(val).sort().filter(m=>m.slice(0,4)===y);if(K!=='p')return {mm,v:mm.reduce((a,m)=>a+val[m],0)};
     let e=0,q=0;const mb=list(t).filter(b=>b.mese.slice(0,4)===y&&b.euro>0);for(const b of mb){e+=b.euro;q+=Q(t,b)}return {mm:mb.map(b=>b.mese),v:q>0?e/q:0}};
-  const ms=Object.keys(val).sort(),key=y=>k=>y+'-'+String(k+1).padStart(2,'0');
+  const AT=X?[...new Set(Object.keys(val).map(m=>m.slice(0,4)))].sort():anniTutti(t),ms=Object.keys(val).sort(),key=y=>k=>y+'-'+String(k+1).padStart(2,'0');
   host.textContent='';$('aleg').textContent='';$('atab').textContent='';
   if(!ms.length){$('asub').textContent='Nessuna bolletta '+del+' ancora.';return}
   const notaP=K==='p'&&t==='gas'?' Senza i mesi estivi sotto 30 smc, quasi solo quota fissa.':'';
@@ -1490,7 +1497,7 @@ const disegnaAndamento=()=>{
   let y1=A.da||YS[0],y2=A.al||YS[YS.length-1];if(y1>y2)[y1,y2]=[y2,y1];
   for(const [id,v] of [['ada',y1],['aal',y2]])$(id).innerHTML=YS.map(y=>`<option${y===v?' selected':''}>${y}</option>`).join('');
   const msR=ms.filter(m=>m.slice(0,4)>=y1&&m.slice(0,4)<=y2);
-  const nota=(K!=='p'&&S.inizio.slice(0,4)<=y2?' Da '+lab(S.inizio)+' sono le due case insieme.':'')+notaP;
+  const nota=(!X&&!COI()&&!RAC()&&K!=='p'&&S.inizio.slice(0,4)<=y2?' Da '+lab(S.inizio)+' sono le due case insieme.':'')+notaP;
   if(A.v==='mesi'){
     const start=msR[0],fine=msR[msR.length-1];
     const M=[];for(let m=start;m<=fine;m=nextM(m))M.push(m);
@@ -1499,13 +1506,15 @@ const disegnaAndamento=()=>{
     const lbl0=first<0||first*px>=44;
     $('asub').textContent=COSA+' '+del+' di ogni mese, in '+u+'.'+nota;
     // la tua parte (casa giù), dai mesi con le due case
-    const giu=M.map(m=>{if(RAC()||COI()||K==='p'||m<S.inizio||val[m]==null)return null;const r=rec(t,store(t)[m]);return r?(K==='q'?r.tu:r.eTu):null});
-    if(giu.some(v=>v!=null))$('aleg').innerHTML='<span class="li"><i class="lk" style="--c:var(--c1)"></i>Bolletta intera</span><span class="li"><i class="lk" style="--c:var(--c2)"></i>'+esc(cap(hT()))+'</span>';
+    const giu=M.map(m=>{if(X)return val[m]==null?null:extDel(m).filter(xin).reduce((a,x)=>a+extDiv(x,m).tu,0);if(RAC()||COI()||K==='p'||m<S.inizio||val[m]==null)return null;const r=rec(t,store(t)[m]);return r?(K==='q'?r.tu:r.eTu):null});
+    if(giu.some(v=>v!=null))$('aleg').innerHTML='<span class="li"><i class="lk" style="--c:var(--c1)"></i>'+(X?'Spesa intera':'Bolletta intera')+'</span><span class="li"><i class="lk" style="--c:var(--c2)"></i>'+esc(cap(X?ME()+' (la sua parte)':hT()))+'</span>';
     lineChart(host,W,{n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(fine)+'. I numeri sono nella tabella qui sotto.',
       tick:i=>{const lab0=i===0&&lbl0;if(!on(i)&&!lab0)return null;const yr=M[i].slice(5)==='01'||i===0||(i===first&&!lbl0);return [AB3[+M[i].slice(5)-1],yr?M[i].slice(0,4):'']},
-      ref:!RAC()&&!COI()&&S.inizio>start&&S.inizio<=fine?{i:M.indexOf(S.inizio),label:'da qui si divide'}:null,
+      ref:!X&&!RAC()&&!COI()&&S.inizio>start&&S.inizio<=fine?{i:M.indexOf(S.inizio),label:'da qui si divide'}:null,
       series:[{col:'var(--c1)',v:M.map(m=>val[m]??null)}].concat(giu.some(v=>v!=null)?[{col:'var(--c2)',v:giu}]:[]),
       tip:i=>{const m=M[i],v=val[m],rows=[];
+        if(X){if(v==null)return {h:cap(lab(m)),rows:[{s:'nessuna spesa'}]};const L=extDel(m).filter(xin);
+          return {h:cap(lab(m)),rows:[{col:'var(--c1)',v:eu.format(v),s:XS?'spesa':'in tutto'}].concat(!XS&&L.length>1?L.map(x=>({v:eu.format(extE(x)),s:x.nome})):[]).concat(giu[i]!=null?[{col:'var(--c2)',v:eu.format(giu[i]),s:'parte di '+ME()}]:[])}}
         const tc=tm(m),tr=tc==null?[]:[{col:'var(--c8)',v:n1.format(tc)+' °C',s:'temperatura'}];
         if(v==null)return {h:cap(lab(m)),rows:[{s:'nessuna bolletta'}].concat(tr)};
         rows.push({col:'var(--c1)',v:F(v),s:K==='p'?'prezzo medio':!RAC()&&!COI()&&m>=S.inizio?'le due case':K==='q'?'consumo':'bolletta'});
@@ -1514,9 +1523,9 @@ const disegnaAndamento=()=>{
         else if(!RAC()&&!COI()&&m>=S.inizio){const r=rec(t,b);if(r){rows.push({col:'var(--c2)',v:K==='q'?n0.format(r.tu)+' '+u:eu0.format(r.eTu),s:hT()});rows.push({v:K==='q'?n0.format(r.par)+' '+u:eu0.format(r.ePar+(b.canone||0)),s:hA()})}}
         else if(b.escludi)rows.push({s:'fuori dal calcolo'});
         return {h:cap(lab(m)),rows:rows.concat(tr)}}});
-    tempStriscia(host,W,M);
+    if(!X)tempStriscia(host,W,M);
   } else if(A.v==='anni'){
-    const all=anniTutti(t),ys=all.slice(-8),vis=ys.filter(y=>!A.off[t+y]);
+    const all=AT,ys=all.slice(-8),vis=ys.filter(y=>!A.off[t+y]);
     $('asub').textContent='Una linea per anno, in '+u+': tocca un anno per nasconderlo.'+nota;
     for(const y of ys){const b=document.createElement('button');b.type='button';b.className='g';b.dataset.ay=y;b.setAttribute('aria-pressed',String(!A.off[t+y]));
       const k=document.createElement('i');k.className='lk';k.style.setProperty('--c',colAnno(ys,y));b.append(k,document.createTextNode(y));$('aleg').append(b)}
@@ -1526,13 +1535,13 @@ const disegnaAndamento=()=>{
       series:vis.map(y=>({col:colAnno(ys,y),v:AB3.map((_,k)=>val[key(y)(k)]??null)})),
       tip:i=>({h:cap(MESI[i]),rows:vis.slice().reverse().map(y=>{const v=val[key(y)(i)];return {col:colAnno(ys,y),v:v==null?'—':F(v),s:y}})})});
   } else {
-    const ys=anniTutti(t).filter(y=>ann(y).mm.length&&y>=y1&&y<=y2),bars=ys.map(y=>{const A1=ann(y),mm=A1.mm;return {y,tot:A1.v,n:mm.length,da:mm[0],a:mm[mm.length-1]}});
+    const ys=AT.filter(y=>ann(y).mm.length&&y>=y1&&y<=y2),bars=ys.map(y=>{const A1=ann(y),mm=A1.mm;return {y,tot:A1.v,n:mm.length,da:mm[0],a:mm[mm.length-1]}});
     $('asub').textContent=(K==='p'?'Prezzo medio '+del+' di ogni anno, in '+u+'.':COSA+' '+del+' di ogni anno, in '+u+'. Sotto gli anni incompleti c\'è il numero di mesi.')+nota;
     barChart(host,W,{label:COSA+' '+del+' anno per anno. I numeri sono nella tabella qui sotto.',bars:bars.map(b=>({label:b.y,sub:b.n<12?b.n+(b.n===1?' mese':' mesi'):'',v:b.tot,txt:K==='p'?nq.format(b.tot):K==='e'?eu0.format(b.tot):n0.format(b.tot),
       tip:{h:b.y,rows:[{col:'var(--c1)',v:K==='q'?n0.format(b.tot)+' '+u:F(b.tot),s:(K==='p'?'prezzo medio, ':'')+(b.n<12?'da '+MESI[+b.da.slice(5)-1]+' a '+MESI[+b.a.slice(5)-1]:'tutto l\'anno')}].concat(K==='p'?[]:[{v:K==='q'?n0.format(b.tot/b.n)+' '+u:F(b.tot/b.n),s:'in media al mese'}])}}))});
   }
   // tabella: mesi per riga, anni per colonna
-  const ys=anniTutti(t).filter(y=>ann(y).mm.length);let h='<table><thead><tr><th>Mese</th>'+ys.map(y=>'<th>'+esc(y)+'</th>').join('')+'</tr></thead><tbody>';
+  const ys=AT.filter(y=>ann(y).mm.length);let h='<table><thead><tr><th>Mese</th>'+ys.map(y=>'<th>'+esc(y)+'</th>').join('')+'</tr></thead><tbody>';
   for(let k=0;k<12;k++)h+='<tr><td>'+esc(cap(MESI[k]))+'</td>'+ys.map(y=>{const v=val[key(y)(k)];return '<td>'+(v==null?'—':esc(nq.format(v)))+'</td>'}).join('')+'</tr>';
   h+='<tr><th>'+(K==='p'?'Media':'Totale')+'</th>'+ys.map(y=>{const A1=ann(y),mm=A1.mm,tot=A1.v;return '<th>'+esc(K==='p'?nq.format(tot):n0.format(tot))+(mm.length<12?'<small>'+mm.length+' mesi</small>':'')+'</th>'}).join('')+'</tr></tbody></table>';
   $('atab').innerHTML='<p class="sub">In '+esc(u)+'.</p>'+h;
@@ -1558,7 +1567,7 @@ const aqStat=()=>{const host=$('ach'),K=A.k;host.textContent='';$('aleg').textCo
 
 // ---- record: mese più alto e più basso di ogni anno, e i record di sempre (solo consumo) ----
 const recRender=()=>{
-  const box=$('rec');if(!box)return;if(A.t==='acqua'){recAcqua(box);return}const t=A.t,u=U(t),nq=n0,del=t==='gas'?'del gas':'della luce';
+  const box=$('rec');if(!box)return;if(A.t==='ext'){box.innerHTML='';return}if(A.t==='acqua'){recAcqua(box);return}const t=A.t,u=U(t),nq=n0,del=t==='gas'?'del gas':'della luce';
   const L=list(t);if(!L.length){box.innerHTML='';return}
   const ys=[...new Set(L.map(b=>b.mese.slice(0,4)))].sort(),Y={};
   for(const y of ys){const bb=L.filter(b=>b.mese.slice(0,4)===y);let hi=bb[0],lo=bb[0],tot=0;
@@ -1871,7 +1880,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   $('cfl').innerHTML=contoLista();
   if(!c.gas)$('stima').dataset.v='l';else if(!c.luce)$('stima').dataset.v='g';
   for(const x of document.querySelectorAll('.stab [data-sv]')){const on=x.dataset.sv===$('stima').dataset.v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}
-  if(!c[A.t])A.t=c.gas?'gas':'luce';
+  if(A.t==='ext'?!(EXT()&&!RAC()&&S.ext.length):!c[A.t])A.t=c.gas?'gas':'luce';
   for(const r of document.querySelectorAll('[name="c-modo"]'))r.checked=r.value===c.modo;
   for(const k of ['gas','luce','acqua'])$('c-'+k).checked=c[k];
   for(const k of ['casaT','casaA'])if(document.activeElement!==$('c-'+k))$('c-'+k).value=c[k];
@@ -2738,7 +2747,7 @@ $('cond').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if(
 document.querySelector('.stab').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;$('stima').dataset.v=b.dataset.sv;
   for(const x of document.querySelectorAll('.stab [data-sv]')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}});
 $('actl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;A[b.dataset.a]=b.dataset.v;disegnaAndamento()});
-for(const [id,k] of [['ada','da'],['aal','al']])$(id).addEventListener('change',()=>{A[k]=$(id).value;disegnaAndamento()});
+for(const [id,k] of [['ada','da'],['aal','al'],['ax','x']])$(id).addEventListener('change',()=>{A[k]=$(id).value;disegnaAndamento()});
 $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(!b)return;const y=b.dataset.ay,k=A.t+y;A.off[k]=!A.off[k];disegnaAndamento();$('aleg').querySelector(`[data-ay="${y}"]`)?.focus()});
 
 $('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn())ascolta()});
