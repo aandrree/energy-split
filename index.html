@@ -2132,7 +2132,7 @@ const CASA0='La mia casa';
 const caNome=f=>{const a=f&&f.appProperties&&f.appProperties.casa;if(a)return String(a);const n=String(f&&f.name||'').replace(/^Energy Split - /,'').replace(/\.json$/i,'').trim();return !n||n==='dati'?CASA0:n};
 const caFile=n=>'Energy Split - '+n+'.json';
 const caSay=t=>{$('camsg').textContent=t},shSay=t=>{$('gdshmsg').textContent=t};
-const caErr=(e,t,say=caSay)=>{if(e.reauth){GS.stato='reauth';render();return say('Prima premi Ricollega Google, poi riprova.')}say(t+': '+e.message+'.')};
+const caErr=(e,t,say=caSay)=>{if(e.reauth){GS.stato='reauth';render();return say('Prima premi Ricollega Google, poi riprova.')}say(t+': '+String(e.message).replace(/\.+$/,'')+'.')};
 let SHL=null,CAED='',CANEW=false;
 const caList=async()=>{if(!isGD()||!ghOn())return;
   try{const L=(await gdTrova()).map(f=>({id:f.id,nome:caNome(f),own:!!f.ownedByMe,owner:f.ownedByMe?'':(f.owners&&f.owners[0]&&f.owners[0].emailAddress)||''}));
@@ -2152,7 +2152,7 @@ const shRender=()=>{const on=ghOn()&&isGD();$('gdsh').hidden=!on;
     const V=L.some(x=>x.id===GH.fid)||!GH.fid?L:[{id:GH.fid,nome,own:!GH.owner,owner:GH.owner||''},...L];
     $('ca-list').innerHTML=!V.length?'<p class="sub">«'+esc(nome)+'»: la casa si salva su Google Drive appena inserisci i primi dati.</p>':V.map(c=>{const ap=c.id===GH.fid;
       if(CAED===c.id)return `<div class="it" data-c="${esc(c.id)}"><input class="nm" data-k="canome" value="${esc(c.nome)}" maxlength="40" aria-label="Nuovo nome della casa"><button type="button" class="g" data-k="caok">Salva</button><button type="button" class="g" data-k="caan">Annulla</button></div>`;
-      return `<div class="it${ap?' on':''}" data-c="${esc(c.id)}"><span class="nm"><b>${esc(c.nome)}</b><br><span class="sub">${c.own?'tua':'condivisa da '+esc(c.owner)}</span></span>${ap?'<span class="pill ok">aperta</span>':'<button type="button" class="g" data-k="caap">Apri</button>'}${c.own?'<button type="button" class="g" data-k="caren">Rinomina</button><button type="button" class="g" data-k="cadel">Elimina</button>':''}</div>`}).join('')}
+      return `<div class="it${ap?' on':''}" data-c="${esc(c.id)}"><span class="nm"><b>${esc(c.nome)}</b><br><span class="sub">${c.own?'tua':'condivisa da '+esc(c.owner)}</span></span>${ap?'<span class="pill ok">aperta</span>':'<button type="button" class="g" data-k="caap">Apri</button>'}${c.own?'<button type="button" class="g" data-k="caren">Rinomina</button><button type="button" class="g" data-k="cadel">Elimina</button>':'<button type="button" class="g" data-k="caesci">Esci dalla casa</button>'}</div>`}).join('')}
   $('ca-nf').hidden=!CANEW;$('ca-nuova').hidden=CANEW;
   $('gdsh-tit').textContent='Chi può vedere «'+nome+'»';
   $('gdsh-own').hidden=!!GH.owner;$('gdsh-alt').hidden=!GH.owner;
@@ -2172,6 +2172,9 @@ const caApri=async(id,chiedi)=>{if(id===GH.fid)return caSay('Questa casa è già
     if(!await caSalva())return caSay('');
     GH.fid=id;GH.owner=chi;GH.casa=nome;GH.mio=0;CAED='';SHL=null;GS.checked=true;ghPrendi(o,String(mj.version),'Ora sei in «'+nome+'».');caSay('');shSay('');shList();caList()}
   catch(e){caErr(e,'Non riesco ad aprire la casa')}};
+const caVia=async(id,t)=>{GH.case=(GH.case||[]).filter(x=>x.id!==id);ghMeta();caSay(t);
+  if(id===GH.fid){GH.fid='';GH.owner='';GH.sha='';GH.sig=sig();ghMeta();const alt=GH.case[0];if(alt)await caApri(alt.id);else{caVuota(t);shList()}caSay(t)}
+  else shRender();caList()};
 // nessuna casa da aprire: si parte da zero (la casa nasce su Google Drive con i primi dati)
 const caVuota=t=>{Object.assign(S,clean({}));sel=null;completa();GH.fid='';GH.owner='';GH.sha='';GH.casa=CASA0;GH.mio=1;GH.case=(GH.case||[]).filter(x=>x.own||x.id!==GH.fid);save();GH.sig=sig();ghMeta();render();toast(t?t+' Parti da zero.':'Parti da zero.');setTimeout(()=>{caList();shList()},500)};
 $('ca-list').addEventListener('click',async e=>{const b=e.target.closest('[data-k]'),it=e.target.closest('[data-c]');if(!b||!it)return;const id=it.dataset.c,k=b.dataset.k;
@@ -2184,6 +2187,12 @@ $('ca-list').addEventListener('click',async e=>{const b=e.target.closest('[data-
       const v=String((await r.json()).version);if(id===GH.fid){GH.casa=n;if(old&&String(+old+1)===v)GH.sha=v}
       const c=(GH.case||[]).find(x=>x.id===id);if(c)c.nome=n;ghMeta();CAED='';$('ca-list').innerHTML='';caSay('Nome cambiato.');shRender();caList()}
     catch(x){caErr(x,'Non riesco a cambiare il nome')}return}
+  if(k==='caesci'){const c=(GH.case||[]).find(x=>x.id===id)||{nome:GH.casa||CASA0,owner:GH.owner};
+    if(!confirm('Uscire da «'+c.nome+'»?\n\nNon la vedrai più. I dati restano a '+(c.owner||'chi l\'ha creata')+': per rientrare deve condividerla di nuovo con te.'))return;
+    try{const a=await gdFetch('https://www.googleapis.com/drive/v3/about?fields=user(permissionId)');if(!a.ok)throw await gdErr(a);const pid=((await a.json()).user||{}).permissionId;if(!pid)throw new Error('Google non dice quale accesso togliere');
+      const r=await gdFetch(GDA+'/'+id+'/permissions/'+encodeURIComponent(pid),{method:'DELETE'});if(!r.ok&&r.status!==204)throw await gdErr(r);
+      await caVia(id,'Hai lasciato «'+c.nome+'».')}
+    catch(x){caErr(x,'Non riesco a uscire dalla casa')}return}
   if(k==='cadel'){const c=(GH.case||[]).find(x=>x.id===id);if(!c)return;
     if(!confirm('Eliminare «'+c.nome+'»?\n\nIl file va nel cestino del tuo Google Drive (da lì lo puoi recuperare per 30 giorni). Chi la aveva condivisa non la vede più.'))return;
     try{const r=await gdFetch(GDA+'/'+id+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});if(!r.ok)throw await gdErr(r);
