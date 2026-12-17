@@ -197,6 +197,8 @@ td .acts{white-space:normal}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center}
 .btn{font:inherit;font-weight:700;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;margin:0}
 button.g{background:transparent;color:var(--ink);border-color:var(--line);padding:0 12px}
+button.gbtn{background:#fff;color:#1f1f1f;border:1px solid #747775;gap:10px;padding:0 16px;font-weight:600}button.gbtn svg{flex:none}
+.ghalt{margin-top:18px}.ghalt>summary{cursor:pointer;color:var(--sl);font-size:15px}.ghalt form{margin-top:8px}
 button.on{background:var(--y);border-color:var(--y);color:#101418}
 button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid #0a5cff;outline-offset:2px}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
@@ -476,16 +478,19 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 
 <section class="band" id="login"><div class="wrap">
   <h2>Login</h2>
-  <p class="sub">Con la chiave di GitHub ogni modifica si salva da sola nel tuo repository <b>privato</b>, e su PC e telefono ritrovi gli stessi dati. I PDF restano sul dispositivo.</p>
+  <p class="sub">Accedi con il tuo account Google: ogni modifica si salva da sola in un file del <b>tuo</b> Google Drive, e su PC e telefono ritrovi gli stessi dati. Li vedi solo tu e le persone con cui li condividi. I PDF restano sul dispositivo.</p>
   <p id="ghstato"></p>
+  <div class="btns" id="gdlog"><button type="button" class="gbtn" id="gdin"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Accedi con Google</span></button></div>
+  <details id="ghalt" class="ghalt"><summary>Accedi con una chiave GitHub</summary>
+  <p class="sub" style="margin-top:8px">Il vecchio metodo: i dati si salvano in un tuo repository privato di GitHub.</p>
   <form id="ghf" novalidate>
     <div class="f">
       <div><label for="gh-tok">Chiave (github_pat_…)</label><input id="gh-tok" type="password" autocomplete="off" spellcheck="false"></div>
       <div id="gh-repow" hidden><label for="gh-repo">Quale repository usare</label><input id="gh-repo" autocomplete="off" spellcheck="false" placeholder="nome-utente/nome-repository"></div>
     </div>
     <div class="btns" style="margin-top:14px"><button type="submit">Accedi</button></div>
-  </form>
-  <div class="btns" id="ghbtns" hidden><button type="button" class="g" id="ghoff">Esci</button></div>
+  </form></details>
+  <div class="btns" id="ghbtns" hidden><button type="button" class="gbtn" id="gdre" hidden><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Ricollega Google</span></button><button type="button" class="g" id="ghoff">Esci</button></div>
   <div class="msg sub" id="ghmsg" aria-live="polite"></div>
 </div></section>
 
@@ -949,7 +954,10 @@ const VUOTO=(()=>{try{return localStorage.getItem(KEY)===null}catch(e){return fa
 const GKEY='divisione-metano-gh',GPATH='dati/dati.json';
 const GH=(()=>{try{const o=JSON.parse(localStorage.getItem(GKEY)||'null');return o&&typeof o==='object'?o:{}}catch(e){return {}}})();
 const GS={stato:'no',err:'',busy:false,again:false,t:0,conf:null,confQ:'',checked:false};
-const ghOn=()=>!!(GH.repo&&GH.tok);
+// GH.kind: 'gd' = Google Drive (accesso con Google), altrimenti GitHub con la chiave
+const isGD=()=>GH.kind==='gd';
+const ghOn=()=>isGD()?!!GH.email:!!(GH.repo&&GH.tok);
+const GCID='449676793877-9d1pt1sbl0ln6dfdl3iicu37liq1ld32.apps.googleusercontent.com',GSCOPE='https://www.googleapis.com/auth/drive.file';
 const save=()=>{if(ESCI)return true;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));return true}catch(e){st('Non riesco a salvare nel browser: usa "Salva una copia" per non perdere i dati.');return false}};
 const loadAll=()=>{
   let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){st('Questo browser non lascia salvare i dati: quello che inserisci si perde chiudendo la pagina.')}
@@ -1740,12 +1748,13 @@ const render=()=>{
   $('warn').innerHTML=w;
   const cambiata=S.bkSig!==sig(),mieiMesi=months(m=>m>=S.inizio).length>0;
   let bar='';
-  if(!mieiMesi&&!ripHide&&!ghOn()) bar='<p><b>Non vedi le tue bollette?</b> In <b>Login</b> incolla la tua chiave di GitHub e premi Accedi: l\'app riprende tutti i dati salvati online.</p><div class="btns"><a class="bl" href="#login" data-bk="vai">Vai al Login</a><button type="button" class="g" data-bk="hide">Parto da zero</button></div>';
-  else if(GS.stato==='conflitto') bar='<p><b>Online c\'è una versione diversa da quella di questo PC</b> (salvata '+esc(GS.confQ||'su GitHub')+'). Quale vuoi tenere? L\'altra resta comunque nello storico di GitHub.</p><div class="btns"><button type="button" data-bk="gh-rem">Quella online</button><button type="button" class="g" data-bk="gh-loc">Quella di questo PC</button></div>';
+  if(!mieiMesi&&!ripHide&&!ghOn()) bar='<p><b>Non vedi le tue bollette?</b> In <b>Login</b> accedi con Google: l\'app riprende tutti i dati salvati online.</p><div class="btns"><a class="bl" href="#login" data-bk="vai">Vai al Login</a><button type="button" class="g" data-bk="hide">Parto da zero</button></div>';
+  else if(GS.stato==='conflitto') bar='<p><b>Online c\'è una versione diversa da quella di questo PC</b> (salvata '+esc(GS.confQ||'online')+'). Quale vuoi tenere? L\'altra resta comunque nella cronologia '+(isGD()?'di Google Drive':'di GitHub')+'.</p><div class="btns"><button type="button" data-bk="gh-rem">Quella online</button><button type="button" class="g" data-bk="gh-loc">Quella di questo PC</button></div>';
+  else if(GS.stato==='reauth') bar='<p><b>Google chiede di confermare l\'accesso.</b> Premi Ricollega Google per vedere e salvare i dati aggiornati; intanto le modifiche restano su questo dispositivo.</p><div class="btns"><button type="button" class="gbtn" data-bk="gd-re"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Ricollega Google</span></button></div>';
   else if(GS.stato==='err') bar='<p><b>Non riesco a salvare online:</b> '+esc(GS.err)+'.</p><div class="btns"><button type="button" data-bk="gh-retry">Riprova</button></div>';
   else if(AUTO.stato==='pausa') bar='<p><b>Il salvataggio automatico è in pausa.</b> Chrome vuole il permesso di scrivere nella cartella «'+esc(AUTO.h.name)+'». Premi <b>Riattiva</b> e scegli <b>Consenti</b>.</p><p>Per non doverlo più fare, chiudi questa finestra e apri l\'app dall\'icona <b>Energy Split</b> sul Desktop: da lì il salvataggio è sempre automatico.</p><div class="btns"><button type="button" data-bk="riattiva">Riattiva</button></div>';
   else if(AUTO.stato==='err') bar='<p><b>Non riesco a salvare nella cartella «'+esc(AUTO.h.name)+'»</b>: '+esc(AUTO.err||'errore sconosciuto')+'.'+(AUTO.srv?'':' Forse è stata spostata o rinominata: scegli di nuovo la cartella.')+'</p><div class="btns"><button type="button" data-bk="auto">'+(AUTO.srv?'Riprova':'Scegli la cartella')+'</button><button type="button" class="g" data-bk="save">Salva una copia</button></div>';
-  else if(mieiMesi&&!ghOn()&&!ripHide) bar='<p><b>Non hai ancora fatto il login:</b> le bollette restano solo in questo browser. In <b>Login</b> incolla la chiave di GitHub e da lì in poi si salva tutto da solo.</p><div class="btns"><a class="bl" href="#login" data-bk="vai">Vai al Login</a></div>';
+  else if(mieiMesi&&!ghOn()&&!ripHide) bar='<p><b>Non hai ancora fatto il login:</b> le bollette restano solo in questo browser. In <b>Login</b> accedi con Google e da lì in poi si salva tutto da solo.</p><div class="btns"><a class="bl" href="#login" data-bk="vai">Vai al Login</a></div>';
   $('bkbar').innerHTML=bar;
   autoTesti();ghTesti();
   if(!$('f-mese').value){const sm=months(m=>m>=S.inizio);$('f-mese').value=sm.length?nextM(sm[0]):S.inizio}
@@ -1992,12 +2001,50 @@ const b64d=t=>{const r=atob(String(t).replace(/\s/g,'')),b=new Uint8Array(r.leng
 const ghURL=()=>'https://api.github.com/repos/'+GH.repo+'/contents/'+GPATH;
 const ghErr=(r,j)=>{const e=new Error(r.status===401?'la chiave non è valida o è scaduta: creane una nuova su GitHub e incollala nel Login':r.status===404?'non trovo il repository «'+GH.repo+'»: controlla il nome e che la chiave possa usarlo':r.status===403?'la chiave non ha il permesso di scrivere (serve «Contents: Read and write»)':(j&&j.message)||'errore '+r.status);e.status=r.status;return e};
 const ghFetch=async(url,o={})=>{try{return await fetch(url,{...o,cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+GH.tok,'X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}})}catch(e){const x=new Error('senza internet');x.offline=true;throw x}};
-const ghGet=async()=>{const r=await ghFetch(ghURL());
+// ---- Google Drive: l'app vede solo i file che crea lei (drive.file). Il permesso dura un'ora, poi si ricollega con un tocco ----
+const gisOk=()=>!!(window.google&&google.accounts&&google.accounts.oauth2);
+const gisLoad=()=>gisOk()?Promise.resolve():new Promise((ok,ko)=>{let sc=document.getElementById('gis');
+  if(!sc){sc=document.createElement('script');sc.id='gis';sc.src='https://accounts.google.com/gsi/client';sc.async=true;document.head.appendChild(sc)}
+  sc.addEventListener('load',()=>ok());sc.addEventListener('error',()=>ko(new Error("non riesco a caricare l'accesso Google: controlla la connessione")))});
+// la finestra di Google va aperta subito dal tocco, se no il browser la blocca: per questo lo script si carica prima
+const gTok=(prompt,hint)=>new Promise((ok,ko)=>{const go=()=>{try{const c=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,
+      callback:r=>{if(r&&r.access_token&&google.accounts.oauth2.hasGrantedAllScopes(r,GSCOPE))ok(r);else ko(new Error(r&&r.error==='access_denied'?'accesso annullato':"serve il permesso su Google Drive: rifai l'accesso e lascia la spunta su Drive"))},
+      error_callback:e=>ko(new Error(e&&e.type==='popup_closed'?'la finestra di Google è stata chiusa':'il browser ha bloccato la finestra di Google: riprova'))});
+    c.requestAccessToken({prompt:prompt||'',...(hint?{login_hint:hint}:{})})}catch(e){ko(e)}};
+  if(gisOk())go();else gisLoad().then(go,ko)});
+const gdTokSet=r=>{GH.tok=r.access_token;GH.exp=Date.now()+Math.max(60,(+r.expires_in||3600)-120)*1000};
+const gdFetch=async(url,o={})=>{if(!(GH.tok&&Date.now()<(GH.exp||0))){const e=new Error('serve ricollegare Google');e.reauth=true;throw e}
+  let r;try{r=await fetch(url,{...o,cache:'no-store',headers:{'Authorization':'Bearer '+GH.tok,...(o.headers||{})}})}catch(e){const x=new Error('senza internet');x.offline=true;throw x}
+  if(r.status===401){GH.exp=0;ghMeta();const e=new Error('serve ricollegare Google');e.reauth=true;throw e}
+  return r};
+const gdErr=async r=>{const j=await r.json().catch(()=>null);return new Error(r.status===404?'non trovo più il file su Google Drive':(j&&j.error&&j.error.message)||'errore '+r.status)};
+const GDA='https://www.googleapis.com/drive/v3/files',GDU='https://www.googleapis.com/upload/drive/v3/files';
+const GDQ="appProperties has { key='energySplit' and value='dati' } and trashed=false";
+const gdTrova=async()=>{const r=await gdFetch(GDA+'?spaces=drive&orderBy=modifiedTime%20desc&fields=files(id,ownedByMe,owners(emailAddress))&q='+encodeURIComponent(GDQ));
+  if(!r.ok)throw await gdErr(r);return (await r.json()).files||[]};
+const gdGet=async()=>{
+  if(!GH.fid){const L=await gdTrova(),f=L.find(x=>x.ownedByMe)||L[0];if(!f)return null;GH.fid=f.id;GH.owner=f.ownedByMe?'':(f.owners&&f.owners[0]&&f.owners[0].emailAddress)||'';ghMeta()}
+  const m=await gdFetch(GDA+'/'+GH.fid+'?fields=version,trashed');
+  if(m.status===404){GH.fid='';ghMeta();return null}if(!m.ok)throw await gdErr(m);const mj=await m.json();if(mj.trashed){GH.fid='';ghMeta();return null}
+  const r=await gdFetch(GDA+'/'+GH.fid+'?alt=media');if(!r.ok)throw await gdErr(r);
+  const o=await r.json().catch(()=>null);if(!o||o.app!=='divisione-metano')throw new Error('il file su Google Drive non è una copia di questa app');
+  return {sha:String(mj.version),o}};
+const gdPush=async keep=>{completa();const s0=sig(),d=new Date(),txt=JSON.stringify(snapshot(),null,1);let v;
+  if(!GH.fid){const b='es'+Math.random().toString(36).slice(2),meta={name:'Energy Split - dati.json',mimeType:'application/json',appProperties:{energySplit:'dati'},description:"Dati dell'app Energy Split: non modificarlo a mano."};
+    const body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+txt+'\r\n--'+b+'--';
+    const r=await gdFetch(GDU+'?uploadType=multipart&fields=id,version',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});
+    if(!r.ok)throw await gdErr(r);const j=await r.json();GH.fid=j.id;GH.owner='';v=j.version}
+  else{const m=await gdFetch(GDA+'/'+GH.fid+'?fields=version');if(!m.ok)throw await gdErr(m);const mj=await m.json();
+    if(GH.sha&&String(mj.version)!==GH.sha){const e=new Error('conflitto');e.conf=true;throw e}
+    const r=await gdFetch(GDU+'/'+GH.fid+'?uploadType=media&fields=version',{method:'PATCH',headers:{'Content-Type':'application/json'},body:txt,keepalive:!!keep&&txt.length<60000});
+    if(!r.ok)throw await gdErr(r);v=(await r.json()).version}
+  GH.sha=String(v);GH.sig=s0;GH.at=d.toISOString();ghMeta()};
+const ghGet=async()=>{if(isGD())return gdGet();const r=await ghFetch(ghURL());
   if(r.status===404){const q=await ghFetch('https://api.github.com/repos/'+GH.repo);if(q.ok)return null;throw ghErr(q,await q.json().catch(()=>null))}
   const j=await r.json().catch(()=>null);if(!r.ok)throw ghErr(r,j);
   const o=JSON.parse(b64d(j.content||''));if(!o||o.app!=='divisione-metano')throw new Error('il file online non è una copia di questa app');
   return {sha:j.sha,o}};
-const ghPush=async keep=>{completa();const s0=sig(),d=new Date();
+const ghPush=async keep=>{if(isGD())return gdPush(keep);completa();const s0=sig(),d=new Date();
   const body=JSON.stringify({message:'Salvataggio del '+dmy(ymd(d))+' alle '+hhmm(d),content:b64e(JSON.stringify(snapshot(),null,1)),...(GH.sha?{sha:GH.sha}:{})});
   const r=await ghFetch(ghURL(),{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:!!keep&&body.length<60000});
   const j=await r.json().catch(()=>null);
@@ -2019,16 +2066,18 @@ const ghSync=async(o={})=>{if(!ghOn())return;if(GS.busy){GS.again=true;if(o.chec
       if(GH.sig!==sig()){try{await ghPush()}catch(e){if(e.conf&&giri++<2){GS.checked=false;GS.again=true;continue}throw e}}
     }while(GS.again);
     GS.stato='ok';GS.err=''}
-  catch(e){if(e.offline)GS.stato='offline';else{GS.stato='err';GS.err=(e&&e.message)||String(e)}}
+  catch(e){if(e.offline)GS.stato='offline';else if(e.reauth)GS.stato='reauth';else{GS.stato='err';GS.err=(e&&e.message)||String(e)}}
   finally{GS.busy=false;render()}};
 const ghPlan=()=>{if(!ghOn()||GS.stato==='conflitto')return;clearTimeout(GS.t);if(GS.stato==='ok')GS.stato='attesa';GS.t=setTimeout(()=>ghSync(),1500)};
 const ghScegli=async q=>{const c=GS.conf;if(!c)return;GS.conf=null;GS.stato='ok';
   if(q==='rem'){ghPrendi(c.o,c.sha)}else{GH.sha=c.sha;GH.sig='';ghMeta();await ghSync()}};
-const ghTesti=()=>{const on=ghOn();$('ghf').hidden=on;$('ghbtns').hidden=!on;
-  if(!on){$('ghstato').innerHTML='Non hai ancora fatto il login: incolla la chiave e premi <b>Accedi</b>.';return}
-  const dove='«'+esc(GH.repo)+'»',ult=GH.at?' Ultimo salvataggio online: '+esc(quando(GH.at))+'.':'';
+const ghTesti=()=>{const on=ghOn();$('gdlog').hidden=on&&isGD();$('gdin').lastElementChild.textContent=on?'Passa ad Accedi con Google':'Accedi con Google';$('ghalt').hidden=on;$('ghbtns').hidden=!on;$('gdre').hidden=!(on&&isGD()&&GS.stato==='reauth');
+  if(!on){$('ghstato').innerHTML='Non hai ancora fatto il login: premi <b>Accedi con Google</b>.';return}
+  if(isGD()&&GS.stato==='reauth'){$('ghstato').innerHTML='Collegato come <b>'+esc(GH.email)+'</b>. Per sicurezza Google chiede di confermare ogni tanto: premi <b>Ricollega Google</b>. Intanto le modifiche restano su questo dispositivo.';return}
+  if(!isGD()&&GS.stato==='ok'&&GH.sig===sig()){$('ghstato').innerHTML='<span aria-hidden="true">✓ </span>Collegato a «'+esc(GH.repo)+'»: tutto salvato online. Puoi passare all\'accesso con Google: i dati si copiano nel tuo Google Drive e su GitHub resta la copia di adesso.';return}
+  const dove=isGD()?'Google Drive come <b>'+esc(GH.email)+'</b>'+(GH.owner?' (dati condivisi da '+esc(GH.owner)+')':''):'«'+esc(GH.repo)+'»',ult=GH.at?' Ultimo salvataggio online: '+esc(quando(GH.at))+'.':'';
   $('ghstato').innerHTML=GS.stato==='ok'&&GH.sig===sig()?'<span aria-hidden="true">✓ </span>Collegato a '+dove+': tutto salvato online.'+ult:
-    GS.stato==='offline'?'Collegato a '+dove+', ma ora non c\'è internet: le modifiche restano su questo PC e vanno online appena torna la connessione.'+ult:
+    GS.stato==='offline'?'Collegato a '+dove+', ma ora non c\'è internet: le modifiche restano su questo dispositivo e vanno online appena torna la connessione.'+ult:
     GS.stato==='err'?'Collegato a '+dove+', ma il salvataggio online non riesce: '+esc(GS.err)+'.'+ult:
     GS.stato==='conflitto'?'Collegato a '+dove+': scegli nel riquadro in alto quale versione tenere.':
     'Collegato a '+dove+': salvataggio online in corso…'+ult};
@@ -2046,8 +2095,20 @@ const ghCollega=async e=>{e.preventDefault();let repo=$('gh-repo').value.trim().
   await ghSync({check:true});
   if(GS.stato==='err'||GS.stato==='offline'){const t=GS.stato==='offline'?'Non riesco a raggiungere GitHub: controlla la connessione.':'Non riesco a collegarmi: '+GS.err+'.';for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,prev);ghMeta();GS.stato=ghOn()?'ok':'no';render();msg(t);return}
   ghMeta();$('gh-tok').value='';msg(GS.stato==='conflitto'?'Collegato. Online c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Login fatto: da ora si salva tutto online.')};
-// uscire: i dati restano su GitHub, da questo dispositivo si cancella tutto (chiave, bollette, persone, PDF letti)
-const ghScollega=async()=>{if(!confirm('Uscire da questo dispositivo?\n\nI dati restano online su GitHub. Da qui si cancellano la chiave e tutti i dati: bollette, persone e PDF letti. Per rivederli rientra con la chiave.'))return;
+const ascolta=()=>{if(GS.ascolta)return;GS.ascolta=1;addEventListener('online',()=>ghSync({check:true}));
+  setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)};
+const gdAccedi=async()=>{const msg=t=>{$('ghmsg').textContent=t};let r;
+  try{r=await gTok('select_account')}catch(e){return msg('Accesso non riuscito: '+e.message+'.')}
+  msg('Mi collego a Google Drive…');let u=null;
+  try{const q=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)',{cache:'no-store',headers:{'Authorization':'Bearer '+r.access_token}});u=q.ok?(await q.json()).user:null}catch(e){}
+  if(!u||!u.emailAddress)return msg('Non riesco a leggere il tuo account Google: riprova.');
+  const prev={...GH};for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,{kind:'gd',email:u.emailAddress,nome:u.displayName||'',fid:'',owner:'',sha:'',sig:'',at:''});gdTokSet(r);
+  GS.stato='attesa';await ghSync({check:true});
+  if(GS.stato==='err'||GS.stato==='offline'){const t=GS.stato==='offline'?'Non riesco a raggiungere Google: controlla la connessione.':'Non riesco a collegarmi: '+GS.err+'.';for(const k of Object.keys(GH))delete GH[k];Object.assign(GH,prev);ghMeta();GS.stato=ghOn()?'ok':'no';render();msg(t);return}
+  ghMeta();ascolta();msg(GS.stato==='conflitto'?'Collegato. Su Google Drive c\'erano già dei dati: scegli nel riquadro in alto quale versione tenere.':'');toast('Accesso fatto: da ora si salva tutto su Google Drive.')};
+const gdRicollega=async()=>{try{gdTokSet(await gTok('',GH.email));ghMeta();GS.stato='attesa';render();await ghSync({check:true})}catch(e){$('ghmsg').textContent='Non riesco a ricollegare Google: '+e.message+'.'}};
+// uscire: i dati restano online, da questo dispositivo si cancella tutto (accesso, bollette, persone, PDF letti)
+const ghScollega=async()=>{if(!confirm('Uscire da questo dispositivo?\n\nI dati restano online'+(isGD()?' su Google Drive':' su GitHub')+'. Da qui si cancellano l\'accesso e tutti i dati: bollette, persone e PDF letti. Per rivederli rientra'+(isGD()?' con Google.':' con la chiave.')))return;
   if(GH.sig!==sig()){$('ghmsg').textContent='Salvo online le ultime modifiche…';try{await ghSync()}catch(e){}
     if(GH.sig!==sig()&&!confirm('Non riesco a salvare online le ultime modifiche: se esci adesso si perdono.\n\nUscire lo stesso?')){$('ghmsg').textContent='';return}}
   ESCI=true;for(const k of Object.keys(GH))delete GH[k];
@@ -2058,7 +2119,7 @@ const ghScollega=async()=>{if(!confirm('Uscire da questo dispositivo?\n\nI dati 
   location.reload()};
 // «Esci» in un'altra scheda o finestra dell'app: anche qui si dimentica tutto e si ricarica
 addEventListener('storage',e=>{if(ESCI)return;if(e.key===null||(e.key===KEY||e.key===GKEY)&&e.newValue===null){ESCI=true;for(const k of Object.keys(GH))delete GH[k];location.reload()}});
-const ghAvvio=()=>{if(!ghOn())return;GS.stato='attesa';ghSync({check:true});
+const ghAvvio=()=>{if(!ghOn())return;GS.stato=isGD()&&!(GH.tok&&Date.now()<(GH.exp||0))?'reauth':'attesa';if(GS.stato==='attesa')ghSync({check:true});
   addEventListener('online',()=>ghSync({check:true}));
   setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)};
 // ---- salvataggio automatico su file: la cartella scelta si ricorda in IndexedDB ----
@@ -2290,7 +2351,9 @@ $('actl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!
 for(const [id,k] of [['ada','da'],['aal','al']])$(id).addEventListener('change',()=>{A[k]=$(id).value;disegnaAndamento()});
 $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(!b)return;const y=b.dataset.ay,k=A.t+y;A.off[k]=!A.off[k];disegnaAndamento();$('aleg').querySelector(`[data-ay="${y}"]`)?.focus()});
 
-$('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn()&&!GS.ascolta){GS.ascolta=1;addEventListener('online',()=>ghSync({check:true}));setInterval(()=>{if(ghOn()&&(GS.stato==='offline'||GS.stato==='err'||GH.sig!==sig())&&!GS.busy)ghSync()},120000)}});
+$('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn())ascolta()});
+$('gdin').addEventListener('click',gdAccedi);$('gdre').addEventListener('click',gdRicollega);
+if(!ghOn()||isGD())gisLoad().catch(()=>{});
 $('ghoff').addEventListener('click',ghScollega);
 if(ghOn())GS.ascolta=1;ghAvvio();
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
@@ -2320,7 +2383,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 // alla chiusura nessun avviso: le ultime modifiche partono online da sole (e restano comunque nel browser)
 window.addEventListener('beforeunload',()=>{if(ghOn()&&GH.sig!==sig()&&!GS.busy)ghPush(true).catch(()=>{})});
 $('bkbar').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;
-  if(b.dataset.bk==='save')salvaCopia();else if(b.dataset.bk==='load')caricaCopia();else if(b.dataset.bk==='auto'){if(AUTO.srv)autoScrivi(true);else autoAttiva()}else if(b.dataset.bk==='riattiva')autoRiattiva();else if(b.dataset.bk==='vai'){setTimeout(()=>$('gh-tok').focus(),400);return}else if(b.dataset.bk==='gh-retry')ghSync({check:true});else if(b.dataset.bk==='gh-rem')ghScegli('rem');else if(b.dataset.bk==='gh-loc')ghScegli('loc');else{ripHide=true;render()}});
+  if(b.dataset.bk==='gd-re')gdRicollega();else if(b.dataset.bk==='save')salvaCopia();else if(b.dataset.bk==='load')caricaCopia();else if(b.dataset.bk==='auto'){if(AUTO.srv)autoScrivi(true);else autoAttiva()}else if(b.dataset.bk==='riattiva')autoRiattiva();else if(b.dataset.bk==='vai'){setTimeout(()=>$('gh-tok').focus(),400);return}else if(b.dataset.bk==='gh-retry')ghSync({check:true});else if(b.dataset.bk==='gh-rem')ghScegli('rem');else if(b.dataset.bk==='gh-loc')ghScegli('loc');else{ripHide=true;render()}});
 
 loadAll();
 if(completa())save();
