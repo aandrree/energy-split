@@ -481,7 +481,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
   <form id="ghf" novalidate>
     <div class="f">
       <div><label for="gh-tok">Chiave (github_pat_…)</label><input id="gh-tok" type="password" autocomplete="off" spellcheck="false"></div>
-      <div><label for="gh-repo">Repository dei dati, se vuoi</label><input id="gh-repo" autocomplete="off" spellcheck="false" placeholder="lo trova da solo"></div>
+      <div id="gh-repow" hidden><label for="gh-repo">Quale repository usare</label><input id="gh-repo" autocomplete="off" spellcheck="false" placeholder="nome-utente/nome-repository"></div>
     </div>
     <div class="btns" style="margin-top:14px"><button type="submit">Accedi</button></div>
   </form>
@@ -2000,7 +2000,7 @@ const ghCollega=async e=>{e.preventDefault();let repo=$('gh-repo').value.trim().
     try{r=await fetch('https://api.github.com/user/repos?per_page=100&sort=updated',{cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok,'X-GitHub-Api-Version':'2022-11-28'}})}catch(x){return msg('Non riesco a raggiungere GitHub: controlla la connessione.')}
     if(r.status===401)return msg('La chiave non è valida o è scaduta: ricopiala da GitHub.');
     l=r.ok?await r.json().catch(()=>[]):[];const priv=Array.isArray(l)?l.filter(x=>x&&x.private&&x.permissions&&x.permissions.push!==false):[];
-    if(priv.length!==1)return msg(priv.length?'La chiave apre più repository privati: scrivi qui sotto quale usare (nome-utente/nome-repository).':'Non trovo il repository dei dati: scrivilo qui sotto (nome-utente/nome-repository).');
+    if(priv.length!==1){$('gh-repow').hidden=false;$('gh-repo').focus();return msg(priv.length?'La chiave apre più repository privati: scrivi qui sopra quale usare, poi premi di nuovo Accedi.':'Non trovo il repository dei dati: scrivilo qui sopra, poi premi di nuovo Accedi.')}
     repo=priv[0].full_name}
   const prev={...GH};Object.assign(GH,{repo,tok,sha:'',sig:'',at:''});GS.stato='attesa';msg('Mi collego a GitHub…');
   await ghSync({check:true});
