@@ -439,15 +439,16 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 button.pgb{width:42px;height:42px;min-height:0;border-radius:50%;padding:0;justify-content:center;background:var(--soft);border:0;color:var(--ink)}
 button.pgb svg{width:20px;height:20px}
 .pft{font-size:30px;margin:0 0 18px}
-.pfc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:28px 18px 24px;border-radius:24px;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.08);cursor:pointer}
-.pfav{width:96px;height:96px;border-radius:50%;background:var(--y);color:#101418;display:grid;place-items:center;font-size:44px;font-weight:800;margin-bottom:8px}
-.pfn{font-size:26px;font-weight:800;line-height:1.15}
-.pfs{color:var(--sl);font-size:15px;overflow-wrap:anywhere}
-.pfst{font-size:14px;color:var(--sl);margin-top:6px}
+.pfc{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:14px 12px 14px 16px;border-radius:20px;background:var(--bg);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.07);cursor:pointer}
+.pfav{width:56px;height:56px;flex:none;border-radius:50%;background:var(--y);color:#101418;display:grid;place-items:center;font-size:26px;font-weight:800}
+.pfi{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pfn{font-size:20px;font-weight:800;line-height:1.2}
+.pfs{color:var(--sl);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfst{font-size:13px;color:var(--sl);margin-top:2px}
 .pfst.ok{color:#15803d;font-weight:700}
-.pfc .gbtn{margin-top:14px}
-button.pfgo{display:inline-flex;align-items:center;gap:2px;margin-top:12px;padding:8px 12px;border:0;background:none;color:var(--ink);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
-button.pfgo svg{width:18px;height:18px}
+.pfc .gbtn{order:3;flex:1 0 100%;margin:2px 0 0}
+button.pfgo{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--sl)}
+button.pfgo svg{width:20px;height:20px}
 .pfh{margin:28px 0 12px}.agsub{margin:-6px 0 14px}#aggh .wrap>.pfh{margin-top:8px}#agpw .pfh{margin-top:34px}body.raccolta #agpw{display:none!important}
 .pfcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 button.pfk{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:128px;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font-weight:400;box-shadow:0 4px 18px rgba(0,0,0,.06)}
@@ -3215,8 +3216,8 @@ function ico(k,c){const IC={imp:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M1
   return '<svg class="'+(c||'i')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+IC[k]+'</svg>'}
 function pfRender(){if(!$('pfc'))return;const on=ghOn(),gd=on&&isGD(),nm=String(ME()||'Tu').trim()||'Tu',salvo=on&&GS.stato==='ok'&&GH.sig===sig();
   const st=!on?'I dati restano solo in questo browser.':salvo?'✓ Tutto salvato online':GS.stato==='reauth'?'Ricollega Google per salvare online':GS.stato==='offline'?'Senza connessione: salvo appena torna':GS.stato==='err'?'Salvataggio online non riuscito':GS.stato==='conflitto'?'Da controllare: ci sono due versioni':'Salvo online…';
-  $('pfc').innerHTML='<div class="pfav" aria-hidden="true">'+esc(nm.charAt(0).toUpperCase())+'</div><div class="pfn">'+esc(cap(nm))+'</div><div class="pfs">'+esc(gd?GH.email:on?'Collegato con GitHub':'Non hai ancora fatto l\'accesso')+'</div><div class="pfst'+(salvo?' ok':'')+'">'+esc(st)+'</div>'
-    +(gd?'':'<button type="button" class="gbtn" data-pf="in">'+$('gdin').innerHTML+'</button>')+'<button type="button" class="pfgo" data-pf="pg" data-p="acc">Account e accesso'+svgR.replace('<svg','<svg class="chev"')+'</button>';
+  $('pfc').innerHTML='<div class="pfav" aria-hidden="true">'+esc(nm.charAt(0).toUpperCase())+'</div><div class="pfi"><div class="pfn">'+esc(cap(nm))+'</div><div class="pfs">'+esc(gd?GH.email:on?'Collegato con GitHub':'Non hai ancora fatto l\'accesso')+'</div><div class="pfst'+(salvo?' ok':'')+'">'+esc(st)+'</div></div>'
+    +'<button type="button" class="pfgo" data-pf="pg" data-p="acc" aria-label="Account e accesso" title="Account e accesso">'+svgR.replace('<svg','<svg class="chev"')+'</button>'+(gd?'':'<button type="button" class="gbtn" data-pf="in">'+$('gdin').innerHTML+'</button>');
   const nome=GH.casa||CASA0,L=gd?(GH.case||[]):[];
   let V=gd?(L.some(x=>x.id===GH.fid)||!GH.fid?L:[{id:GH.fid,nome,own:!GH.owner,owner:GH.owner||''},...L]):[];if(!V.length)V=[{id:GH.fid||'',nome,own:!GH.owner,owner:GH.owner||''}];
   $('pfcase').innerHTML=V.map(c=>{const ap=!gd||!c.id||c.id===GH.fid,sub=!gd?'Solo in questo browser':[ap?'Aperta · gestisci':'',c.own?(ap?'':'Tua'):'Di '+c.owner].filter(Boolean).join(' · ');
