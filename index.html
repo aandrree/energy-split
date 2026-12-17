@@ -85,7 +85,7 @@ section[id],#riep,#stima{scroll-margin-top:58px}
 .opz{display:grid;gap:6px}
 .opz.opr{display:flex;flex-wrap:wrap;gap:6px 22px}
 .opz label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
-.opz input{width:20px;height:20px;margin:0;accent-color:#16a34a;flex:none}
+.opz label[hidden]{display:none}.opz input{width:20px;height:20px;margin:0;accent-color:#16a34a;flex:none}
 .cerca{display:flex;gap:8px;max-width:460px}.cerca input{flex:1}
 #csmsg:empty,#cnmsg:empty,#ccmsg:empty,#cmmsg:empty,#cspmsg:empty{display:none}
 .opz label small{display:block;color:var(--sl);font-size:14px;font-weight:400;margin-top:1px}
@@ -3072,12 +3072,15 @@ const XIC={wifi:['Internet','<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0
   pulizie:['Pulizie','<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8zM18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'],
   attrezzi:['Riparazioni','<path d="M15 4a5 5 0 0 0-4.6 6.9L4 17.3V20h2.7l6.4-6.4A5 5 0 0 0 20 9l-3 1-2-2 1-3z"/>'],
   zampa:['Animali','<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 12c-3 0-5.5 3.5-5.5 5.5 0 1.7 1.6 2.5 3 2l2.5-.8 2.5.8c1.4.5 3-.3 3-2 0-2-2.5-5.5-5.5-5.5z"/>'],
+  sport:['Sport e palestra','<path d="M6.5 8v8M17.5 8v8M4 10v4M20 10v4M6.5 12h11"/>'],
+  regalo:['Regali','<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zM12 9c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>'],
+  salute:['Salute','<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M12 10.5v5M9.5 13h5"/>'],
   svago:['Svago','<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M14 6.5v2M14 11v2M14 15.5v2"/>'],
   tag:['Altro','<path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.3"/>']};
 const XSUG=[[/internet|wi-?fi|fibra|adsl|modem|router/i,'wifi'],[/affitt|mutuo|pigion/i,'casa'],[/condomin|amministrator|ascensor/i,'palazzo'],[/rifiut|tari\b|spazzatur|immondizi/i,'rifiuti'],
   [/spes|supermerc|aliment|cibo|mercato/i,'carrello'],[/telefon|cellular|\bsim\b|ricaric/i,'tel'],[/netflix|spotify|disney|prime|\btv\b|sky|dazn|now\b|abbonament|canone/i,'tv'],
   [/auto|benzin|carbur|parchegg|bollo|garage|box/i,'auto'],[/assicur|polizz/i,'scudo'],[/pulizi|detersiv|colf/i,'pulizie'],[/riparaz|manutenz|idraulic|elettricist|caldai|revision/i,'attrezzi'],
-  [/animal|\bcane|gatt|veterinar|croccant/i,'zampa'],[/palestr|sport|cinema|svago|uscit|cena|pizz|regal/i,'svago']];
+  [/animal|\bcane|gatt|veterinar|croccant/i,'zampa'],[/palestr|sport|piscin|calcio|tennis|yoga|fitness/i,'sport'],[/regal|compleann|natal/i,'regalo'],[/medic|farmac|dentist|visit|salute|ottic|psicolog|fisioter/i,'salute'],[/cinema|svago|uscit|cena|pizz|viagg|vacanz/i,'svago']];
 const xIcSug=n=>{for(const [r,k] of XSUG)if(r.test(n||''))return k;return 'tag'};
 const xIcK=x=>x.ic&&XIC[x.ic]?x.ic:xIcSug(x.nome);
 const xIcSvg=k=>'<svg class="xi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(XIC[k]||XIC.tag)[1]+'</svg>';
@@ -3110,7 +3113,8 @@ const exRender=()=>{$('altre').classList.toggle('xv',!!XV);$('fx').classList.tog
     $('exlist').innerHTML='<div class="xvh"><button type="button" class="xicb xvi" data-xa="ic" data-id="'+esc(u.id)+'" aria-label="Icona di '+esc(XV)+': tocca per cambiarla" aria-expanded="'+L.some(x=>x.id===XICED)+'">'+xIcSvg(xIcK(u))+'</button><div><b>'+esc(XV)+'</b><small>'+esc((att?'Adesso '+eu.format(extE(att))+' al mese':'Niente in corso')+' · '+(L.length===1?'1 spesa':L.length+' spese')+' · '+eu.format(tot)+' finora')+'</small></div></div>'
       +(L.some(x=>x.id===XICED)?'<div class="xicp">'+xIcGrid(xIcK(u),' data-xa="set" data-id="'+esc(u.id)+'"')+'</div>':'')
       +YS+'<ol class="xtl">'+L.filter(yOk).map(x=>[x,L.indexOf(x)]).map(([x,i])=>'<li'+(extAtt(x,cm)?' class="on"':'')+'><button type="button" class="xtl-b" data-xa="ed" data-id="'+esc(x.id)+'" aria-label="'+esc((x.nota||'Spesa '+(i+1))+': '+imp(x)+', '+per(x)+'. Tocca per modificare')+'"><div class="xtl-t"><b>'+esc(x.nota||'Spesa '+(i+1))+(extAtt(x,cm)?' <span class="pill ok">in corso</span>':'')+'</b><span class="xtl-e">'+esc(imp(x))+'</span></div><div class="xtl-p">'+esc(per(x))+'</div><div class="xtl-d">'+esc(chi(x))+'</div>'+svgR+'</button></li>').join('')+'</ol>'
-      +'<button type="button" id="x-riga" class="xadd">'+ico('piu')+'<span>Aggiungi a «'+esc(XV)+'»<small>Un aumento, un rinnovo, una nuova spesa</small></span></button>'}
+      +'<button type="button" id="x-riga" class="xadd">'+ico('piu')+'<span>Aggiungi a «'+esc(XV)+'»<small>Un aumento, un rinnovo, una nuova spesa</small></span></button>'
+      +'<p class="pcdel"><button type="button" class="g sm2 xdel" data-xa="delv">Elimina «'+esc(XV)+'»</button><small>Toglie la voce con tutte le sue spese, anche quelle passate. Per una spesa sola, toccala e premi Elimina.</small></p>'}
   xOpts()};
 // le persone che si possono scegliere: tu, chi vive con te (e negli altri appartamenti) e l'altra casa
 const xPeople=()=>[{id:'tu',nome:ME()},...S.osp.filter(p=>!p.casa||(!COI()&&CX().some(h=>h.id===p.casa))).map(p=>({id:p.id,nome:p.nome})),...(COI()?[]:[{id:'al',nome:nn('al')}])];
@@ -3190,7 +3194,9 @@ $('fx').addEventListener('submit',e=>{e.preventDefault();
   if(vecchio)return xsay('Fatto: da '+lab(DA)+' «'+nome+'» è '+eu.format(x.euro)+(ogni==='mese'?' al mese':'')+'; fino a '+lab(vecchio.a)+' resta '+eu.format(vecchio.e)+'. I mesi passati non cambiano.');
   xsay((old?'Modificata':'Salvata')+' «'+nome+'». A '+lab(m)+' '+ME()+' paga '+eu.format(r.tu)+(p==='diviso'&&dal<S.inizio?' (i mesi prima di '+lab(S.inizio)+' non si dividono)':'')+': lo trovi in Home, in «Quanto paga ciascuno».')});
 $('exlist').addEventListener('change',e=>{if(e.target.id==='x-anno'){XY=e.target.value;exRender();$('x-anno').focus()}});
-$('exlist').addEventListener('click',e=>{if(e.target.closest('#x-riga'))return xRiga();{const vo=e.target.closest('[data-vo]');if(vo){xVoce(vo.dataset.vo);scrollTo(0,0);return}}const b=e.target.closest('[data-xa]');if(!b)return;const x=S.ext.find(y=>y.id===b.dataset.id);if(!x)return;
+$('exlist').addEventListener('click',e=>{if(e.target.closest('#x-riga'))return xRiga();
+  if(e.target.closest('[data-xa="delv"]')&&XV){const v=XV,n=S.ext.filter(y=>y.nome===v).length;if(!n||!confirm('Eliminare «'+v+'» con '+(n===1?'la sua spesa':'tutte le sue '+n+' spese')+'?\n\nI mesi già divisi si rifanno senza. Puoi annullare subito dopo.'))return;
+    const prev=JSON.parse(JSON.stringify(S.ext));S.ext=S.ext.filter(y=>y.nome!==v);XV='';exRender();if(PG==='ag-altre'&&history.state&&history.state.pg)history.back();else pgVai('');commit();toast('Eliminata «'+v+'».',()=>{S.ext=prev;commit()});return}{const vo=e.target.closest('[data-vo]');if(vo){xVoce(vo.dataset.vo);scrollTo(0,0);return}}const b=e.target.closest('[data-xa]');if(!b)return;const x=S.ext.find(y=>y.id===b.dataset.id);if(!x)return;
   if(b.dataset.xa==='ic'){XICED=XICED===x.id?'':x.id;exRender();const f=$('exlist').querySelector(XICED?'.xicp-li [aria-pressed="true"]':'[data-xa="ic"][data-id="'+x.id+'"]');if(f)f.focus();return}
   if(b.dataset.xa==='set'){XICED='';for(const y of S.ext)if(y.nome===x.nome)y.ic=b.dataset.ic;commit();toast('Icona di «'+x.nome+'»: '+XIC[x.ic][0]+'.');return}
   if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;xT(XV?'Modifica «'+(x.nota||'spesa senza nome')+'»':'Modifica «'+xNm(x)+'»');$('x-nota').value=x.nota||'';xIcSet(xIcK(x),!!x.ic);
@@ -3246,7 +3252,8 @@ function agRender(){if(!$('agcase'))return;const ult=o=>{const k=Object.keys(o).
   const xs=x=>{const p=extPer(x),E=eu.format(x.euro);return p==='una'?E+' · '+lab(x.dal):p==='sempre'?E+' al mese':p==='periodo'?E+' al mese fino a '+lab(x.al):E+' in tutto'};
   $('agcase').innerHTML=T.map(([k,i,t,x])=>tile('data-p="'+k+'"',i,t,x)).join('')
     +XR.map(v=>{const x=v.att||v.rep;return '<button type="button" class="pfk" data-p="ag-altre" data-v="'+esc(v.nome)+'"'+(v.att?' data-att="1"':'')+'>'+xIcSvg(xIcK(x))+'<b>'+esc(v.nome)+'</b><small>'+esc(v.att?xs(v.att):v.n>1?v.n+' spese · ultima '+lab(v.rep.dal):xs(x))+'</small></button>'}).join('')
-    +tile('data-p="ag-altre" data-nx="1"','boll','Altre spese',nAl>0?'Una voce nuova, o le altre '+nAl:'Una voce nuova: internet, veicolo…')
+    +(nAl>0?tile('data-p="ag-altre"','boll','Altre spese',nAl===1?'Un\'altra voce':'Le altre '+nAl+' voci'):'')
+    +tile('data-p="ag-altre" data-nx="1"','piu','Nuova spesa comune','Internet, condominio, veicolo…','nuova')
 }
 // riquadri delle persone in «Spese»: il periodo è quello del filtro (anno, o un mese); prima chi sta guardando
 function pcTot(u,ms){const rs=u.id===RESP()&&!OGN();let tot=0,dato=0,ric=0,n=0;
@@ -3333,31 +3340,43 @@ function pvRender(){const el=$('pvbox');if(!el)return;const on=!!(self.PVV||self
   if(self.PVV&&!V){self.PVV='';self.PVE='new'}
   if(V){let tot=0;const y=cm.slice(0,4);for(const x of V.L)for(let m=y+'-01';m<=cm;m=nextM(m))tot+=pvMese(x,m);
     const per=x=>x.ogni==='una'?'Solo '+lab(x.dal):!x.al?'Da '+lab(x.dal)+' · ancora adesso':cap(lab(x.dal))+' → '+lab(x.al);
-    h+='<div class="xvh"><span class="xicb xvi">'+xIcSvg(pvIc(V))+'</span><div><b>'+esc(V.nome)+' <span class="pill pvp">solo tu</span></b><small>'+esc((V.att?'Adesso '+eu.format(V.att.euro)+' al mese':'Niente in corso')+' · '+(V.L.length===1?'1 spesa':V.L.length+' spese')+' · '+eu.format(tot)+' nel '+y)+'</small></div></div>'
+    h+='<div class="xvh"><button type="button" class="xicb xvi" data-pvic="1" aria-label="Icona di '+esc(V.nome)+': '+esc(XIC[pvIc(V)][0])+'. Tocca per cambiarla" aria-expanded="'+!!self.PVICO+'">'+xIcSvg(pvIc(V))+'</button><div><b>'+esc(V.nome)+' <span class="pill pvp">solo tu</span></b><small>'+esc((V.att?'Adesso '+eu.format(V.att.euro)+' al mese':'Niente in corso')+' · '+(V.L.length===1?'1 spesa':V.L.length+' spese')+' · '+eu.format(tot)+' nel '+y)+'</small></div></div>'
+      +(self.PVICO?'<div class="xicp">'+xIcGrid(pvIc(V),' data-pvset="1"')+'</div>':'')
       +'<ol class="xtl">'+V.L.map((x,i)=>{const on2=x.ogni==='mese'&&x.dal<=cm&&(!x.al||x.al>=cm);return '<li'+(on2?' class="on"':'')+'><button type="button" class="xtl-b" data-pve="'+esc(x.id)+'"><div class="xtl-t"><b>'+esc(x.nota||'Spesa '+(i+1))+(on2?' <span class="pill ok">in corso</span>':'')+'</b><span class="xtl-e">'+E(x.euro)+(x.ogni==='mese'?'/mese':'')+'</span></div><div class="xtl-p">'+esc(per(x))+'</div>'+svgR+'</button></li>'}).join('')+'</ol>'
-      +(self.PVE?'':'<button type="button" class="xadd" data-pva="1">'+ico('piu')+'<span>Aggiungi a «'+esc(V.nome)+'»<small>Un aumento, un rinnovo, una nuova spesa</small></span></button>')}
+      +(self.PVE?'':'<button type="button" class="xadd" data-pva="1">'+ico('piu')+'<span>Aggiungi a «'+esc(V.nome)+'»<small>Un aumento, un rinnovo, una nuova spesa</small></span></button>'
+        +'<p class="pcdel"><button type="button" class="g sm2 xdel" data-pvx="delv">Elimina «'+esc(V.nome)+'»</button><small>Toglie la voce con tutte le sue spese. Per una spesa sola, toccala e premi Elimina.</small></p>')}
   if(self.PVE){const x=self.PVE==='new'?null:P.ext.find(y=>y.id===self.PVE),nuova=!V;
     const last=V&&V.L[V.L.length-1],dal0=x?x.dal:last?(last.ogni==='mese'?(last.al?nextM(last.al):(cm>last.dal?cm:nextM(last.dal))):nextM(last.dal)):cm,ogni0=x?x.ogni:last?last.ogni:'mese',pres0=x?!x.al:true;
     h+='<form id="pvf" class="pvf'+(V?' card':'')+'" novalidate><h3>'+esc(x?'Modifica «'+(x.nota||'spesa senza nome')+'»':V?'Nuova spesa in «'+V.nome+'»':'Nuova spesa privata')+'</h3>'
-      +(nuova?'<div class="f"><div><label for="pv-nome">Voce</label><input id="pv-nome" maxlength="40" autocomplete="off" placeholder="Palestra, Abbonamenti, Regali…" list="pv-voci"><datalist id="pv-voci">'+pvVoci().map(v=>'<option value="'+esc(v.nome)+'">').join('')+'</datalist></div></div>':'')
+      +(nuova?'<div class="f"><div><label for="pv-nome">Voce</label><div class="xnm"><button type="button" class="xicb" id="pv-icb" data-ic="tag" aria-label="Icona: '+esc(XIC.tag[0])+'. Tocca per cambiarla" aria-expanded="false" aria-controls="pv-icp">'+xIcSvg('tag')+'</button><input id="pv-nome" maxlength="40" autocomplete="off" placeholder="Palestra, Abbonamenti, Regali…" list="pv-voci"></div><datalist id="pv-voci">'+pvVoci().map(v=>'<option value="'+esc(v.nome)+'">').join('')+'</datalist><div class="xicp" id="pv-icp" hidden></div></div></div>':'')
       +'<div class="f"><div><label for="pv-nota">Nome, se vuoi</label><input id="pv-nota" maxlength="40" autocomplete="off" placeholder="Per esempio: abbonamento annuale, aumento" value="'+esc(x&&x.nota||'')+'"></div></div>'
       +'<div class="f"><div><label for="pv-ogni">Quanto spesso</label><select id="pv-ogni" class="sel"><option value="mese"'+(ogni0==='mese'?' selected':'')+'>Ogni mese</option><option value="una"'+(ogni0==='una'?' selected':'')+'>Una volta</option></select></div><div><label for="pv-eur">Importo (€)</label><input id="pv-eur" inputmode="decimal" autocomplete="off" placeholder="30,00" value="'+(x?x.euro.toFixed(2).replace('.',','):'')+'"></div></div>'
       +'<div class="f"><div><label for="pv-dal" id="pv-dall">'+(ogni0==='mese'?'Dal':'Mese')+'</label><input id="pv-dal" type="month" value="'+esc(dal0)+'"></div><div id="pv-alw"'+(ogni0==='mese'?'':' hidden')+'><label for="pv-al">Al</label><input id="pv-al" type="month" value="'+esc(x&&x.al||'')+'"'+(pres0?' disabled':'')+'></div></div>'
-      +'<label class="pvpres" id="pv-presw"'+(ogni0==='mese'?'':' hidden')+'><input type="checkbox" id="pv-pres"'+(pres0?' checked':'')+'> <span>Ancora adesso (presente)</span></label>'
+      +'<div class="opz opm" style="margin-top:8px"><label class="pvpres" id="pv-presw"'+(ogni0==='mese'?'':' hidden')+'><input type="checkbox" id="pv-pres"'+(pres0?' checked':'')+'> <span>Ancora adesso (presente)<small>Si conta ogni mese, finché non la cambi.</small></span></label></div>'
       +'<div class="btns" style="margin-top:14px"><button type="submit">Salva</button>'+(V||x?'<button type="button" class="g" data-pvx="annulla">Annulla</button>':'')+(x?'<button type="button" class="g xdel" data-pvx="del">Elimina</button>':'')+'</div><div class="msg sub" id="pvmsg" aria-live="polite"></div></form>'}
   h+='<p class="sub sm pvwhere">'+(pvOnline()?'Salvate nel tuo Google Drive, in un file solo tuo che non viene mai condiviso.':'Salvate solo su questo dispositivo. Collega Google in Profilo › Account e accesso per ritrovarle anche sugli altri.')+'</p>';
   el.innerHTML=h}
-$('agpriv').addEventListener('click',e=>{const b=e.target.closest('[data-pv],[data-pvn]');if(!b)return;self.PVV=b.dataset.pv||'';self.PVE=self.PVV?'':'new';pvRender();pgVai('ag-priv',true);$('pgtit').textContent=self.PVV||'Spesa privata';document.activeElement.blur();scrollTo(0,0);if(!self.PVV)setTimeout(()=>$('pv-nome')?.focus(),0)});
+$('agpriv').addEventListener('click',e=>{const b=e.target.closest('[data-pv],[data-pvn]');if(!b)return;self.PVICO=false;self.PVV=b.dataset.pv||'';self.PVE=self.PVV?'':'new';pvRender();pgVai('ag-priv',true);$('pgtit').textContent=self.PVV||'Spesa privata';document.activeElement.blur();scrollTo(0,0);if(!self.PVV)setTimeout(()=>$('pv-nome')?.focus(),0)});
+const pvIcB=(k,man)=>{const b=$('pv-icb');if(!b)return;b.dataset.ic=k;if(man)b.dataset.icm='1';b.innerHTML=xIcSvg(k);b.setAttribute('aria-label','Icona: '+XIC[k][0]+'. Tocca per cambiarla')};
+$('pvbox').addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-pvic]')){self.PVICO=!self.PVICO;pvRender();($('pvbox').querySelector(self.PVICO?'.xicp [aria-pressed="true"]':'[data-pvic]'))?.focus();return}
+  {const b=t.closest('[data-pvset]');if(b&&self.PVV){const k=b.dataset.ic;for(const y of pvGet().ext)if(y.nome===self.PVV)y.ic=k;self.PVICO=false;pvSalva();toast('Icona di «'+self.PVV+'»: '+XIC[k][0]+'.');return}}
+  if(t.closest('#pv-icb')){const p=$('pv-icp'),o=p.hidden;p.hidden=!o;$('pv-icb').setAttribute('aria-expanded',String(o));if(o){p.innerHTML=xIcGrid($('pv-icb').dataset.ic,' data-pvf="1"');p.querySelector('[aria-pressed="true"]')?.focus()}return}
+  {const b=t.closest('[data-pvf]');if(b){pvIcB(b.dataset.ic,true);$('pv-icp').hidden=true;$('pv-icb').setAttribute('aria-expanded','false');$('pv-icb').focus();return}}},true);
+$('pvbox').addEventListener('input',e=>{if(e.target.id!=='pv-nome')return;const b=$('pv-icb');if(!b||b.dataset.icm)return;const v=e.target.value.trim().toLowerCase(),ex=v&&pvVoci().find(x=>x.nome.toLowerCase()===v);pvIcB(ex?pvIc(ex):xIcSug(v))});
 $('pvbox').addEventListener('click',e=>{const b=e.target.closest('[data-pve],[data-pva],[data-pvx]');if(!b)return;
   if(b.dataset.pve){self.PVE=b.dataset.pve;pvRender();$('pvf').scrollIntoView({block:'start'});return}
   if(b.dataset.pva){self.PVE='new';pvRender();$('pvf').scrollIntoView({block:'start'});$('pv-nota').focus({preventScroll:true});return}
   if(b.dataset.pvx==='annulla'){self.PVE=self.PVV?'':'new';return pvRender()}
+  if(b.dataset.pvx==='delv'){const v=self.PVV,P=pvGet(),n=P.ext.filter(y=>y.nome===v).length;if(!v||!n||!confirm('Eliminare «'+v+'» con '+(n===1?'la sua spesa':'tutte le sue '+n+' spese')+'?'))return;
+    const prev=P.ext.slice();P.ext=P.ext.filter(y=>y.nome!==v);self.PVV='';self.PVE='';self.PVICO=false;if(PG==='ag-priv'&&history.state&&history.state.pg)history.back();else pgVai('');pvSalva();toast('Eliminata «'+v+'».',()=>{pvGet().ext=prev;pvSalva()});return}
   if(b.dataset.pvx==='del'){const P=pvGet(),x=P.ext.find(y=>y.id===self.PVE);if(!x)return;const prev=P.ext.slice();P.ext=P.ext.filter(y=>y!==x);self.PVE=self.PVV&&P.ext.some(y=>y.nome===self.PVV)?'':'new';if(self.PVE==='new')self.PVV='';pvSalva();toast('Tolta «'+(x.nota||x.nome)+'».',()=>{pvGet().ext=prev;pvSalva()})}});
 $('pvbox').addEventListener('change',e=>{const t=e.target;if(t.id==='pv-ogni'){const m=t.value==='mese';$('pv-alw').hidden=!m;$('pv-presw').hidden=!m;$('pv-dall').textContent=m?'Dal':'Mese'}if(t.id==='pv-pres'){$('pv-al').disabled=t.checked;if(t.checked)$('pv-al').value='';else $('pv-al').focus()}});
 $('pvbox').addEventListener('submit',e=>{e.preventDefault();const P=pvGet(),say=t=>{$('pvmsg').textContent=t},nome=self.PVV||nomeOk($('pv-nome')?.value||''),eur=num($('pv-eur').value),ogni=$('pv-ogni').value==='una'?'una':'mese',dal=$('pv-dal').value,pres=$('pv-pres').checked,al=ogni==='mese'&&!pres?$('pv-al').value:'';
   if(!nome)return say('Scrivi il nome della voce, per esempio «Palestra».');if(!(eur>0))return say('Scrivi l\'importo.');if(!okM(dal))return say('Scegli il mese.');
   if(ogni==='mese'&&!pres&&!okM(al))return say('Scegli fino a quando, oppure «Ancora adesso».');if(al&&al<dal)return say('«Al» viene prima di «Dal».');
-  const old=P.ext.find(y=>y.id===self.PVE),prevV=P.ext.filter(y=>y.nome===nome),ic=prevV.length?(prevV[prevV.length-1].ic||xIcSug(nome)):xIcSug(nome);
+  const old=P.ext.find(y=>y.id===self.PVE),prevV=P.ext.filter(y=>y.nome===nome),icb=$('pv-icb'),ic=icb&&icb.dataset.icm&&XIC[icb.dataset.ic]?icb.dataset.ic:prevV.length?(prevV[prevV.length-1].ic||xIcSug(nome)):xIcSug(nome);
+  if(icb&&icb.dataset.icm)for(const y of prevV)y.ic=ic;
   const x={id:old?old.id:'v'+Math.random().toString(36).slice(2,9),nome,euro:Math.round(eur*100)/100,ogni,dal,ic};if(al)x.al=al;const nt=nomeOk($('pv-nota').value);if(nt)x.nota=nt;
   if(!old){const ct=prevV.filter(y=>y.ogni==='mese'&&!y.al&&y.dal<dal).pop();if(ct&&ogni==='mese')ct.al=prevM(dal)}
   if(old)P.ext[P.ext.indexOf(old)]=x;else P.ext.push(x);self.PVV=nome;self.PVE='';$('pgtit').textContent=nome;pvSalva();scrollTo(0,0);toast(old?'Modificata «'+(nt||nome)+'».':'Salvata «'+(nt||nome)+'»: la vedi solo tu.')});
