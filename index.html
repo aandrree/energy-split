@@ -157,6 +157,22 @@ button.sm2{min-height:34px;padding:4px 10px;font-size:13.5px}
 #fx select.sel{width:100%}#xstat:not(:empty){margin-top:32px}#xstat .mt tr.me th,#xstat .mt tr.me td{font-weight:700}.xpre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px}.xpre span{color:var(--sl);font-size:14px;margin-right:2px}.xper{border:0;padding:0;margin:14px 0 10px}.xdur{margin:10px 0 4px}.xper legend{font-weight:700;padding:0;margin-bottom:4px}#exlist .rpl{margin-top:0}#exlist .rpl li{flex-wrap:wrap;align-items:center}#exlist .rpl li>span:first-child{flex:1 1 200px;min-width:0}#exlist .rpa{flex-wrap:nowrap;flex:none;margin-left:auto}
 #exlist .rpl li>span:first-of-type{flex:1 1 180px;min-width:0}
 #x-alw.off{opacity:.45}
+#altre.xv .xpre,#altre.xv #fxd>summary,#altre.xv>.wrap>p.sub,#fx.xv #x-nomew{display:none!important}
+#altre.xv #fxd{border:1px solid var(--line);border-radius:16px;padding:4px 16px 12px;margin-top:12px}
+#altre.xv #fxd:not([open]){display:none}
+.xfh{display:none;margin:10px 0 6px;font-size:18px}#fx.xv .xfh{display:block}
+.xvh{display:flex;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:20px;margin:6px 0 20px;background:var(--bg);box-shadow:0 6px 22px rgba(0,0,0,.07)}
+.xvh .xvi{width:58px;height:58px;border-radius:16px}.xvh .xvi svg{width:30px;height:30px}.xvh b{display:block;font-size:21px;line-height:1.2}.xvh small{display:block;color:var(--sl);font-size:14px;margin-top:2px}
+.xtl{list-style:none;margin:0 0 6px;padding:0 0 0 24px;position:relative}
+.xtl::before{content:'';position:absolute;left:8px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.xtl li{position:relative;padding:12px 14px;margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.xtl li::before{content:'';position:absolute;left:-22px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--sl)}
+.xtl li.on{border:2px solid var(--ink);padding:11px 13px}.xtl li.on::before{background:var(--y);border-color:var(--ink);left:-23px}
+.xtl-t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.xtl-t b{font-size:16px}.xtl-t .pill{font-size:11.5px;padding:2px 8px;margin-left:4px;vertical-align:2px}
+.xtl-e{font-weight:800;font-size:16px;white-space:nowrap}.xtl-p{font-size:14px;margin-top:3px}.xtl-d{font-size:13px;color:var(--sl);margin-top:1px}
+.xtl-a{display:flex;gap:8px;margin-top:10px}.xtl-a button{min-height:34px;padding:4px 14px;font-size:14px}
+button.xadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:2px 0 4px;border:1.5px dashed var(--sl);border-radius:16px;background:transparent;color:var(--ink);font-weight:700}
+button.xadd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 svg.xi{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 button.xicb{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;min-height:0;padding:0;flex:none;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--y) 28%,var(--bg));color:var(--ink)}
 button.xicb:hover{border-color:var(--ink)}
@@ -553,13 +569,14 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <div class="xpre" id="xpre"><span>Aggiungi:</span><button type="button" class="g sm2" data-pre="spesa">Spesa comune</button><button type="button" class="g sm2" data-pre="internet">Internet</button><button type="button" class="g sm2" data-pre="affitto">Affitto</button><button type="button" class="g sm2" data-pre="tari">Rifiuti (TARI)</button><button type="button" class="g sm2" data-pre="condominio">Condominio</button></div>
   <details class="conto agg" id="fxd"><summary><span id="fxt">Aggiungi una spesa</span><small>Un mese solo, tutti i mesi o un importo diviso sui mesi.</small></summary>
   <form id="fx" novalidate>
+    <h3 class="xfh" id="xfh"></h3>
     <fieldset class="xper" id="x-modw" hidden><legend>Cosa vuoi cambiare</legend><div class="opz opm">
       <label><input type="radio" name="x-mod" value="da" id="x-mda"> <span>Cambia da un mese in poi<small>Per esempio un aumento: i mesi prima restano come erano.</small></span></label>
       <label><input type="radio" name="x-mod" value="tutto"> <span>Correggi la spesa<small>Se avevi sbagliato a scriverla: vale per tutti i mesi, anche quelli passati.</small></span></label>
     </div><div class="f" id="x-daw" style="margin-top:8px"><div><label for="x-da">Da che mese cambia</label><input id="x-da" type="month"></div></div></fieldset>
-    <div class="f"><div><label for="x-nome">Voce</label><div class="xnm"><button type="button" class="xicb" id="x-icb" aria-label="Cambia l'icona" aria-expanded="false" aria-controls="x-icp"></button><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet, Veicolo, Casa…" list="x-voci"><datalist id="x-voci"></datalist></div>
+    <div class="f" id="x-nomew"><div><label for="x-nome">Voce</label><div class="xnm"><button type="button" class="xicb" id="x-icb" aria-label="Cambia l'icona" aria-expanded="false" aria-controls="x-icp"></button><input id="x-nome" maxlength="40" autocomplete="off" placeholder="Internet, Veicolo, Casa…" list="x-voci"><datalist id="x-voci"></datalist></div>
     <div class="xicp" id="x-icp" hidden></div></div></div>
-    <div class="f"><div><label for="x-nota">Dettaglio, se vuoi</label><input id="x-nota" maxlength="40" autocomplete="off" placeholder="Per esempio: cambio gomme"></div></div>
+    <div class="f"><div><label for="x-nota">Nome della riga, se vuoi</label><input id="x-nota" maxlength="40" autocomplete="off" placeholder="Per esempio: contratto 2026, cambio gomme"></div></div>
     <div class="f">
       <div id="x-dalw"><label for="x-dal" id="x-dall">Dal</label><input id="x-dal" type="month" required></div>
       <div id="x-alw"><label for="x-al">Al</label><input id="x-al" type="month"></div>
@@ -2946,8 +2963,22 @@ const xIcSvg=k=>'<svg class="xi" viewBox="0 0 24 24" aria-hidden="true" focusabl
 const xIcGrid=(cur,dati)=>Object.keys(XIC).map(k=>'<button type="button" data-ic="'+k+'"'+dati+' aria-pressed="'+(k===cur)+'">'+xIcSvg(k)+esc(XIC[k][0])+'</button>').join('');
 let XICED='';
 let XV='';
-const exRender=()=>{const EL=XV?S.ext.filter(x=>x.nome===XV):S.ext;$('x-voci').innerHTML=[...new Set(S.ext.map(x=>x.nome))].map(n=>'<option value="'+esc(n)+'">').join('');
-  $('exlist').innerHTML=EL.length?'<ul class="rpl">'+EL.slice().sort((a,b)=>XV?(a.dal<b.dal?1:-1):0).map(x=>`<li><button type="button" class="xicb" data-xa="ic" data-id="${esc(x.id)}" aria-label="Icona di ${esc(x.nome)}: ${esc(XIC[xIcK(x)][0])}. Tocca per cambiarla" aria-expanded="${XICED===x.id}">${xIcSvg(xIcK(x))}</button><span>${esc(xNm(x))}<small>${esc(extTxt(x))}</small></span><span class="rpa"><button type="button" class="g sm2" data-xa="ed" data-id="${esc(x.id)}">Modifica</button><button type="button" class="g sm2" data-xa="del" data-id="${esc(x.id)}">Elimina</button></span>${XICED===x.id?'<div class="xicp xicp-li">'+xIcGrid(xIcK(x),' data-xa="set" data-id="'+esc(x.id)+'"')+'</div>':''}</li>`).join('')+'</ul>':'';
+const xT=t=>{$('fxt').textContent=t;$('xfh').textContent=t};
+const xRigaTxt=x=>{const p=extPer(x),E=eu.format(x.euro);
+  return [p==='una'?'Solo '+lab(x.dal):p==='sempre'?'Da '+lab(x.dal)+', ancora adesso':'Da '+lab(x.dal)+' a '+lab(x.al),
+    p==='una'?E:p==='diviso'?E+' in tutto ('+eu.format(extE(x))+' al mese)':E+' al mese',
+    x.chi==='T'?(COI()?'tra tutti in casa':'solo '+hT()):extChiTxt(x),extPagaTxt(x)].filter(Boolean).join(' · ')};
+const exRender=()=>{$('altre').classList.toggle('xv',!!XV);$('fx').classList.toggle('xv',!!XV);const EL=XV?S.ext.filter(x=>x.nome===XV):S.ext;$('x-voci').innerHTML=[...new Set(S.ext.map(x=>x.nome))].map(n=>'<option value="'+esc(n)+'">').join('');
+  $('exlist').innerHTML=EL.length?'<ul class="rpl">'+EL.slice().sort((a,b)=>XV?(a.dal<b.dal?-1:1):0).map((x,i)=>`<li><button type="button" class="xicb" data-xa="ic" data-id="${esc(x.id)}" aria-label="Icona di ${esc(x.nome)}: ${esc(XIC[xIcK(x)][0])}. Tocca per cambiarla" aria-expanded="${XICED===x.id}">${xIcSvg(xIcK(x))}</button><span>${esc(XV?x.nota||'Riga '+(i+1):xNm(x))}<small>${esc(XV?xRigaTxt(x):extTxt(x))}</small></span><span class="rpa"><button type="button" class="g sm2" data-xa="ed" data-id="${esc(x.id)}">Modifica</button><button type="button" class="g sm2" data-xa="del" data-id="${esc(x.id)}">Elimina</button></span>${XICED===x.id?'<div class="xicp xicp-li">'+xIcGrid(xIcK(x),' data-xa="set" data-id="'+esc(x.id)+'"')+'</div>':''}</li>`).join('')+'</ul>':'';
+  if(XV&&EL.length){const L=EL.slice().sort((a,b)=>a.dal<b.dal?-1:1),cm=curM(),u=L[L.length-1],att=L.filter(x=>x.ogni==='mese'&&x.dal<=cm&&(!x.al||x.al>=cm)).pop();
+    let tot=0;for(const m of extMesi())if(m<=cm)for(const x of extDel(m))if(x.nome===XV)tot+=extE(x);
+    const imp=x=>{const p=extPer(x),E=eu.format(x.euro);return p==='una'?E:p==='diviso'?E+' in tutto':E+'/mese'},
+      per=x=>{const p=extPer(x);return p==='una'?'Solo '+lab(x.dal):p==='sempre'?'Da '+lab(x.dal)+' · ancora adesso':cap(lab(x.dal))+' → '+lab(x.al)+(p==='diviso'?' · '+eu.format(extE(x))+' al mese':'')},
+      chi=x=>[x.chi==='T'?(COI()?'Tra tutti in casa':'Solo '+hT()):cap(extChiTxt(x)),extPagaTxt(x)||(OGN()?'':'la paga '+respN())].filter(Boolean).join(' · ');
+    $('exlist').innerHTML='<div class="xvh"><button type="button" class="xicb xvi" data-xa="ic" data-id="'+esc(u.id)+'" aria-label="Icona di '+esc(XV)+': tocca per cambiarla" aria-expanded="'+L.some(x=>x.id===XICED)+'">'+xIcSvg(xIcK(u))+'</button><div><b>'+esc(XV)+'</b><small>'+esc((att?'Adesso '+eu.format(extE(att))+' al mese':'Nessuna riga in corso')+' · '+(L.length===1?'1 riga':L.length+' righe')+' · '+eu.format(tot)+' finora')+'</small></div></div>'
+      +(L.some(x=>x.id===XICED)?'<div class="xicp">'+xIcGrid(xIcK(u),' data-xa="set" data-id="'+esc(u.id)+'"')+'</div>':'')
+      +'<ol class="xtl">'+L.map((x,i)=>'<li'+(extAtt(x,cm)?' class="on"':'')+'><div class="xtl-t"><b>'+esc(x.nota||'Riga '+(i+1))+(extAtt(x,cm)?' <span class="pill ok">in corso</span>':'')+'</b><span class="xtl-e">'+esc(imp(x))+'</span></div><div class="xtl-p">'+esc(per(x))+'</div><div class="xtl-d">'+esc(chi(x))+'</div><div class="xtl-a"><button type="button" class="g sm2" data-xa="ed" data-id="'+esc(x.id)+'">Modifica</button><button type="button" class="g sm2" data-xa="del" data-id="'+esc(x.id)+'">Elimina</button></div></li>').join('')+'</ol>'
+      +'<button type="button" id="x-riga" class="xadd">'+ico('piu')+'Aggiungi riga</button>'}
   xOpts()};
 // le persone che si possono scegliere: tu, chi vive con te (e negli altri appartamenti) e l'altra casa
 const xPeople=()=>[{id:'tu',nome:ME()},...S.osp.filter(p=>!p.casa||(!COI()&&CX().some(h=>h.id===p.casa))).map(p=>({id:p.id,nome:p.nome})),...(COI()?[]:[{id:'al',nome:nn('al')}])];
@@ -2970,11 +3001,12 @@ const xsay=t=>{$('xmsg').textContent=t};
 const xDa=()=>!$('x-modw').hidden&&$('x-mda').checked,xDal=()=>xDa()?$('x-da').value:$('x-dal').value;
 const xPer=()=>{if($('x-pres').checked)return 'sempre';const d=xDal(),a=$('x-al').value;if(!a||a===d)return 'una';return a>d&&$('x-tot').checked?'diviso':'periodo'};
 const xSetPer=p=>{$('x-pres').checked=p==='sempre';$('x-tot').checked=p==='diviso'};
-const xOgni=()=>{$('x-daw').hidden=!xDa();$('x-dalw').hidden=xDa();const pr=$('x-pres').checked,d=xDal(),a=$('x-al').value,p=xPer(),e=num($('x-eur').value),ok=okM(d)&&okM(a)&&a>d;
+const xOgni0=()=>{$('x-daw').hidden=!xDa();$('x-dalw').hidden=xDa();const pr=$('x-pres').checked,d=xDal(),a=$('x-al').value,p=xPer(),e=num($('x-eur').value),ok=okM(d)&&okM(a)&&a>d;
   $('x-al').disabled=pr;$('x-alw').classList.toggle('off',pr);$('x-totw').hidden=pr||!ok;
   $('x-eurl').textContent=p==='diviso'?'Importo in tutto (€)':p==='una'?'Importo (€)':'Importo al mese (€)';
   $('x-hint').textContent=pr?(okM(d)?'Ogni mese da '+lab(d)+' in poi'+(e>0?', '+eu.format(e)+' al mese.':'.'):''):p==='una'?(okM(d)?'Solo '+lab(d)+'. Per più mesi scegli «Al» oppure «presente».':'')
     :p==='diviso'&&ok?(n=>n+' mesi'+(e>0?': '+eu.format(e/n)+' al mese.':'.'))(nMesi(d,a)):p==='periodo'&&ok?(n=>n+' mesi'+(e>0?', '+eu.format(e*n)+' in tutto.':'.'))(nMesi(d,a)):''};
+const xOgni=()=>{xOgni0();const ct=S.ext.find(y=>y.id===$('fx').dataset.cont),d=$('x-dal').value;if(ct&&ct.ogni==='mese'&&!ct.tot&&okM(d)&&ct.dal<d&&(!ct.al||ct.al>=d))$('x-hint').textContent+=' La riga «'+(ct.nota||'di prima')+'» finisce a '+lab(prevM(d))+'.'};
 for(const id of ['x-pres','x-tot'])$(id).addEventListener('change',xOgni);
 for(const r of document.querySelectorAll('[name="x-mod"]'))r.addEventListener('change',xOgni);$('x-da').addEventListener('input',xOgni);
 for(const id of ['x-eur','x-dal','x-al'])$(id).addEventListener('input',xOgni);
@@ -2984,9 +3016,9 @@ $('x-nome').addEventListener('input',()=>{if($('fx').dataset.icm)return;const v=
 $('x-icb').addEventListener('click',()=>{const p=$('x-icp'),o=p.hidden;p.hidden=!o;$('x-icb').setAttribute('aria-expanded',String(o));if(o){p.innerHTML=xIcGrid($('fx').dataset.ic||'tag','');p.querySelector('[aria-pressed="true"]').focus()}});
 $('x-icp').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b)return;xIcSet(b.dataset.ic,true);$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');$('x-icb').focus()});
 xIcSet('tag',false);
-const xVuoto=()=>{for(const id of ['x-nome','x-nota','x-eur','x-dal','x-al'])$(id).value='';$('x-modw').hidden=true;$('fxt').textContent='Aggiungi una spesa';$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');xIcSet('tag',false);xSetPer('una');$('x-chi').value='T';$('x-paga').value='';for(const i of $('x-ps').querySelectorAll('input'))i.checked=false;$('x-psw').hidden=true;$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;
+const xVuoto=()=>{for(const id of ['x-nome','x-nota','x-eur','x-dal','x-al'])$(id).value='';delete $('fx').dataset.cont;$('x-modw').hidden=true;xT('Aggiungi una spesa');$('x-icp').hidden=true;$('x-icb').setAttribute('aria-expanded','false');xIcSet('tag',false);xSetPer('una');$('x-chi').value='T';$('x-paga').value='';for(const i of $('x-ps').querySelectorAll('input'))i.checked=false;$('x-psw').hidden=true;$('fx').dataset.k='';$('fx').querySelector('button[type="submit"]').textContent='Salva spesa';$('x-annulla').hidden=true;if(XV)$('fx').querySelector('button[type="submit"]').textContent='Salva riga';
   // nella pagina di una voce il modulo resta intestato a quella voce
-  if(XV){$('x-nome').value=XV;const r=S.ext.filter(x=>x.nome===XV).pop();if(r)xIcSet(xIcK(r),!!r.ic);$('fxt').textContent='Aggiungi a «'+XV+'»'}xOgni()};
+  if(XV){$('x-nome').value=XV;const r=S.ext.filter(x=>x.nome===XV).pop();if(r)xIcSet(xIcK(r),!!r.ic);xT('Aggiungi a «'+XV+'»')}xOgni()};
 // spese pronte: compilano nome e durata; il mese è quello di oggi (o quello scelto in Home)
 const XPRE={spesa:['Spesa comune','una'],internet:['Internet','sempre'],affitto:['Affitto','sempre'],tari:['Rifiuti (TARI)','diviso'],condominio:['Condominio','una']};
 const xApri=(m,pre)=>{xVuoto();xsay('');const c=curM(),M=m&&m>=S.inizio?m:c>=S.inizio?c:S.inizio;$('x-dal').value=M;
@@ -2994,7 +3026,12 @@ const xApri=(m,pre)=>{xVuoto();xsay('');const c=curM(),M=m&&m>=S.inizio?m:c>=S.i
   xOgni();$('fxd').open=true;(pre?$('x-eur'):$('x-nome')).focus()};
 for(const b of $('xpre').querySelectorAll('[data-pre]'))b.insertAdjacentHTML('afterbegin',xIcSvg(xIcSug(XPRE[b.dataset.pre][0])));
 $('xpre').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b)xApri(null,b.dataset.pre)});
-$('x-annulla').addEventListener('click',()=>{xVuoto();xsay('')});
+const xRiga=()=>{const L=S.ext.filter(x=>x.nome===XV).sort((a,b)=>a.dal<b.dal?-1:1),u=L[L.length-1],c=curM();xVuoto();xsay('');
+  let d=c>=S.inizio?c:S.inizio;
+  if(u){const fine=u.ogni==='mese'?u.al:u.dal;d=fine?nextM(fine):(c>u.dal?c:nextM(u.dal));xSetPer(u.ogni==='mese'&&!u.al?'sempre':'una');
+    $('x-chi').value=u.chi;$('x-paga').value=u.paga||'';xOpts();for(const i of $('x-ps').querySelectorAll('input'))i.checked=(u.ps||[]).includes(i.value);$('fx').dataset.cont=u.id}
+  $('x-dal').value=d;xT('Nuova riga di «'+XV+'»');$('x-annulla').hidden=false;xOgni();$('fxd').open=true;$('x-nota').focus({preventScroll:true});$('fxd').scrollIntoView({block:'start'})};
+$('x-annulla').addEventListener('click',()=>{xVuoto();xsay('');if(XV)$('fxd').open=false});
 $('fx').addEventListener('submit',e=>{e.preventDefault();
   const DA=xDa()?$('x-da').value:'',o0=S.ext.find(x=>x.id===$('fx').dataset.k);
   if(xDa()&&o0){if(!okM(DA))return xsay('Scegli da che mese cambia.');if(!(DA>o0.dal))return xsay('Il cambio deve essere dopo '+lab(o0.dal)+'. Per cambiare anche i mesi passati scegli «Correggi la spesa».');if(o0.al&&DA>o0.al)return xsay('La spesa finisce a '+lab(o0.al)+': scegli un mese fino a lì.')}
@@ -3011,16 +3048,18 @@ $('fx').addEventListener('submit',e=>{e.preventDefault();
   if((!old||DA)&&S.ext.length>=30)return xsay('Ci sono già 30 spese: togline una prima.');
   let id=old&&!DA?old.id:'';if(!id){do{id='x'+Math.random().toString(36).slice(2,8)}while(S.ext.some(x=>x.id===id))}
   const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi,ic:$('fx').dataset.ic&&XIC[$('fx').dataset.ic]?$('fx').dataset.ic:xIcSug(nome)};if(al)x.al=al;{const nt=nomeOk($('x-nota').value);if(nt)x.nota=nt}if(p==='diviso')x.tot=true;if(chi==='sel')x.ps=ps;if(paga)x.paga=paga;
+  {const ct=S.ext.find(y=>y.id===$('fx').dataset.cont);if(ct&&!old&&ct.ogni==='mese'&&!ct.tot&&ct.dal<dal&&(!ct.al||ct.al>=dal))ct.al=prevM(dal)}
   if(old&&DA){old.al=prevM(DA);delete old.tot;S.ext.push(x)}else if(old)S.ext[S.ext.indexOf(old)]=x;else S.ext.push(x);
   const c=curM(),m=extAtt(x,c)?c:ogni==='mese'&&dal<S.inizio?S.inizio:dal;RP=m;
   const vecchio=old&&DA?{e:old.euro,a:old.al}:null;commit();xVuoto();const r=extDiv(x,m);
+  if(XV){$('fxd').open=false;return toast('Salvata la riga «'+(x.nota||xNm(x))+'».')}
   if(vecchio)return xsay('Fatto: da '+lab(DA)+' «'+nome+'» è '+eu.format(x.euro)+(ogni==='mese'?' al mese':'')+'; fino a '+lab(vecchio.a)+' resta '+eu.format(vecchio.e)+'. I mesi passati non cambiano.');
   xsay((old?'Modificata':'Salvata')+' «'+nome+'». A '+lab(m)+' '+ME()+' paga '+eu.format(r.tu)+(p==='diviso'&&dal<S.inizio?' (i mesi prima di '+lab(S.inizio)+' non si dividono)':'')+': lo trovi in Home, in «Quanto paga ciascuno».')});
-$('exlist').addEventListener('click',e=>{const b=e.target.closest('[data-xa]');if(!b)return;const x=S.ext.find(y=>y.id===b.dataset.id);if(!x)return;
+$('exlist').addEventListener('click',e=>{if(e.target.closest('#x-riga'))return xRiga();const b=e.target.closest('[data-xa]');if(!b)return;const x=S.ext.find(y=>y.id===b.dataset.id);if(!x)return;
   if(b.dataset.xa==='ic'){XICED=XICED===x.id?'':x.id;exRender();const f=$('exlist').querySelector(XICED?'.xicp-li [aria-pressed="true"]':'[data-xa="ic"][data-id="'+x.id+'"]');if(f)f.focus();return}
   if(b.dataset.xa==='set'){XICED='';for(const y of S.ext)if(y.nome===x.nome)y.ic=b.dataset.ic;commit();toast('Icona di «'+x.nome+'»: '+XIC[x.ic][0]+'.');return}
-  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;$('fxt').textContent='Modifica «'+xNm(x)+'»';$('x-nota').value=x.nota||'';xIcSet(xIcK(x),!!x.ic);
-    {const c=curM(),rip=x.ogni==='mese'&&!x.tot;$('x-modw').hidden=!rip;if(rip){const st=x.dal<c;document.querySelector('[name="x-mod"][value="'+(st?'da':'tutto')+'"]').checked=true;$('x-da').value=st?c:nextM(x.dal)}}$('x-eur').value=x.euro.toFixed(2).replace('.',',');xSetPer(extPer(x));$('x-dal').value=x.dal;$('x-al').value=x.al||'';$('x-chi').value=x.chi;$('x-paga').value=x.paga||'';xOpts();for(const i of $('x-ps').querySelectorAll('input'))i.checked=(x.ps||[]).includes(i.value);xOgni();xsay('');
+  if(b.dataset.xa==='ed'){$('fx').dataset.k=x.id;$('x-nome').value=x.nome;xT(XV?'Modifica «'+(x.nota||'riga senza nome')+'»':'Modifica «'+xNm(x)+'»');$('x-nota').value=x.nota||'';xIcSet(xIcK(x),!!x.ic);
+    {const c=curM(),rip=false;$('x-modw').hidden=true;if(rip){const st=x.dal<c;document.querySelector('[name="x-mod"][value="'+(st?'da':'tutto')+'"]').checked=true;$('x-da').value=st?c:nextM(x.dal)}}$('x-eur').value=x.euro.toFixed(2).replace('.',',');xSetPer(extPer(x));$('x-dal').value=x.dal;$('x-al').value=x.al||'';$('x-chi').value=x.chi;$('x-paga').value=x.paga||'';xOpts();for(const i of $('x-ps').querySelectorAll('input'))i.checked=(x.ps||[]).includes(i.value);xOgni();xsay('');
     $('fx').querySelector('button[type="submit"]').textContent='Salva modifiche';$('x-annulla').hidden=false;$('fxd').open=true;$('x-nome').focus();return}
   const prev=JSON.parse(JSON.stringify(S.ext));S.ext=S.ext.filter(y=>y!==x);if($('fx').dataset.k===x.id)xVuoto();commit();toast('Tolta «'+x.nome+'».',()=>{S.ext=prev;commit()})});
 // ---- profilo (telefono): riquadro con il profilo, le case a riquadri, l'elenco delle pagine ----
@@ -3080,7 +3119,7 @@ function agRender(){if(!$('agcase'))return;const ult=o=>{const k=Object.keys(o).
 $('agcase').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=b.dataset.v;
   if(v!=null||b.dataset.nx){XV=v||'';exRender()}
   pgVai(b.dataset.p,true);
-  if(v!=null){$('pgtit').textContent=v;xApri(null);$('x-nome').value=v;const r=S.ext.filter(x=>x.nome===v).pop();if(r)xIcSet(xIcK(r),!!r.ic);$('fxt').textContent='Aggiungi a «'+v+'»';$('fxd').open=!b.dataset.att;document.activeElement.blur()}
+  if(v!=null){$('pgtit').textContent=v;xApri(null);$('x-nome').value=v;const r=S.ext.filter(x=>x.nome===v).pop();if(r)xIcSet(xIcK(r),!!r.ic);xT('Aggiungi a «'+v+'»');$('fxd').open=false;document.activeElement.blur()}
   else if(b.dataset.nx){xApri(null);document.activeElement.blur()}});
 $('agpers').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;
   if(b.dataset.p==='ag-perm'){OSP=b.dataset.o;Y.fr=null;render();return pgVai('ag-perm',true)}
