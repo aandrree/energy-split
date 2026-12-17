@@ -426,7 +426,9 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 @media(max-width:820px){
   body[data-pg] #pgbar{display:flex}
   body:not([data-pg]) section.band[data-tab="altro"]:not(#profilo),body:not([data-pg]) section.band[data-tab="aggiungi"]:not(#aggh){display:none!important}
-  body[data-pg] #profilo,body[data-pg] #aggh{display:none!important}
+  body[data-pg] #profilo,body[data-pg] #aggh,body[data-pg] #bollette{display:none!important}
+  body:not([data-pg]) section.band[data-tab="bollette"]:not(#bollette){display:none!important}
+  body[data-pg] section.band[data-tab="bollette"]{border-top:0}
   body[data-pg="ag-gas"] #pdf .s-luce,body[data-pg="ag-luce"] #pdf .s-gas{display:none!important}
   .pgoff{display:none!important}
   body[data-pg] .pgh{display:none!important}
@@ -449,7 +451,9 @@ button.pgb svg{width:20px;height:20px}
 .pfc .gbtn{order:3;flex:1 0 100%;margin:2px 0 0}
 button.pfgo{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--sl)}
 button.pfgo svg{width:20px;height:20px}
-.pfh{margin:28px 0 12px}.agsub{margin:-6px 0 14px}#aggh .wrap>.pfh{margin-top:8px}#agpw .pfh{margin-top:34px}body.raccolta #agpw{display:none!important}
+.pfh{margin:28px 0 12px}.agsub{margin:-6px 0 14px}#aggh .wrap>.pfh{margin-top:8px}#spw .pfh{margin-top:30px}#spw .pfh:first-child{margin-top:18px}body.raccolta #spw{display:none!important}#spw .agex small{margin-left:4px}
+button.pfk.pchk.io{grid-column:1/-1;min-height:0;background:color-mix(in srgb,var(--y) 14%,var(--bg));border-color:color-mix(in srgb,var(--y) 70%,var(--line))}
+@media(min-width:821px){#spw .pfcase{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}#spw button.pfk.pchk.io{grid-column:auto}}
 .pfcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 button.pfk{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:128px;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font-weight:400;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 button.pfk.ap{border:2px solid var(--ink);padding:15px}
@@ -501,6 +505,13 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <h2 data-n="bolT">Spese</h2>
   <p class="sub" data-n="bolS">Le bollette di ogni mese, e come si dividono tra le due case.</p>
   <div class="shfil"><div class="ynav" id="ynav-sh"></div><div class="xyr shm" id="shmese"></div></div>
+  <div id="spw">
+  <h3 class="pfh">Le spese di ognuno</h3>
+  <p class="sub agsub">Tocca un nome per il resoconto dell'anno e per segnare chi ha pagato.</p>
+  <div class="pfcase" id="agpers"></div>
+  <div class="agex" id="agex"></div>
+  <h3 class="pfh">Bollette e spese</h3>
+  </div>
   <div id="cond"></div>
 </div></section>
 
@@ -511,12 +522,6 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <h3 class="pfh">Spese comuni</h3>
   <p class="sub agsub">Le vede e le divide tutta la casa. Per le bollette carica il PDF o scrivi i numeri a mano.</p>
   <div class="pfcase" id="agcase"></div>
-  <div id="agpw">
-  <h3 class="pfh">Persone</h3>
-  <p class="sub agsub">Quanto deve ognuno, mese per mese: tocca un nome per il resoconto.</p>
-  <div class="pfcase" id="agpers"></div>
-  <div class="agex" id="agex"></div>
-  </div>
   <div id="agpv">
   <h3 class="pfh">Spese private <span class="pill pvp">solo tu</span></h3>
   <p class="sub agsub" id="agpvs">Le vedi solo tu: non entrano nei conti della casa e non si condividono con nessuno.</p>
@@ -607,7 +612,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
 
 <section class="band" id="priv" data-pgx="ag-priv"><div class="wrap"><div id="pvbox"></div></div></section>
 
-<section class="band" id="pchi" data-pgx="ag-chi"><div class="wrap"><div id="pcbox"></div></div></section>
+<section class="band" id="pchi" data-pgx="sp-chi"><div class="wrap"><div id="pcbox"></div></div></section>
 
 <section class="band" id="permanenza" data-pgx="ag-perm"><div class="wrap">
   <h2 class="pgh" data-n="permT">Permanenza ospiti</h2>
@@ -1915,7 +1920,7 @@ $('pchi').addEventListener('click',async e=>{if(e.target.closest('[data-rp]'))re
     if(!confirm('Eliminare del tutto '+p.nome+'?\n\nSi cancella anche lo storico: i mesi già divisi si rifanno senza '+p.nome+'. Se ha solo lasciato la casa, usa «Ha lasciato la casa».'+(ha?'\n\nSi cancellano anche i giorni scritti ('+ha+(ha===1?' mese':' mesi')+').':'')+(M.length?'\n\nNon potrà più vedere la casa ('+M.join(', ')+').':'')))return;
     for(const m of M){const q=(SHL||[]).find(x=>String(x.emailAddress||'').toLowerCase()===m);if(q)try{await gdFetch(GDA+'/'+GH.fid+'/permissions/'+encodeURIComponent(q.id),{method:'DELETE'})}catch(_){}}
     const prev=prima();S.osp=S.osp.filter(x=>x!==p);if(p.id==='fra'){S.fra={};S.fraS={}}else{delete S.gio[p.id];delete S.gioS[p.id]}if(S.cfg.mail){delete S.cfg.mail[p.id];if(!Object.keys(S.cfg.mail).length)delete S.cfg.mail}
-    PCHI='';commit();if(PG==='ag-chi')history.back();toast('Tolto: '+p.nome+'.',()=>{Object.assign(S,clean(prev));commit()});if(M.length)shList()}});
+    PCHI='';commit();if(PG==='sp-chi')history.back();toast('Tolto: '+p.nome+'.',()=>{Object.assign(S,clean(prev));commit()});if(M.length)shList()}});
 $('pchi').addEventListener('submit',async e=>{if(e.target.id!=='pcesce')return;e.preventDefault();const p=S.osp.find(x=>x.id===PCHI);if(!p||GH.owner)return;const al=$('pc-al').value;
   if(!okM(al))return;if(p.dal&&al<p.dal)return toast('L\'ultimo mese viene prima di quando è arrivato.');const M=mailOf(p.id);
   for(const m of M){const q=(SHL||[]).find(x=>String(x.emailAddress||'').toLowerCase()===m);if(q)try{await gdFetch(GDA+'/'+GH.fid+'/permissions/'+encodeURIComponent(q.id),{method:'DELETE'})}catch(_){}}
@@ -2041,6 +2046,7 @@ const render=()=>{
   const shAll=shMonths(),ysh=yearNav('sh',shAll),cards=[],shY=shAll.filter(m=>m.slice(0,4)===ysh);
   if(self.MSH==null||self.MSH&&!shY.includes(self.MSH))self.MSH=shY.length?shY[shY.length-1]:null;
   $('shmese').innerHTML=shY.length>1?'<label for="sh-mese">Mese</label><select id="sh-mese"><option value="">Tutto l\'anno</option>'+shY.slice().reverse().map(m=>'<option value="'+m+'"'+(m===self.MSH?' selected':'')+'>'+esc(cap(MESI[+m.slice(5)-1]))+'</option>').join('')+'</select>':'';
+  spPers(ysh);
   const shMe=chiSono();
   for(const m of shAll.slice().reverse()){
     const I=info(m),me=esc(m);
@@ -3241,15 +3247,26 @@ function agRender(){if(!$('agcase'))return;const ult=o=>{const k=Object.keys(o).
   $('agcase').innerHTML=T.map(([k,i,t,x])=>tile('data-p="'+k+'"',i,t,x)).join('')
     +XR.map(v=>{const x=v.att||v.rep;return '<button type="button" class="pfk" data-p="ag-altre" data-v="'+esc(v.nome)+'"'+(v.att?' data-att="1"':'')+'>'+xIcSvg(xIcK(x))+'<b>'+esc(v.nome)+'</b><small>'+esc(v.att?xs(v.att):v.n>1?v.n+' spese · ultima '+lab(v.rep.dal):xs(x))+'</small></button>'}).join('')
     +tile('data-p="ag-altre" data-nx="1"','boll','Altre spese',nAl>0?'Una voce nuova, o le altre '+nAl:'Una voce nuova: internet, veicolo…')
-  // persone: i giorni di chi c'è solo a volte, chi vive in casa, una persona nuova
-  const coi=COI();
-  const ms0=rpMonths(),m0=ms0.length?rpDef(ms0):'',c0=m0?conto(m0):null,Q0=c0?quoteM(m0,c0):[],RS0=RESP(),io0=chiSono();
+}
+// riquadri delle persone in «Spese»: il periodo è quello del filtro (anno, o un mese); prima chi sta guardando
+function pcTot(u,ms){const rs=u.id===RESP()&&!OGN();let tot=0,dato=0,ric=0,n=0;
+  for(const m of ms){const c=conto(m);if(!c.v.length)continue;const q=quoteM(m,c).find(x=>x.id===u.id);if(!q)continue;n++;
+    if(rs){for(const x of paganti(m,c)){tot+=x.e;if(statoX(m,x,c).k==='ok')dato+=x.e}}
+    else if(q.e>0.005){tot+=q.e;if(statoX(m,q,c).k==='ok')dato+=q.e}else if(q.e<-0.005)ric+=-q.e}
+  return {rs,tot,dato,ric,n}}
+function spPers(ysh){if(!$('agpers'))return;self.SPY=ysh||null;
+  const coi=COI(),all=rpMonths(),ms=all.filter(m=>self.MSH?m===self.MSH:ysh?m.slice(0,4)===ysh:false),io0=chiSono(),E=x=>eu.format(x);
+  const P=self.MSH?cap(lab(self.MSH)):ysh?'Nel '+ysh:'';
   const cmx=curM(),via=u=>{const p=S.osp.find(x=>x.id===u.id);return !!(p&&p.al&&p.al<cmx)},EXU=chiL().filter(via);
-  $('agex').innerHTML=EXU.length?'<span>Non vivono più qui:</span>'+EXU.map(u=>{const p=S.osp.find(x=>x.id===u.id);return '<button type="button" class="g sm2" data-p="ag-chi" data-chi="'+esc(u.id)+'">'+esc(cap(u.nome))+' <small>fino a '+esc(lab(p.al))+'</small></button>'}).join(''):'';
-  $('agpers').innerHTML=chiL().filter(u=>!via(u)).map(u=>{const q=Q0.find(x=>x.id===u.id),cs=u.id==='al'||CX().some(h=>h.id===u.id),M=cap(lab(m0||curM()));
-      let t;if(!c0||!c0.v.length)t='Ancora niente da dividere';else if(u.id===RS0&&!OGN())t='Paga le bollette';else if(!q||Math.abs(q.e)<0.005)t=M+': niente da dare';else if(q.e<0)t=M+': riceve '+eu.format(-q.e);else{const st=statoX(m0,q,c0);t=M+': '+eu.format(q.e)+(st.k==='ok'?' · ✓ pagato':' · da pagare')}
-      return '<button type="button" class="pfk pchk" data-p="ag-chi" data-chi="'+esc(u.id)+'">'+(cs?ico('casa','k'):'<span class="pav" aria-hidden="true">'+esc(cap(u.nome).charAt(0))+'</span>')+'<b>'+esc(cap(u.nome))+(u.id===io0?' <span class="pill tu">tu</span>':'')+'</b><small>'+esc(t)+'</small></button>'}).join('')
-    +tile('data-p="imp-case" data-nuova="1"','piu','Nuova persona',coi?'Un coinquilino che arriva':'Chi arriva o viene a volte','nuova')}
+  $('agex').innerHTML=EXU.length?'<span>Non vivono più qui:</span>'+EXU.map(u=>{const p=S.osp.find(x=>x.id===u.id);return '<button type="button" class="g sm2" data-p="sp-chi" data-chi="'+esc(u.id)+'">'+esc(cap(u.nome))+' <small>fino a '+esc(lab(p.al))+'</small></button>'}).join(''):'';
+  const U=chiL().filter(u=>!via(u)).sort((a,b)=>(b.id===io0)-(a.id===io0));
+  $('agpers').innerHTML=U.map(u=>{const cs=u.id==='al'||CX().some(h=>h.id===u.id),T=pcTot(u,ms);let t;
+      if(!all.length)t='Ancora niente da dividere';else if(!T.n)t=P+': niente da dividere';
+      else if(T.rs)t=T.tot<0.005?P+': paga le bollette':Math.abs(T.tot-T.dato)<0.5?P+': ✓ ha ricevuto tutto ('+E(T.tot)+')':P+': '+E(T.tot-T.dato)+' da ricevere';
+      else if(T.tot<0.005)t=T.ric>0.005?P+': riceve '+E(T.ric):P+': niente da dare';
+      else t=P+': '+E(T.tot)+(Math.abs(T.tot-T.dato)<0.5?' · ✓ pagato':T.dato>0.005?' · '+E(T.tot-T.dato)+' da pagare':' · da pagare');
+      return '<button type="button" class="pfk pchk'+(u.id===io0?' io':'')+'" data-p="sp-chi" data-chi="'+esc(u.id)+'">'+(cs?ico('casa','k'):'<span class="pav" aria-hidden="true">'+esc(cap(u.nome).charAt(0))+'</span>')+'<b>'+esc(cap(u.nome))+(u.id===io0?' <span class="pill tu">tu</span>':'')+'</b><small>'+esc(t)+'</small></button>'}).join('')
+    +'<button type="button" class="pfk nuova" data-p="imp-case" data-nuova="1">'+ico('piu','k')+'<b>Nuova persona</b><small>'+esc(coi?'Un coinquilino che arriva':'Chi arriva o viene a volte')+'</small></button>'}
 const xVoce=v=>{XV=v;exRender();$('pgtit').textContent=v;xApri(null);$('x-nome').value=v;const r=S.ext.filter(x=>x.nome===v).pop();if(r)xIcSet(xIcK(r),!!r.ic);xT('Aggiungi a «'+v+'»');$('fxd').open=false};
 $('agcase').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=b.dataset.v;
   if(v!=null||b.dataset.nx){XV=v||'';exRender()}
@@ -3258,7 +3275,7 @@ $('agcase').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if
   else if(b.dataset.nx){xApri(null);document.activeElement.blur()}});
 const agPersClick=e=>{const b=e.target.closest('[data-p]');if(!b)return;
   if(b.dataset.p==='ag-perm'){OSP=b.dataset.o;Y.fr=null;render();return pgVai('ag-perm',true)}
-  if(b.dataset.p==='ag-chi'){PCHI=b.dataset.chi;PCY=null;self.PCESCE=0;self.PCMSG='';pcRender();pgVai('ag-chi',true);$('pgtit').textContent=cap(chiNome(PCHI));document.activeElement.blur();return scrollTo(0,0)}
+  if(b.dataset.p==='sp-chi'){PCHI=b.dataset.chi;PCY=self.SPY||null;self.PCESCE=0;self.PCMSG='';pcRender();pgVai('sp-chi',true);$('pgtit').textContent=cap(chiNome(PCHI));document.activeElement.blur();if(TEL.matches)scrollTo(0,0);else $('pchi').scrollIntoView({block:'start'});return}
   tabVai('altro');pgVai('imp-case',true);if(b.dataset.nuova)setTimeout(()=>$('c-pn').focus(),0)};
 $('agpers').addEventListener('click',agPersClick);$('agex').addEventListener('click',agPersClick);
 function pcRender(){const el=$('pcbox');if(!el)return;const u=chiL().find(x=>x.id===PCHI);$('pchi').classList.toggle('on',!!u);if(!u){el.innerHTML='';return}
@@ -3363,7 +3380,7 @@ $('profilo').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');
   if(k==='casa'){const id=b.dataset.c;if(!ghOn()||!isGD())return pgVai('acc',true);if(id&&id!==GH.fid){if(PFAP)return;PFAP=1;b.classList.add('wait');b.querySelector('small').textContent='Apro la casa…';caSay('');return caApri(id).finally(()=>{PFAP=0;const t=$('camsg').textContent;if(t)toast(t);pfRender()})}return pgVai('case',true)}});
 // telefono: una scheda alla volta, con la barra in basso (sul PC resta la pagina unica)
 const SEZ=[...document.querySelectorAll('body>section.band')],TEL=matchMedia('(max-width:820px)');
-const TDI={profilo:'altro',bollette:'bollette',aggh:'aggiungi',permanenza:'aggiungi',acqua:'aggiungi',altre:'aggiungi',pchi:'aggiungi',priv:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro',privacy:'altro'};
+const TDI={profilo:'altro',bollette:'bollette',aggh:'aggiungi',permanenza:'aggiungi',acqua:'aggiungi',altre:'aggiungi',pchi:'bollette',priv:'aggiungi',pdf:'aggiungi',grafici:'grafici',login:'altro',riferimento:'altro',impost:'altro',conto:'altro',privacy:'altro'};
 for(const x of SEZ)x.dataset.tab=TDI[x.id]||'mese';
 const TPRIMA={mese:SEZ[0],bollette:$('bollette'),aggiungi:$('aggh'),grafici:$('grafici'),altro:$('profilo')};
 let TAB='mese';const TSC={};
@@ -3376,18 +3393,18 @@ const tabDi=el=>el&&el.closest?el.closest('section.band[data-tab]')?.dataset.tab
 
 // pagine del profilo: sul telefono la scheda mostra il profilo; ogni voce apre la sua pagina, con ← e il tasto Indietro
 let PG='',PGNEXT=null;
-const PGT={'ag-priv':'Spese private','ag-chi':'Persona','ag-gas':'Gas','ag-luce':'Luce','ag-gl':'Gas e luce','ag-acqua':'Acqua','ag-altre':'Altre spese','imp-modo':'Cosa vuoi fare','imp-boll':'Bollette e spese','imp-div':'Come dividere','imp-case':'Case e persone','imp-paga':'Chi paga le bollette','imp-clima':'Città e clima','imp-sp':'Spostare consumi',imp:'Modifica configurazione',case:'Le tue case',privacy:'Privacy',acc:'Account e accesso',copia:'Copia dei dati',conto:'Come fa il conto',rif:'Bollette di riferimento'};
+const PGT={'ag-priv':'Spese private','sp-chi':'Persona','ag-gas':'Gas','ag-luce':'Luce','ag-gl':'Gas e luce','ag-acqua':'Acqua','ag-altre':'Altre spese','imp-modo':'Cosa vuoi fare','imp-boll':'Bollette e spese','imp-div':'Come dividere','imp-case':'Case e persone','imp-paga':'Chi paga le bollette','imp-clima':'Città e clima','imp-sp':'Spostare consumi',imp:'Modifica configurazione',case:'Le tue case',privacy:'Privacy',acc:'Account e accesso',copia:'Copia dei dati',conto:'Come fa il conto',rif:'Bollette di riferimento'};
 const pgDi=el=>el&&el.closest&&el.closest('[data-pgx]')?el.closest('[data-pgx]').dataset.pgx.split(' ')[0]:'';
 const pgVai=(p,push)=>{if(!TEL.matches)p='';if(p!=='ag-altre'&&XV){XV='';exRender()}const B=document.body,cambia=p!==PG;
-  const ag=p.startsWith('ag-');if(p)(ag?$('aggh'):$('profilo')).after($('pgbar'));
-  if(p&&push&&cambia)history.pushState({tab:ag?'aggiungi':'altro',pg:p},'');
+  const ag=p.startsWith('ag-'),sp=p.startsWith('sp-');if(p)(ag?$('aggh'):sp?$('bollette'):$('profilo')).after($('pgbar'));
+  if(p&&push&&cambia)history.pushState({tab:ag?'aggiungi':sp?'bollette':'altro',pg:p},'');
   PG=p;if(p)B.dataset.pg=p;else delete B.dataset.pg;
   for(const el of document.querySelectorAll('[data-pgx]'))el.classList.toggle('pgoff',!!p&&!el.dataset.pgx.split(' ').includes(p));
   for(const x of SEZ)if(x.dataset.tab==='altro'&&!x.dataset.pgx&&x.id!=='profilo')x.classList.toggle('pgoff',!!p&&!x.querySelector('[data-pgx~="'+p+'"]'));
   $('pgtit').textContent=p==='ag-perm'?'Giorni di '+xb(curG().nome):(COI()&&{'imp-div':'Da quando dividere','imp-case':'Persone'}[p])||PGT[p]||'';
   if(p.startsWith('imp')){$('aggiuntive').open=true;$('manuale').open=true}if(p==='conto')$('conto').querySelector('details').open=true;
-  if(cambia&&(TAB==='altro'||TAB==='aggiungi'))scrollTo(0,0)};
-const pgFor=el=>{const t=tabDi(el);if(!TEL.matches||(t!=='altro'&&t!=='aggiungi'))return;const x=el.closest&&el.closest('[data-pgx]');if(x&&PG&&x.dataset.pgx.split(' ').includes(PG))return;const p=pgDi(el);if(p!==PG)pgVai(p,!!p)};
+  if(cambia&&(TAB==='altro'||TAB==='aggiungi'||TAB==='bollette'))scrollTo(0,0)};
+const pgFor=el=>{const t=tabDi(el);if(!TEL.matches||(t!=='altro'&&t!=='aggiungi'&&t!=='bollette'))return;const x=el.closest&&el.closest('[data-pgx]');if(x&&PG&&x.dataset.pgx.split(' ').includes(PG))return;const p=pgDi(el);if(p!==PG)pgVai(p,!!p)};
 $('pgback').innerHTML=svgL;
 $('pgback').addEventListener('click',()=>{if(history.state&&history.state.pg)history.back();else pgVai('')});
 addEventListener('popstate',e=>{if(PGNEXT){const t=PGNEXT;PGNEXT=null;pgVai('');setTimeout(()=>$('tabbar').querySelector('[data-tab="'+t+'"]').click(),0);return}
