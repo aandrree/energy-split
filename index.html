@@ -154,7 +154,7 @@ body.no-gas .hero{grid-template-areas:"lc"!important}body.no-luce .hero{grid-tem
 .rpa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.rpc .rpl li{align-items:center}
 .rpc .tg{display:inline-block;margin-top:3px}
 button.sm2{min-height:34px;padding:4px 10px;font-size:13.5px}
-#fx select.sel{width:100%}.xopt{font-weight:400;color:var(--sl);font-size:.9em}
+#fx select.sel{width:100%}.mqw{display:inline-flex;align-items:center;gap:6px;color:var(--sl);font-size:14px}.mqw input.mq{width:5.2em}.xopt{font-weight:400;color:var(--sl);font-size:.9em}
 .xbx{margin:16px 0 0;padding:14px 14px 16px;border-radius:18px;background:color-mix(in srgb,var(--line) 26%,var(--bg))}.xbx .f{margin-top:12px}
 .xbh{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sl)}
 .xl{margin:14px 0 6px;font-weight:600;font-size:15px;padding:0}.xbx>.xl:first-of-type{margin-top:4px}
@@ -632,7 +632,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
       <fieldset class="xper" id="x-psw" hidden><legend class="xl">Quali persone</legend><div class="opz opr xchips" id="x-ps"></div></fieldset>
       <p class="xl" id="x-dvl">Come si divide</p>
       <div class="seg xseg" data-sel="x-dv" role="group" aria-labelledby="x-dvl"></div>
-      <select id="x-dv" class="sel" hidden><option value="" data-s="Per giorni">In base ai giorni in cui c'è ciascuno</option><option value="eq" data-s="In parti uguali">In parti uguali</option><option value="pc" data-s="A percentuale">A percentuale</option></select>
+      <select id="x-dv" class="sel" hidden><option value="" data-s="Per giorni">In base ai giorni in cui c'è ciascuno</option><option value="eq" data-s="In parti uguali">In parti uguali</option><option value="pc" data-s="Percentuale">A percentuale</option><option value="mq" data-s="Per m²">In base ai m² delle case e alle persone</option></select>
       <p class="sm xdvh" id="x-dvh"></p>
       <fieldset class="xper" id="x-pcw" hidden><legend class="xl">Percentuali</legend><div class="xpc" id="x-pc"></div><p class="sm" id="x-pcs" aria-live="polite"></p></fieldset>
       <div class="f"><div><label for="x-paga">Chi l'ha pagata</label><select id="x-paga" class="sel"></select></div></div>
@@ -804,12 +804,12 @@ button.pfk small{font-size:13px;color:var(--sl)}
     <div data-pgx="imp-case">
     <h3 class="noco" style="margin-top:24px">Case</h3>
     <div class="lst noco">
-      <div class="it"><input class="nm" id="c-casaA" autocomplete="off" placeholder="Appartamento 1" maxlength="40" aria-label="Nome della casa che c'era già"><span class="sub cr c-stx">c'era già: le bollette di prima sono sue</span></div>
-      <div class="it"><input class="nm" id="c-casaT" autocomplete="off" placeholder="Appartamento 2" maxlength="40" aria-label="Nome della casa che si aggiunge"><span class="sub cr c-stx">si aggiunge: si divide <span data-n="daI">da novembre 2026</span></span></div>
+      <div class="it"><input class="nm" id="c-casaA" autocomplete="off" placeholder="Appartamento 1" maxlength="40" aria-label="Nome della casa che c'era già"><label class="mqw"><input class="q mq" id="c-mqA" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" aria-label="m² della casa che c'era già"> m²</label><span class="sub cr c-stx">c'era già: le bollette di prima sono sue</span></div>
+      <div class="it"><input class="nm" id="c-casaT" autocomplete="off" placeholder="Appartamento 2" maxlength="40" aria-label="Nome della casa che si aggiunge"><label class="mqw"><input class="q mq" id="c-mqT" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" aria-label="m² della casa che si aggiunge"> m²</label><span class="sub cr c-stx">si aggiunge: si divide <span data-n="daI">da novembre 2026</span></span></div>
     </div>
     <div class="lst c-pcx noco" id="c-casex"></div>
     <div class="btns c-pcx noco" style="margin:4px 0 0"><button type="button" class="g" id="c-caseadd">Aggiungi un appartamento</button></div>
-    <p class="sub noco" style="margin-top:4px">Scrivi i nomi come li diresti in una frase, per esempio «Appartamento 1» o «la casa su».</p>
+    <p class="sub noco" style="margin-top:4px">Scrivi i nomi come li diresti in una frase, per esempio «Appartamento 1» o «la casa su». I m² servono per dividere la TARI tra le case.</p>
     <h3 class="noco" style="margin-top:18px;font-size:16px"><span data-n="chiA">Chi vive in Appartamento 1</span></h3>
     <div class="lst noco" id="c-persA"></div>
     <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive in Appartamento 2</span></h3>
@@ -1194,7 +1194,7 @@ const persClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d)=>Number.isIntege
 const pagClean=p=>{const o={};if(p&&typeof p==='object')for(const [k,v] of Object.entries(p))if(okM(k)&&v&&typeof v.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&Number.isFinite(+v.e)){o[k]={d:v.d,e:+v.e};if(v.v&&typeof v.v==='object'){const w={};for(const [i,x] of Object.entries(v.v))if(/^(gas|luce|acqua\|.+|ext\|[a-z0-9]{1,12})$/.test(i)&&x&&typeof x.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(+x.e))w[i]={d:x.d,e:+x.e};o[k].v=w}}return o};
 const mieClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d,mx)=>v!=null&&v!==''&&Number.isFinite(+v)&&+v>=0&&+v<=mx?+v:d;return {g:f(p.g,5,100),l:f(p.l,50,1000)}};
 // altre spese: {id, nome, euro, ogni:'una'|'mese', dal (mese), al (mese, solo ogni mese), chi:'T'|'tutti'}
-const extClean=a=>{const out=[],ids=new Set();if(!Array.isArray(a))return out;for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'',nome=nomeOk(x.nome),e=+x.euro;if(!id||ids.has(id)||!nome||!(Number.isFinite(e)&&e>0&&e<=1e6)||!okM(x.dal))continue;ids.add(id);const o={id,nome,euro:Math.round(e*100)/100,ogni:x.ogni==='mese'?'mese':'una',dal:x.dal,chi:x.chi==='tutti'?'tutti':'T'};if(x.chi==='sel'&&Array.isArray(x.ps)){const ps=[...new Set(x.ps.filter(i=>typeof i==='string'&&/^[a-z0-9]{1,12}$/.test(i)))].slice(0,20);if(ps.length){o.chi='sel';o.ps=ps}}if(typeof x.paga==='string'&&/^[a-z0-9]{1,12}$/.test(x.paga))o.paga=x.paga;if(typeof x.ic==='string'&&/^[a-z]{2,10}$/.test(x.ic))o.ic=x.ic;{const nt=nomeOk(x.nota);if(nt)o.nota=nt}if(o.ogni==='mese'&&okM(x.al)&&x.al>=x.dal){o.al=x.al;if(x.tot===true)o.tot=true}if(x.mod==='eq')o.mod='eq';else if(x.mod==='pc'&&x.pc&&typeof x.pc==='object'){const pc={};for(const [k,v] of Object.entries(x.pc))if(/^[a-z0-9]{1,12}$/.test(k)&&Number.isFinite(+v)&&+v>0&&+v<=100)pc[k]=Math.round(+v*100)/100;if(Object.keys(pc).length){o.mod='pc';o.pc=pc}}out.push(o);if(out.length>=30)break}return out};
+const extClean=a=>{const out=[],ids=new Set();if(!Array.isArray(a))return out;for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'',nome=nomeOk(x.nome),e=+x.euro;if(!id||ids.has(id)||!nome||!(Number.isFinite(e)&&e>0&&e<=1e6)||!okM(x.dal))continue;ids.add(id);const o={id,nome,euro:Math.round(e*100)/100,ogni:x.ogni==='mese'?'mese':'una',dal:x.dal,chi:x.chi==='tutti'?'tutti':'T'};if(x.chi==='sel'&&Array.isArray(x.ps)){const ps=[...new Set(x.ps.filter(i=>typeof i==='string'&&/^[a-z0-9]{1,12}$/.test(i)))].slice(0,20);if(ps.length){o.chi='sel';o.ps=ps}}if(typeof x.paga==='string'&&/^[a-z0-9]{1,12}$/.test(x.paga))o.paga=x.paga;if(typeof x.ic==='string'&&/^[a-z]{2,10}$/.test(x.ic))o.ic=x.ic;{const nt=nomeOk(x.nota);if(nt)o.nota=nt}if(o.ogni==='mese'&&okM(x.al)&&x.al>=x.dal){o.al=x.al;if(x.tot===true)o.tot=true}if(x.mod==='eq')o.mod='eq';else if(x.mod==='mq')o.mod='mq';else if(x.mod==='pc'&&x.pc&&typeof x.pc==='object'){const pc={};for(const [k,v] of Object.entries(x.pc))if(/^[a-z0-9]{1,12}$/.test(k)&&Number.isFinite(+v)&&+v>0&&+v<=100)pc[k]=Math.round(+v*100)/100;if(Object.keys(pc).length){o.mod='pc';o.pc=pc}}out.push(o);if(out.length>=30)break}return out};
 // bolletta di più mesi: ogni mese ne è una parte, con bp = {id della bolletta, i suoi mesi}
 const bpX=v=>{const b=v&&v.bp;if(!b||typeof b!=='object'||typeof b.id!=='string'||!/^[a-z0-9]{1,12}$/.test(b.id)||!Array.isArray(b.ms))return {};const ms=[...new Set(b.ms.filter(okM))].sort();return ms.length>=2&&ms.length<=12&&ms.includes(v.mese)?{bp:{id:b.id,ms}}:{}};
 const clean=o=>{
@@ -1218,9 +1218,10 @@ const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typ
   if(Array.isArray(c.stT)){const T=['gas','luce','acqua'].filter(k=>c.stT.includes(k));if(T.length<3)o.stT=T}if(c.modo==='raccolta')o.modo='raccolta';else if(c.modo==='coinq')o.modo='coinq';if(c.metodo==='perc')o.metodo='perc';if(Number.isFinite(+c.perc)&&+c.perc>=0&&+c.perc<=100&&c.perc!==''&&c.perc!=null)o.perc=Math.round(+c.perc*10)/10;
   for(const k of ['casaT','casaA'])if(typeof c[k]==='string'&&c[k].trim())o[k]=c[k].trim().replace(/\s+/g,' ').slice(0,40);for(const k of ['gas','luce','acqua'])if(c[k]===false)o[k]=false;if(!o.gas&&!o.luce)o.gas=true;
   const ci=c.citta;if(ci&&typeof ci==='object'&&typeof ci.n==='string'&&ci.n.trim()&&Number.isFinite(+ci.lat)&&Number.isFinite(+ci.lon)&&Math.abs(+ci.lat)<=90&&Math.abs(+ci.lon)<=180)o.citta={n:ci.n.trim().slice(0,60),lat:+ci.lat,lon:+ci.lon};
-  for(const k of ['nA','ioN'])if(Number.isInteger(+c[k])&&+c[k]>=1&&+c[k]<=20&&c[k]!==''&&c[k]!=null)o[k]=+c[k];for(const k of ['io','al'])if(c[k+'Tipo']==='giorni')o[k+'Tipo']='giorni';for(const k of ['ioDal','ioAl','alDal','alAl'])if(okM(c[k]))o[k]=c[k];for(const k of ['io','al'])if(o[k+'Dal']&&o[k+'Al']&&o[k+'Al']<o[k+'Dal'])o[k+'Al']='';if(Array.isArray(c.case)){const ids=new Set();for(const h of c.case){if(!h||typeof h!=='object'||!/^c[0-9a-z]{1,8}$/.test(h.id)||ids.has(h.id))continue;const nome=typeof h.nome==='string'&&h.nome.trim()?h.nome.trim().replace(/\s+/g,' ').slice(0,40):'';if(!nome)continue;const pc=Number.isFinite(+h.perc)&&+h.perc>=0&&+h.perc<=100?Math.round(+h.perc*10)/10:0;ids.add(h.id);o.case.push({id:h.id,nome,perc:pc});if(o.case.length>=6)break}const sx=o.case.reduce((a,h)=>a+h.perc,0);if(sx>100)for(const h of o.case)h.perc=0;else if(o.perc+sx>100)o.perc=Math.round((100-sx)*10)/10}if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);if(typeof c.io==='string'&&c.io.trim())o.io=c.io.trim().replace(/\s+/g,' ').slice(0,40);
+  for(const k of ['nA','ioN'])if(Number.isInteger(+c[k])&&+c[k]>=1&&+c[k]<=20&&c[k]!==''&&c[k]!=null)o[k]=+c[k];for(const k of ['io','al'])if(c[k+'Tipo']==='giorni')o[k+'Tipo']='giorni';for(const k of ['ioDal','ioAl','alDal','alAl'])if(okM(c[k]))o[k]=c[k];for(const k of ['io','al'])if(o[k+'Dal']&&o[k+'Al']&&o[k+'Al']<o[k+'Dal'])o[k+'Al']='';if(Array.isArray(c.case)){const ids=new Set();for(const h of c.case){if(!h||typeof h!=='object'||!/^c[0-9a-z]{1,8}$/.test(h.id)||ids.has(h.id))continue;const nome=typeof h.nome==='string'&&h.nome.trim()?h.nome.trim().replace(/\s+/g,' ').slice(0,40):'';if(!nome)continue;const pc=Number.isFinite(+h.perc)&&+h.perc>=0&&+h.perc<=100?Math.round(+h.perc*10)/10:0;ids.add(h.id);const hh={id:h.id,nome,perc:pc};if(Number.isInteger(+h.mq)&&+h.mq>=1&&+h.mq<=9999)hh.mq=+h.mq;o.case.push(hh);if(o.case.length>=6)break}const sx=o.case.reduce((a,h)=>a+h.perc,0);if(sx>100)for(const h of o.case)h.perc=0;else if(o.perc+sx>100)o.perc=Math.round((100-sx)*10)/10}if(typeof c.al==='string'&&c.al.trim())o.al=c.al.trim().replace(/\s+/g,' ').slice(0,40);if(typeof c.io==='string'&&c.io.trim())o.io=c.io.trim().replace(/\s+/g,' ').slice(0,40);
   // una volta sola: i vecchi nomi preimpostati delle case diventano Appartamento 1 e 2
   if(!(c.nv>=3)){if(o.casaA==='la casa su'||o.casaA==="l'appartamento 1")o.casaA='Appartamento 1';if(o.casaT==='la casa giù'||o.casaT==="l'appartamento 2")o.casaT='Appartamento 2'}
+  for(const k of ['mqA','mqT'])if(Number.isInteger(+c[k])&&+c[k]>=1&&+c[k]<=9999&&c[k]!==''&&c[k]!=null)o[k]=+c[k];
   if(c.guida)o.guida=1;if(c.risc==='ele')o.risc='ele';if(c.cond===false)o.cond=false;if(c.ext===false)o.ext=false;
   return o};
 // pagamenti delle altre persone: {mese:{id:{d,e}}}
@@ -1826,10 +1827,15 @@ const extE=x=>x.tot&&x.al?x.euro/nMesi(x.dal,x.al):x.euro;
 const xNm=x=>x.nota?x.nome+' · '+x.nota:x.nome;
 const extPer=x=>x.ogni!=='mese'?'una':!x.al?'sempre':x.tot?'diviso':'periodo';
 // pesi: chi c'è nel mese (chi è a giorni conta i suoi giorni). «sel»: solo le persone scelte; se nel mese nessuna di loro c'è, parti uguali
+// TARI per m²: tra le case in base ai m², poi in ogni casa tra chi c'è (giorni di presenza)
+const mqCase=()=>COI()?[]:[{h:'T',n:S.cfg.casaT,mq:S.cfg.mqT||0},{h:'al',n:S.cfg.casaA,mq:S.cfg.mqA||0},...CX().map(c=>({h:c.id,n:c.nome,mq:c.mq||0}))];
+const mqOk=()=>{const L=mqCase();return L.length>1&&L.every(c=>c.mq>0)};
 const extDiv=(x,m)=>{const E=extE(x),o={tu:0,alt:{},al:0,fra:0,casa:0};let W={};const add=w=>{for(const id in w)W[id]=(W[id]||0)+w[id]};
   if(x.chi==='sel'){const all={...presT(m)};if(!COI()){for(const h of CX())Object.assign(all,presH(m,h.id));if(alM().length)Object.assign(all,presH(m,'al'));else all.al=presA(m)}
     const ps=extPs(x);for(const id of ps)if(id in all)W[id]=all[id];if(!(somma(W)>0)){W={};for(const id of ps)W[id]=1}}
   else{add(presT(m));if(extTutti(x)){for(const h of CX())add(presH(m,h.id));if(alM().length)add(presH(m,'al'));else W.al=presA(m)}}
+  if(x.mod==='mq'&&!COI()&&mqOk()){W={};const L=mqCase(),tm=L.reduce((a,c)=>a+c.mq,0);
+    for(const c of L){const w=c.h==='T'?presT(m):presH(m,c.h),s=somma(w),f=c.mq/tm;if(s>0){for(const id in w)W[id]=(W[id]||0)+f*w[id]/s}else{const k=c.h==='T'?'tu':'al';W[k]=(W[k]||0)+f}}}
   // in parti uguali: chi c'è nel mese paga uguale (non conta i giorni né quante persone); a percentuale: le quote scelte
   if(x.mod==='eq'){for(const id in W)if(W[id]>0)W[id]=1}
   else if(x.mod==='pc'&&x.pc){const P={};for(const id in x.pc)if(id==='tu'||(id==='al'&&!COI())||S.osp.some(p=>p.id===id&&!(COI()&&p.casa)))P[id]=x.pc[id];if(somma(P)>0)W=P}
@@ -1844,7 +1850,7 @@ const extPaga=x=>{const p=x.paga,Rs=RESP();if(!p)return Rs;if(p==='ognuno')retur
 const extPs=x=>x.chi==='sel'?(x.ps||[]).filter(id=>id==='tu'||(id==='al'&&!COI())||S.osp.some(p=>p.id===id&&!(COI()&&p.casa))):[];
 const extChiTxt=x=>x.chi==='sel'?'tra '+elenco(extPs(x).map(pNome)):extTutti(x)?'tra tutte le case':'';
 const extPagaTxt=x=>{const Pg=extPaga(x);return Pg==='ognuno'?(RESP()==='ognuno'?'':'ognuno paga la sua parte'):x.paga&&Pg!==RESP()?'pagata da '+pNome(Pg):''};
-const extModTxt=x=>x.mod==='eq'?'in parti uguali':x.mod==='pc'&&x.pc?Object.entries(x.pc).map(([id,v])=>pNome(id)+' '+String(v).replace('.',',')+'%').join(', '):'';
+const extModTxt=x=>x.mod==='eq'?'in parti uguali':x.mod==='mq'?'per m² e persone':x.mod==='pc'&&x.pc?Object.entries(x.pc).map(([id,v])=>pNome(id)+' '+String(v).replace('.',',')+'%').join(', '):'';
 const extDet=x=>{const p=extPer(x);return [p==='una'?'solo questo mese':p==='sempre'?'ogni mese':p==='periodo'?'ogni mese fino a '+lab(x.al):'parte di '+eu.format(x.euro)+' su '+nMesi(x.dal,x.al)+' mesi',
   extTutti(x)?eu.format(extE(x))+' tra tutte le case':extChiTxt(x),extModTxt(x),extPagaTxt(x)].filter(Boolean).join(' · ')};
 // i mesi in cui c'è una spesa: quelle che si ripetono compaiono fino a questo mese (o al mese in cui finiscono), non nei mesi futuri
@@ -2078,6 +2084,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   for(const r of document.querySelectorAll('[name="c-modo"]'))r.checked=r.value===c.modo;
   for(const k of ['gas','luce','acqua'])$('c-'+k).checked=c[k];
   for(const k of ['casaT','casaA'])if(document.activeElement!==$('c-'+k))$('c-'+k).value=c[k];
+  for(const k of ['mqT','mqA'])if(document.activeElement!==$('c-'+k))$('c-'+k).value=c[k]||'';
   for(const r of document.querySelectorAll('[name="c-met"]'))r.checked=r.value===c.metodo;
   {const TN={gas:'Gas',luce:'Luce',acqua:'Acqua'},L=[];for(const t of ['gas','luce','acqua']){$('c-st-'+t).checked=stSel(t);if(!stSel(t))continue;
     if(t==='acqua'){const n=Object.keys(aqRef()).length;L.push(n===12?['ok','Acqua: tutti i 12 mesi coperti, la stima funziona.']:['no','Acqua: '+(n?'coperti '+n+' mesi su 12':'nessuna bolletta di prima con i m³')+', per ora si divide per persone.'])}
@@ -2088,7 +2095,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   B.classList.toggle('perc',PERC());B.classList.toggle('coinq',COI());$('c-percw').style.display=PERC()&&!COI()?'':'none';
   if(document.activeElement!==$('c-perc')&&document.activeElement!==$('c-percA')){$('c-perc').value=fmt(c.perc);$('c-percA').value=fmt(Math.round((100-c.perc-SX())*10)/10)}
   if(!$('c-percw').contains(document.activeElement)){$('c-percw').querySelectorAll('.pcx').forEach(e=>e.remove());for(const h of c.case)$('c-percw').insertAdjacentHTML('beforeend',`<div class="pcx c-pcx"><label for="c-pc-${esc(h.id)}">Parte ${esc(xp('di',h.nome))} (%)</label><input id="c-pc-${esc(h.id)}" data-h="${esc(h.id)}" inputmode="decimal" autocomplete="off" value="${esc(fmt(h.perc))}"></div>`)}
-  if(!$('c-casex').contains(document.activeElement))$('c-casex').innerHTML=c.case.map(h=>`<div class="it" data-h="${esc(h.id)}"><input class="nm" data-k="nome" value="${esc(h.nome)}" maxlength="40" aria-label="Nome dell'appartamento"><button type="button" class="g x" data-k="xh" aria-label="Togli ${esc(h.nome)}">Togli</button></div>`).join('');
+  if(!$('c-casex').contains(document.activeElement))$('c-casex').innerHTML=c.case.map(h=>`<div class="it" data-h="${esc(h.id)}"><input class="nm" data-k="nome" value="${esc(h.nome)}" maxlength="40" aria-label="Nome dell'appartamento"><label class="mqw"><input class="q mq" data-k="mq" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" value="${h.mq||''}" aria-label="m² di ${esc(h.nome)}"> m²</label><button type="button" class="g x" data-k="xh" aria-label="Togli ${esc(h.nome)}">Togli</button></div>`).join('');
   if(!$('c-persx').contains(document.activeElement))$('c-persx').innerHTML=persX();if(document.activeElement!==$('c-ini'))$('c-ini').value=S.inizio;
   $('r-mese').min=S.inizio;
   B.classList.toggle('no-osp',!ospiti().length);
@@ -2504,6 +2511,10 @@ for(const k of ['gas','luce','acqua'])$('c-'+k).addEventListener('change',()=>{c
   if(!v&&k!=='acqua'&&!S.cfg[k==='gas'?'luce':'gas']){$('c-'+k).checked=true;$('csmsg').textContent='Tieni almeno il gas o la luce.';return}
   S.cfg[k]=v;commit();$('csmsg').textContent=cap(k)+(v?': attivo.':': nascosto. Le bollette già salvate restano.')});
 $('c-ext').addEventListener('change',()=>{const v=$('c-ext').checked;if(v)delete S.cfg.ext;else S.cfg.ext=false;commit();$('csmsg').textContent=v?'Altre spese: attive.':'Altre spese: nascoste. Quelle già salvate restano nel conto.'});
+for(const k of ['mqT','mqA'])$('c-'+k).addEventListener('change',()=>{const v=Math.round(num($('c-'+k).value)),h=k==='mqT'?S.cfg.casaT:S.cfg.casaA;
+  if($('c-'+k).value.trim()===''){delete S.cfg[k];commit();return $('cnmsg').textContent='Tolti i m² '+xp('di',h)+'.'}
+  if(!(v>=1&&v<=9999)){$('c-'+k).value=S.cfg[k]||'';return $('cnmsg').textContent='Scrivi i m² con un numero da 1 a 9999.'}
+  S.cfg[k]=v;commit();$('cnmsg').textContent='Salvato: '+cap(h)+' '+v+' m².'});
 for(const k of ['casaT','casaA'])$('c-'+k).addEventListener('change',()=>{const v=$('c-'+k).value.trim().replace(/\s+/g,' ').slice(0,40);
   S.cfg[k]=v||CFG0[k];$('c-'+k).value=S.cfg[k];commit();$('cnmsg').textContent='Salvato: «'+S.cfg[k]+'».'});
 // appartamenti in più (solo con la percentuale fissa)
@@ -2511,6 +2522,7 @@ $('c-caseadd').addEventListener('click',()=>{if(S.cfg.case.length>=6)return $('c
   let id;do{id='c'+Math.random().toString(36).slice(2,7)}while(S.cfg.case.some(h=>h.id===id));const nome='Appartamento '+(S.cfg.case.length+3);
   const pari=percEPari();rifai(()=>{S.cfg.case.push({id,nome,perc:0});if(pari)percPari()},'Aggiunto: '+nome+'.');$('cnmsg').textContent=pari?'Aggiunto '+nome+': ora ogni appartamento paga il '+fmt(S.cfg.perc)+'%'+(100%percN()?' circa':'')+'. Puoi cambiarlo qui sopra; chi ci vive lo scrivi qui sotto.':'Aggiunto '+nome+': scrivi la sua percentuale qui sopra e chi ci vive qui sotto.'});
 $('c-casex').addEventListener('change',e=>{const it=e.target.closest('[data-h]');if(!it)return;const h=S.cfg.case.find(x=>x.id===it.dataset.h);if(!h)return;
+  if(e.target.dataset.k==='mq'){const t=e.target.value.trim(),v=Math.round(num(t));if(t===''){delete h.mq;commit();return}if(!(v>=1&&v<=9999)){e.target.value=h.mq||'';return $('cnmsg').textContent='Scrivi i m² con un numero da 1 a 9999.'}h.mq=v;commit();return $('cnmsg').textContent='Salvato: '+cap(h.nome)+' '+v+' m².'}
   const n=e.target.value.trim().replace(/\s+/g,' ').slice(0,40);if(!n){applicaCfg();return}h.nome=n;commit();$('cnmsg').textContent='Salvato: «'+n+'».'});
 $('c-casex').addEventListener('click',e=>{const b=e.target.closest('[data-k="xh"]'),it=e.target.closest('[data-h]');if(!b||!it)return;if(GH.owner)return $('cnmsg').textContent='Solo chi ha creato la casa può togliere un appartamento.';const h=S.cfg.case.find(x=>x.id===it.dataset.h);if(!h)return;
   const L=pplH(h.id);const pari=percEPari();if(!confirm('Togliere '+h.nome+'?'+(L.length?' Si tolgono anche le persone che ci vivono: '+elenco(L.map(p=>p.nome))+'.':'')+(pari?' Gli altri si dividono di nuovo in parti uguali.':' La sua percentuale torna '+xp('a',S.cfg.casaA)+'.')))return;
@@ -3334,7 +3346,7 @@ const exRender=()=>{$('altre').classList.toggle('xv',!!XV);$('fx').classList.tog
 const xPeople=()=>[{id:'tu',nome:ME()},...S.osp.filter(p=>!p.casa||(!COI()&&CX().some(h=>h.id===p.casa))).map(p=>({id:p.id,nome:p.nome})),...(COI()?[]:[{id:'al',nome:nn('al')},...alM().map(p=>({id:p.id,nome:p.nome}))])];
 const xOpts=()=>{const ch=$('x-chi');ch.options[0].textContent=COI()?'Tutti in casa':'Solo '+hT();ch.options[0].dataset.s=COI()?'Tutti in casa':'La mia casa';ch.options[2].dataset.s='Scegli chi';ch.options[1].hidden=ch.options[1].disabled=COI();if(COI()&&ch.value==='tutti')ch.value='T';
   const pg=$('x-paga'),v=pg.value;pg.innerHTML=`<option value="">${esc(OGN()?'Nessuno in particolare':'Chi paga le bollette ('+cap(respN())+')')}</option>`+xPeople().filter(p=>OGN()||p.id!==RESP()).map(p=>`<option value="${esc(p.id)}">${esc(cap(p.nome))}</option>`).join('')+(OGN()?'':'<option value="ognuno">Ognuno paga la sua parte</option>');pg.value=[...pg.options].some(o=>o.value===v)?v:'';
-  const on=new Set([...$('x-ps').querySelectorAll('input:checked')].map(i=>i.value));$('x-ps').innerHTML=xPeople().map(p=>`<label><input type="checkbox" value="${esc(p.id)}"${on.has(p.id)?' checked':''}> <span>${esc(cap(p.nome))}</span></label>`).join('');$('x-psw').hidden=ch.value!=='sel';if($('x-dv'))xPc();xSegSync()};
+  const on=new Set([...$('x-ps').querySelectorAll('input:checked')].map(i=>i.value));$('x-ps').innerHTML=xPeople().map(p=>`<label><input type="checkbox" value="${esc(p.id)}"${on.has(p.id)?' checked':''}> <span>${esc(cap(p.nome))}</span></label>`).join('');$('x-psw').hidden=ch.value!=='sel';{const mo=$('x-dv').querySelector('[value="mq"]'),on=ch.value==='tutti'&&!COI();mo.hidden=mo.disabled=!on;if(!on&&$('x-dv').value==='mq')$('x-dv').value=''}if($('x-dv'))xPc();xSegSync()};
 $('x-chi').addEventListener('change',xOpts);
 // a percentuale: una casella per ogni persona che divide (chi vive in casa, tutte le case o quelle scelte)
 const xPcIds=()=>{const v=$('x-chi').value;if(v==='sel')return [...$('x-ps').querySelectorAll('input:checked')].map(i=>i.value);const all=xPeople();if(v==='tutti'&&!COI())return all.filter(p=>!exP(S.osp.find(q=>q.id===p.id))).map(p=>p.id);return ['tu',...S.osp.filter(p=>!p.casa&&!exP(p)).map(p=>p.id)]};
@@ -3368,7 +3380,8 @@ const xOgni0=()=>{$('x-daw').hidden=!xDa();$('x-dalw').hidden=xDa();const q=$('x
 const xOgni=()=>{xOgni0();const ct=S.ext.find(y=>y.id===$('fx').dataset.cont),d=$('x-dal').value;if(ct&&ct.ogni==='mese'&&!ct.tot&&okM(d)&&ct.dal<d&&(!ct.al||ct.al>=d))$('x-hint').textContent+=' '+(ct.nota?'«'+ct.nota+'»':'La spesa di prima')+' finisce a '+lab(prevM(d))+'.';$('x-hint').hidden=!$('x-hint').textContent};
 $('x-q').addEventListener('change',xOgni);
 // pulsanti al posto dei menu: ogni gruppo .xseg comanda il suo select nascosto (che resta quello che si salva)
-const XDVH={'':'Chi c\'è più giorni nel mese paga di più.',eq:'Ognuno paga la stessa parte, anche se c\'è pochi giorni.',pc:'Scegli tu quanto paga ciascuno.'};
+const XDVH={'':'Chi c\'è più giorni nel mese paga di più.',eq:'Ognuno paga la stessa parte, anche se c\'è pochi giorni.',pc:'Scegli tu quanto paga ciascuno.',
+  get mq(){return mqOk()?'Tra le case in base ai m² ('+mqCase().map(c=>cap(c.n)+': '+c.mq+' m²').join(', ')+'), poi in ogni casa per i giorni in cui c\'è ciascuno.':'Mancano i m² delle case: scrivili in Impostazioni › Case.'}};
 const xSegSync=()=>{for(const g of $('fx').querySelectorAll('.xseg')){const sl=$(g.dataset.sel),O=[...sl.options].filter(o=>!o.hidden),sig=O.map(o=>o.value+'='+(o.dataset.s||o.textContent)).join('|');
     if(g.dataset.sig!==sig){g.dataset.sig=sig;g.innerHTML=O.map(o=>'<button type="button" data-v="'+esc(o.value)+'">'+esc(o.dataset.s||o.textContent)+'</button>').join('')}
     for(const b of g.children)b.setAttribute('aria-pressed',String(b.dataset.v===sl.value))}
@@ -3388,7 +3401,9 @@ const xVuoto=()=>{for(const id of ['x-nome','x-nota','x-eur','x-dal','x-al'])$(i
 // spese pronte: compilano nome e durata; il mese è quello di oggi (o quello scelto in Home)
 const XPRE={spesa:['Spesa comune','una'],internet:['Internet','sempre'],affitto:['Affitto','sempre'],tari:['TARI','diviso'],condominio:['Condominio','una']};
 const xApri=(m,pre)=>{xVuoto();xsay('');const c=curM(),M=m&&m>=S.inizio?m:c>=S.inizio?c:S.inizio;$('x-dal').value=M;
-  if(pre){const [n,p]=XPRE[pre];$('x-nome').value=n;xIcSet(xIcSug(n));xSetPer(p);if(p==='diviso'){let a=M;for(let i=0;i<11;i++)a=nextM(a);$('x-al').value=a}}
+  if(pre){const [n,p]=XPRE[pre];$('x-nome').value=n;xIcSet(xIcSug(n));xSetPer(p);if(p==='diviso'){let a=M;for(let i=0;i<11;i++)a=nextM(a);$('x-al').value=a}
+    // TARI: con più case si divide per m² tra le case e per persone dentro ogni casa; con una casa sola per persone
+    if(pre==='tari'&&!COI()){$('x-chi').value='tutti';xOpts();$('x-dv').value='mq'}}
   xOgni();$('fxd').open=true;(pre?$('x-eur'):$('x-nome')).focus()};
 for(const b of $('xpre').querySelectorAll('[data-pre]'))b.insertAdjacentHTML('afterbegin',xIcSvg(xIcSug(XPRE[b.dataset.pre][0])));
 $('xpre').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(b)xApri(null,b.dataset.pre)});
@@ -3410,12 +3425,12 @@ $('fx').addEventListener('submit',e=>{e.preventDefault();
   if(p==='diviso'&&nMesi(dal,al)<2)return xsay('Per dividere l\'importo servono almeno due mesi: se è un mese solo scegli «Una volta».');
   if(!(eur>0))return xsay('Scrivi l\'importo in euro.');
   if(chi==='sel'&&!ps.length)return xsay('Scegli chi divide la spesa.');
-  const dv=$('x-dv').value,pc={};if(dv==='pc'){let t=0;for(const i of $('x-pc').querySelectorAll('input')){const v=num(i.value);if(i.value.trim()&&!(v>=0))return xsay('Scrivi le percentuali con i numeri.');if(v>0){pc[i.dataset.pc]=Math.round(v*100)/100;t+=v}}if(!Object.keys(pc).length)return xsay('Scrivi le percentuali.');if(Math.abs(t-100)>=0.05)return xsay('Le percentuali devono fare 100%: ora fanno '+String(Math.round(t*100)/100).replace('.',',')+'%.')}
+  const dv=$('x-dv').value,pc={};if(dv==='mq'&&!mqOk())return xsay('Per dividere in base ai m² scrivi i m² di ogni casa in Impostazioni › Case.');if(dv==='pc'){let t=0;for(const i of $('x-pc').querySelectorAll('input')){const v=num(i.value);if(i.value.trim()&&!(v>=0))return xsay('Scrivi le percentuali con i numeri.');if(v>0){pc[i.dataset.pc]=Math.round(v*100)/100;t+=v}}if(!Object.keys(pc).length)return xsay('Scrivi le percentuali.');if(Math.abs(t-100)>=0.05)return xsay('Le percentuali devono fare 100%: ora fanno '+String(Math.round(t*100)/100).replace('.',',')+'%.')}
   if(p==='una'?dal<S.inizio:al&&al<S.inizio)return xsay('Si divide da '+lab(S.inizio)+': scegli un mese da lì in poi.');
   const k=$('fx').dataset.k,old=k?S.ext.find(x=>x.id===k):null;
   if((!old||DA)&&S.ext.length>=30)return xsay('Ci sono già 30 spese: togline una prima.');
   let id=old&&!DA?old.id:'';if(!id){do{id='x'+Math.random().toString(36).slice(2,8)}while(S.ext.some(x=>x.id===id))}
-  const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi,ic:$('fx').dataset.ic&&XIC[$('fx').dataset.ic]?$('fx').dataset.ic:xIcSug(nome)};if(al)x.al=al;{const nt=nomeOk($('x-nota').value);if(nt)x.nota=nt}if(p==='diviso')x.tot=true;if(chi==='sel')x.ps=ps;if(paga)x.paga=paga;if(dv==='eq')x.mod='eq';else if(dv==='pc'){x.mod='pc';x.pc=pc}
+  const x={id,nome,euro:Math.round(eur*100)/100,ogni,dal,chi,ic:$('fx').dataset.ic&&XIC[$('fx').dataset.ic]?$('fx').dataset.ic:xIcSug(nome)};if(al)x.al=al;{const nt=nomeOk($('x-nota').value);if(nt)x.nota=nt}if(p==='diviso')x.tot=true;if(chi==='sel')x.ps=ps;if(paga)x.paga=paga;if(dv==='eq')x.mod='eq';else if(dv==='mq')x.mod='mq';else if(dv==='pc'){x.mod='pc';x.pc=pc}
   {const ct=S.ext.find(y=>y.id===$('fx').dataset.cont);if(ct&&!old&&ct.ogni==='mese'&&!ct.tot&&ct.dal<dal&&(!ct.al||ct.al>=dal))ct.al=prevM(dal)}
   if(old&&DA){old.al=prevM(DA);delete old.tot;S.ext.push(x)}else if(old)S.ext[S.ext.indexOf(old)]=x;else S.ext.push(x);
   const c=curM(),m=extAtt(x,c)?c:ogni==='mese'&&dal<S.inizio?S.inizio:dal;RP=m;
