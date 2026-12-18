@@ -129,7 +129,7 @@ body.coinq .noco,body.coinq #riferimento{display:none!important}body:not(.perc) 
 body.no-ext #altre,body.no-ext .menu a[href="#altre"]{display:none!important}
 body.raccolta .split,body.raccolta #riep,body.raccolta #permanenza,body.raccolta #conto,body.raccolta #altre{display:none!important}
 body.no-gas .s-gas,body.no-luce .s-luce,body.no-acqua .s-acqua,body.no-acqua #acqua,body.no-gas .sv-g,body.no-luce .sv-l{display:none!important}
-body.no-gas #actl [data-a="t"][data-v="gas"],body.no-luce #actl [data-a="t"][data-v="luce"],body.no-acqua #actl [data-a="t"][data-v="acqua"]{display:none!important}
+
 body.no-gas .chg,body.no-luce .chl,body.no-gas .stab,body.no-luce .stab{display:none!important}
 body.no-gas .hero,body.no-luce .hero{grid-template-columns:minmax(0,1fr)!important}
 body.no-gas .hero{grid-template-areas:"lc"!important}body.no-luce .hero{grid-template-areas:"gc"!important}
@@ -165,7 +165,7 @@ button.sm2{min-height:34px;padding:4px 10px;font-size:13.5px}
 .xdvh{margin:6px 2px 0;color:var(--sl)}.xdvh:empty{display:none}
 #x-ps{display:flex;flex-wrap:wrap;gap:8px}#x-ps label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 14px 7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}#x-ps label:has(input:checked){background:color-mix(in srgb,var(--y) 45%,var(--bg));border-color:color-mix(in srgb,var(--y) 80%,var(--line))}
 #fx>.btns{margin-top:18px!important}#fx>.btns button[type=submit]{min-width:200px;justify-content:center;text-align:center}
-@media(max-width:820px){#altre:not(.xv)>.wrap>p.sub{display:none}#altre:not(.xv) #fxd>summary{list-style:none;pointer-events:none}#altre:not(.xv) #fxd>summary::before{content:none}#altre .conto.agg{border-top:0;padding-top:4px;margin-top:4px}#fx>.btns button[type=submit]{flex:1 1 100%}}#xstat:not(:empty){margin-top:32px}#xstat .mt tr.me th,#xstat .mt tr.me td{font-weight:700}.xpre{display:none!important;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px}.xpre span{color:var(--sl);font-size:14px;margin-right:2px}.xper{border:0;padding:0;margin:14px 0 10px}.xdur{margin:10px 0 4px}.xper legend{font-weight:700;padding:0;margin-bottom:4px}#exlist .rpl{margin-top:0}#exlist .rpl li{flex-wrap:wrap;align-items:center}#exlist .rpl li>span:first-child{flex:1 1 200px;min-width:0}#exlist .rpa{flex-wrap:nowrap;flex:none;margin-left:auto}
+@media(max-width:820px){#altre:not(.xv)>.wrap>p.sub{display:none}#altre:not(.xv) #fxd>summary{list-style:none;pointer-events:none}#altre:not(.xv) #fxd>summary::before{content:none}#altre .conto.agg{border-top:0;padding-top:4px;margin-top:4px}#fx>.btns button[type=submit]{flex:1 1 100%}}#xstat .mt tr.me th,#xstat .mt tr.me td{font-weight:700}.xpre{display:none!important;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px}.xpre span{color:var(--sl);font-size:14px;margin-right:2px}.xper{border:0;padding:0;margin:14px 0 10px}.xdur{margin:10px 0 4px}.xper legend{font-weight:700;padding:0;margin-bottom:4px}#exlist .rpl{margin-top:0}#exlist .rpl li{flex-wrap:wrap;align-items:center}#exlist .rpl li>span:first-child{flex:1 1 200px;min-width:0}#exlist .rpa{flex-wrap:nowrap;flex:none;margin-left:auto}
 #exlist .rpl li>span:first-of-type{flex:1 1 180px;min-width:0}
 #x-alw.off{opacity:.45}
 #altre.xv .xpre,#altre.xv #fxd>summary,#altre.xv>.wrap>p.sub,#fx.xv #x-nomew{display:none!important}
@@ -337,7 +337,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .tip .r span{color:var(--sl)}
 .tip .lk{width:14px;height:2px}
 .atab{margin-top:12px}
-.rec{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.rec{margin:0}.rec:empty{display:none}.pft.sth{margin-bottom:0}.atc{display:flex;gap:8px;overflow-x:auto;margin:14px 0 0;padding:2px 0 4px;scrollbar-width:none}.atc::-webkit-scrollbar{display:none}.atc button{flex:0 0 auto;gap:7px;min-height:46px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15.5px}.atc button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.atc button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#101418}.axc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.axc:empty{display:none}.axc button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}.axc button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--y) 35%,var(--bg))}.rhero{margin:14px 0 0;padding:16px 18px;border-radius:20px;background:color-mix(in srgb,var(--y) 18%,var(--bg));border:1px solid color-mix(in srgb,var(--y) 65%,var(--line))}.rhk{font-size:14px;font-weight:700;color:var(--sl)}.rhv{font-size:38px;font-weight:800;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}.rhv small{font-size:.48em;color:var(--sl);font-weight:700;margin-left:2px}.rhw{font-size:15px;margin-top:2px}.rhc{display:inline-flex;margin:10px 0 0;padding:4px 11px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bg)}.rhc.giu{color:light-dark(#166534,#86efac)}.rhc.su{color:light-dark(#9a3412,#fdba74)}.rec .sub{margin:10px 2px 0}.acard{margin-top:16px;padding:16px 16px 8px;border:1px solid var(--line);border-radius:20px}.acard>.sub:first-child{margin-top:0}#actl .aseg{margin:0}#actl .aseg[hidden]{display:none}#xstat:not(:empty){margin-top:28px}.xsh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}.xsh h3{margin:0;font-size:20px}.xsh .seg{width:auto;margin:0}.xsl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.xsl button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:7px;padding:12px 14px;min-height:0;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font-weight:600}.xsl button svg{width:22px;height:22px;color:var(--sl);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin:0}.xsl .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xsl b{font-variant-numeric:tabular-nums}.xsl .xb{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.xsl .xb i{display:block;height:100%;border-radius:3px;background:var(--ink);opacity:.75}.xst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.xst div{background:var(--soft);border-radius:14px;padding:12px 14px}.xst small{display:block;color:var(--sl);font-weight:700;font-size:13.5px}.xst b{font-size:21px;font-variant-numeric:tabular-nums}@media(max-width:600px){#actl.afil{grid-template-columns:minmax(0,1fr);gap:8px}.atc{margin-inline:-14px;padding-inline:14px}.acard{padding:14px 10px 6px;margin-inline:-6px}.rhv{font-size:34px}}
 .rec h3{font-size:20px;margin:0 0 4px}
 .rtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 0}
 .rt{background:var(--soft);border-radius:14px;padding:14px 16px}
@@ -668,18 +668,21 @@ button.pfk small{font-size:13px;color:var(--sl)}
 </div></section>
 
 <section class="band" id="grafici"><div class="wrap">
-  <h2>Andamento</h2>
+  <h2 class="pft sth">Statistiche</h2>
+  <div class="atc" id="atc" role="group" aria-label="Cosa vedere"></div>
+  <div class="axc" id="axc" role="group" aria-label="Quale spesa"></div>
+  <div class="rec" id="rec"></div>
+  <div class="acard">
   <p class="sub" id="asub"></p>
   <div class="actl afil" id="actl">
-    <label class="af"><span>Cosa</span><select id="at"></select></label>
-    <label class="af" id="akind"><span>Mostra</span><select id="ak"></select></label>
-    <label class="af" id="aview"><span>Vista</span><select id="av"><option value="mesi">Mese per mese</option><option value="anni">Anni a confronto</option><option value="anno">Anno per anno</option></select></label>
+    <div class="seg aseg" id="aks" role="group" aria-label="Cosa mostrare"></div>
+    <div class="seg aseg" id="avs" role="group" aria-label="Come vederlo"></div>
     <div class="arng" role="group" aria-label="Periodo" id="arng"><label>Dal <select id="ada"></select></label><label>al <select id="aal"></select></label></div>
   </div>
   <div class="aleg" id="aleg"></div>
   <div class="ach" id="ach"></div>
   <details class="atab"><summary>Vedi i numeri in tabella</summary><div class="scroll" id="atab"></div></details>
-  <div class="rec" id="rec"></div>
+  </div>
   <div id="xstat"></div>
 </div></section>
 
@@ -1593,19 +1596,28 @@ const tempStriscia=(host,W,M)=>{const v=M.map(m=>tm(m)??null),ok=v.filter(x=>x!=
   for(const p of segs){if(p.length>1)svg.append(sv('path',{class:'ln',d:'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'),style:'stroke:var(--c8)'}));else svg.append(sv('circle',{class:'dt',cx:p[0][0],cy:p[0][1],r:3,style:'fill:var(--c8)'}))}
   box.append(svg);host.append(box)};
 
+const isTar=n=>/\btari\b|rifiut/i.test(n);
+const xFil=xs=>xs==='#tari'?x=>isTar(x.nome):xs==='#altre'?x=>!isTar(x.nome):xs?x=>x.nome===xs:()=>true;
+const xDelT=xs=>xs==='#tari'?'per la TARI':xs==='#altre'||!xs?'per le altre spese':'per «'+xs+'»';
+// pulsanti in alto: Gas, Luce, Acqua, TARI, Altre spese (e sotto, per le altre spese, quale); poi Consumo/Spesa/Prezzo e la vista
+const aBtns=()=>{const c=S.cfg,xOk=EXT()&&!RAC(),XA=xOk?[...new Set(S.ext.filter(x=>!isTar(x.nome)).map(x=>x.nome))].sort((a,b)=>a.localeCompare(b,'it')):[],hasT=xOk&&S.ext.some(x=>isTar(x.nome));
+  if(A.t==='ext'){if(A.x===''||(A.x!=='#tari'&&A.x!=='#altre'&&!XA.includes(A.x)))A.x=XA.length?'#altre':'#tari';if(A.x==='#tari'&&!hasT)A.x=XA.length?'#altre':'';if(!A.x)A.t=c.gas?'gas':c.luce?'luce':'acqua'}
+  if((A.t==='gas'&&!c.gas)||(A.t==='luce'&&!c.luce)||(A.t==='acqua'&&!c.acqua))A.t=c.gas?'gas':c.luce?'luce':c.acqua?'acqua':XA.length||hasT?'ext':'gas';
+  if(A.t==='ext'&&!A.x)A.x=XA.length?'#altre':'#tari';
+  const pr=on=>' aria-pressed="'+on+'"',X=A.t==='ext',alt=X&&A.x!=='#tari';
+  const ch=(v,x,txt,ic,on)=>'<button type="button" data-a="t" data-v="'+v+'"'+(x!=null?' data-ax="'+esc(x)+'"':'')+pr(on)+'>'+ic+esc(txt)+'</button>';
+  $('atc').innerHTML=(c.gas?ch('gas',null,'Gas',ico('gas','x'),A.t==='gas'):'')+(c.luce?ch('luce',null,'Luce',ico('luce','x'),A.t==='luce'):'')+(c.acqua?ch('acqua',null,'Acqua',ico('acqua','x'),A.t==='acqua'):'')
+    +(hasT?ch('ext','#tari','TARI',xIcSvg('rifiuti'),X&&A.x==='#tari'):'')+(XA.length?ch('ext','#altre','Altre spese',ico('sp','x'),alt):'');
+  $('axc').innerHTML=alt&&XA.length>1?['#altre',...XA].map(n=>'<button type="button" data-a="t" data-v="ext" data-ax="'+esc(n)+'"'+pr(A.x===n)+'>'+esc(n==='#altre'?'Tutte':n)+'</button>').join(''):'';
+  const sg=(a,L)=>L.map(([v,txt])=>'<button type="button" data-a="'+a+'" data-v="'+v+'"'+pr(String(A[a])===v)+'>'+txt+'</button>').join('');
+  $('aks').hidden=X;$('aks').innerHTML=X?'':sg('k',[['q','Consumo'],['e','Spesa'],['p','Prezzo']]);
+  $('avs').hidden=A.t==='acqua';$('avs').innerHTML=A.t==='acqua'?'':sg('v',[['mesi','Mese per mese'],['anni','Anni a confronto'],['anno','Anno per anno']]);$('arng').hidden=A.v==='anni'||A.t==='acqua'};
 const disegnaAndamento=()=>{
-  const host=$('ach');if(!host)return;recRender();
-  for(const b of document.querySelectorAll('#actl [data-a]')){const on=String(A[b.dataset.a])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
-  $('aview').hidden=A.t==='acqua';$('arng').hidden=A.v==='anni'||A.t==='acqua';
-  // altre spese: solo la spesa in euro (non hanno consumi); si sceglie quale, o tutte insieme
-  const xOk=EXT()&&!RAC()&&S.ext.length>0,c=S.cfg,XN=[...new Set(S.ext.map(x=>x.nome))].sort((a,b)=>a.localeCompare(b,'it'));if(!XN.includes(A.x))A.x='';if(A.t==='ext'&&!xOk)A.t=c.gas?'gas':'luce';
-  const o=(v,t,on)=>'<option value="'+esc(v)+'"'+(on?' selected':'')+'>'+esc(t)+'</option>';
-  $('at').innerHTML=(c.gas?o('gas','Gas',A.t==='gas'):'')+(c.luce?o('luce','Luce',A.t==='luce'):'')+(c.acqua?o('acqua','Acqua',A.t==='acqua'):'')
-    +(xOk?'<optgroup label="Altre spese">'+o('ext:','Tutte le altre spese',A.t==='ext'&&!A.x)+XN.map(n=>o('ext:'+n,n,A.t==='ext'&&A.x===n)).join('')+'</optgroup>':'');
-  $('ak').innerHTML=A.t==='ext'?o('e','Spesa in €',true):o('q','Consumo',A.k==='q')+o('e','Spesa in €',A.k==='e')+o('p','Prezzo',A.k==='p');
-  $('av').value=A.v;
+  const host=$('ach');if(!host)return;aBtns();recRender();
   if(A.t==='acqua'){aqStat();return}
-  const X=A.t==='ext',t=A.t,K=X?'e':A.k,XS=X?A.x:'',xin=x=>!XS||x.nome===XS,del=X?(XS?'per «'+XS+'»':'per le altre spese'):t==='gas'?'del gas':'della luce',val={};
+  $('arng').hidden=A.v==='anni'||A.t==='acqua';
+  // altre spese: solo la spesa in euro (non hanno consumi); la TARI a parte, le altre tutte insieme o una per volta
+  const X=A.t==='ext',t=A.t,K=X?'e':A.k,XS=X?A.x:'',xin=xFil(XS),del=X?xDelT(XS):t==='gas'?'del gas':'della luce',val={};
   // K: q consumo, e spesa (totale della bolletta), p prezzo (euro della bolletta ÷ consumo, canone TV escluso)
   const u=K==='q'?U(t):K==='e'?'€':'€/'+U(t),dp=K==='p'?(t==='gas'?2:3):0;
   const nq=K==='q'?(t==='gas'?n1:n0):new Intl.NumberFormat('it-IT',{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -1677,7 +1689,6 @@ const disegnaAndamento=()=>{
 // ---- acqua nelle statistiche: una barra per bolletta, nel mese in cui finisce ----
 const aqBills=()=>Object.values(S.acqua).filter(b=>okD(b.da)&&okD(b.a)&&(b.euro>0||b.mc>0)).sort((x,y)=>x.a<y.a?-1:1);
 const aqStat=()=>{const host=$('ach'),K=A.k;host.textContent='';$('aleg').textContent='';$('atab').textContent='';
-  for(const b of document.querySelectorAll('#actl [data-a]')){const on=String(A[b.dataset.a])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
   const L=aqBills();if(!L.length){$('asub').textContent='Nessuna bolletta dell\'acqua ancora: compariranno qui quando le aggiungi.';return}
   const u=K==='q'?'m³':K==='e'?'€':'€/m³',v=b=>K==='q'?(b.mc||0):K==='e'?b.euro:(b.mc>0?b.euro/b.mc:0);
   const LL=K==='p'?L.filter(b=>b.mc>0&&b.euro>0):K==='q'?L.filter(b=>b.mc>0):L.filter(b=>b.euro>0);
@@ -1693,8 +1704,13 @@ const aqStat=()=>{const host=$('ach'),K=A.k;host.textContent='';$('aleg').textCo
   $('atab').innerHTML=h+'</tbody></table>'};
 
 // ---- record: mese più alto e più basso di ogni anno, e i record di sempre (solo consumo) ----
+const recTile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
+const recHero=(k,v,w,cmp)=>'<div class="rhero"><div class="rhk">'+esc(k)+'</div><div class="rhv">'+v+'</div>'+(w?'<div class="rhw">'+w+'</div>':'')+(cmp||'')+'</div>';
+// confronto con l'anno prima: verde se si spende o consuma meno, arancio se di più (sempre con freccia e parole)
+const recCmp=(a,b,yp,stessi)=>{if(!(b>0))return '';const d=(a-b)/b*100,r=Math.round(Math.abs(d)),dove=' del '+yp+(stessi?' negli stessi mesi':'');
+  return r<1?'<p class="rhc">Come'+dove.replace(' del ',' nel ')+'</p>':'<p class="rhc '+(d<0?'giu':'su')+'">'+(d<0?'▼ ':'▲ ')+r+'% '+(d<0?'in meno':'in più')+esc(dove)+'</p>'};
 const recRender=()=>{
-  const box=$('rec');if(!box)return;if(A.t==='ext'){box.innerHTML='';return}if(A.t==='acqua'){recAcqua(box);return}const t=A.t,u=U(t),nq=n0,del=t==='gas'?'del gas':'della luce';
+  const box=$('rec');if(!box)return;if(A.t==='ext'){recExt(box);return}if(A.t==='acqua'){recAcqua(box);return}const t=A.t,u=U(t),nq=n0;
   const L=list(t);if(!L.length){box.innerHTML='';return}
   const ys=[...new Set(L.map(b=>b.mese.slice(0,4)))].sort(),Y={};
   for(const y of ys){const bb=L.filter(b=>b.mese.slice(0,4)===y);let hi=bb[0],lo=bb[0],tot=0;
@@ -1702,24 +1718,39 @@ const recRender=()=>{
     Y[y]={bb,hi,lo,tot,n:bb.length}}
   let hi=L[0],lo=L[0],car=null;for(const b of L){if(Q(t,b)>Q(t,hi))hi=b;if(Q(t,b)<Q(t,lo))lo=b;const e=(b.euro||0)+(b.canone||0);if(b.euro>0&&(!car||e>(car.euro||0)+(car.canone||0)))car=b}
   const full=ys.filter(y=>Y[y].n===12),yb=(full.length?full:ys).reduce((a,y)=>Y[y].tot>Y[a].tot?y:a,(full.length?full:ys)[0]);
-  const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
   const vu=v=>esc(nq.format(v))+' <small>'+esc(u)+'</small>';
-  let h='<h3>Massimi e minimi '+esc(del)+'</h3><p class="sub">Consumo di ogni mese, in '+esc(u)+'.'+(!COI()&&!RAC()&&S.inizio.slice(0,4)<=ys[ys.length-1]?' Da '+esc(lab(S.inizio))+' sono le due case insieme.':'')+'</p>';
-  h+='<div class="rtl">'+tile('Mese più alto',vu(Q(t,hi)),cap(lab(hi.mese)),'top')+tile('Mese più basso',vu(Q(t,lo)),cap(lab(lo.mese)))+
-    tile('Anno più alto',vu(Y[yb].tot),yb+(Y[yb].n<12?' ('+Y[yb].n+' mesi)':''))+
-    (car?tile('Bolletta più cara',esc(eu0.format(car.euro+(car.canone||0))),cap(lab(car.mese))):'')+'</div>';
+  // l'ultimo anno, confrontato con gli stessi mesi dell'anno prima (se ci sono tutti)
+  const yl=ys[ys.length-1],T=Y[yl],yp=String(+yl-1),eY=T.bb.reduce((a,b)=>a+(b.euro||0)+(b.canone||0),0),P=T.bb.map(b=>store(t)[yp+b.mese.slice(4)]).filter(b=>b&&Q(t,b)>0);
+  const cmp=P.length===T.n?recCmp(T.tot,P.reduce((a,b)=>a+Q(t,b),0),yp,T.n<12):'';
+  let h=recHero((t==='gas'?'Gas':'Luce')+' nel '+yl+(T.n<12?' · '+T.n+(T.n===1?' mese':' mesi'):''),vu(T.tot),eY>0?esc(eu0.format(eY))+' di bollette':'',cmp);
+  h+='<div class="rtl">'+recTile('Mese più alto',vu(Q(t,hi)),cap(lab(hi.mese)))+recTile('Mese più basso',vu(Q(t,lo)),cap(lab(lo.mese)))+
+    recTile('Anno più alto',vu(Y[yb].tot),yb+(Y[yb].n<12?' ('+Y[yb].n+' mesi)':''))+
+    (car?recTile('Bolletta più cara',esc(eu0.format(car.euro+(car.canone||0))),cap(lab(car.mese))):'')+'</div>';
   box.innerHTML=h};
+// TARI e altre spese: solo euro
+const recExt=box=>{const f=xFil(A.x),val={};for(const m of extMesi()){const v=extDel(m).filter(f).reduce((a,x)=>a+extE(x),0);if(v>0)val[m]=v}
+  const ms=Object.keys(val).sort();if(!ms.length){box.innerHTML='';return}
+  const YT={};for(const m of ms){const y=m.slice(0,4);(YT[y]=YT[y]||{tot:0,mm:[]}).tot+=val[m];YT[y].mm.push(m)}
+  const ys=Object.keys(YT).sort(),yl=ys[ys.length-1],T=YT[yl],yp=String(+yl-1),E=v=>esc(eu0.format(v)),tari=A.x==='#tari';
+  const cmp=YT[yp]&&YT[yp].mm[0]<=yp+T.mm[0].slice(4)?recCmp(T.tot,T.mm.reduce((a,m)=>a+(val[yp+m.slice(4)]||0),0),yp,yl===curM().slice(0,4)):'';
+  const nome=tari?'TARI':A.x==='#altre'?'Altre spese':A.x;
+  let h=recHero(nome+' nel '+yl+(yl===curM().slice(0,4)?' fino a ora':''),E(T.tot),esc(eu.format(T.tot/T.mm.length))+' al mese in media',cmp),tl='';
+  if(ys.length>1){const yb=ys.reduce((a,y)=>YT[y].tot>YT[a].tot?y:a,ys[0]);tl+=recTile('Anno più alto',E(YT[yb].tot),yb)}
+  const X=S.ext.filter(f);
+  if(tari){const car=X.reduce((a,x)=>!a||x.euro>a.euro?x:a,null);if(car)tl+=recTile(X.length>1?'Bolletta più cara':'Bolletta',E(car.euro),cap(lab(car.dal))+(extPer(car)==='diviso'?' → '+lab(car.al):''))}
+  else{const mh=ms.reduce((a,m)=>val[m]>val[a]?m:a,ms[0]);tl+=recTile('Mese più caro',E(val[mh]),cap(lab(mh)));
+    if(A.x==='#altre'){const N={};for(const m of ms)for(const x of extDel(m).filter(f))N[x.nome]=(N[x.nome]||0)+extE(x);const ks=Object.keys(N);
+      if(ks.length>1){const k=ks.reduce((a,b)=>N[b]>N[a]?b:a);tl+=recTile('Costa di più',E(N[k]),k+' in tutto')}}}
+  tl+=recTile('In tutto',E(ms.reduce((a,m)=>a+val[m],0)),'da '+lab(ms[0]));
+  box.innerHTML=h+'<div class="rtl">'+tl+'</div>'};
 const recAcqua=box=>{const L=aqBills();if(!L.length){box.innerHTML='';return}
-  const M=L.filter(b=>b.mc>0),E=L.filter(b=>b.euro>0),per=b=>aqPer(b);
-  const tile=(k,v,w,cl)=>'<div class="rt'+(cl?' '+cl:'')+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="w">'+esc(w)+'</div></div>';
-  let h='<h3>Massimi e minimi dell\'acqua</h3><p class="sub">Ogni bolletta copre un periodo diverso: per confrontarle conta il consumo al giorno.</p><div class="rtl">';
+  const M=L.filter(b=>b.mc>0),E=L.filter(b=>b.euro>0),per=b=>aqPer(b);let h='',tl='';
   if(M.length){const lg=b=>b.mc*1000/ggTra(b.da,b.a),hi=M.reduce((a,b)=>lg(b)>lg(a)?b:a),lo=M.reduce((a,b)=>lg(b)<lg(a)?b:a),
       tot=M.reduce((s,b)=>s+b.mc*1000,0)/M.reduce((s,b)=>s+ggTra(b.da,b.a),0);
-    h+=tile('Media al giorno',esc(n0.format(tot))+' <small>litri</small>','su '+M.length+(M.length===1?' bolletta':' bollette'),'top');
-    if(M.length>1)h+=tile('Periodo con più consumo',esc(n0.format(lg(hi)))+' <small>litri/giorno</small>',per(hi))+tile('Periodo con meno consumo',esc(n0.format(lg(lo)))+' <small>litri/giorno</small>',per(lo))}
-  if(E.length){const car=E.reduce((a,b)=>b.euro>a.euro?b:a);h+=tile('Bolletta più cara',esc(eu0.format(car.euro)),per(car))}
-  h+='</div>';
-  box.innerHTML=h};
+    h=recHero('Acqua · consumo medio',esc(n0.format(tot))+' <small>litri al giorno</small>','su '+M.length+(M.length===1?' bolletta':' bollette'));
+    if(M.length>1)tl+=recTile('Periodo con più consumo',esc(n0.format(lg(hi)))+' <small>litri/giorno</small>',per(hi))+recTile('Periodo con meno consumo',esc(n0.format(lg(lo)))+' <small>litri/giorno</small>',per(lo))}
+  if(E.length){const car=E.reduce((a,b)=>b.euro>a.euro?b:a);tl+=recTile('Bolletta più cara',esc(eu0.format(car.euro)),per(car))}
+  box.innerHTML=h+(tl?'<div class="rtl">'+tl+'</div>':'')+'<p class="sub">Ogni bolletta copre un periodo diverso: per confrontarle conta il consumo al giorno.</p>'};
 
 // ---- permanenza ospiti: i mesi si aggiungono dal modulo, lo storico va per anno ----
 const fraMonths=()=>gMonths(curG().id);
@@ -3139,9 +3170,12 @@ $('pmese').addEventListener('click',e=>{const b=e.target.closest('[data-aq]');if
   delete S.acqua[k];commit();toast('Eliminata l\'acqua di '+aqPer(v).toLowerCase()+'.',()=>{S.acqua[k]=v;if(ap)S.pag[am]=ap;commit()})});
 document.querySelector('.stab').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;$('stima').dataset.v=b.dataset.sv;
   for(const x of document.querySelectorAll('.stab [data-sv]')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}});
-$('actl').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;A[b.dataset.a]=b.dataset.v;disegnaAndamento()});
-for(const [id,k] of [['ada','da'],['aal','al'],['ak','k'],['av','v']])$(id).addEventListener('change',()=>{if(id==='ak'&&A.t==='ext')return;A[k]=$(id).value;disegnaAndamento()});
-$('at').addEventListener('change',()=>{const v=$('at').value;if(v.startsWith('ext:')){A.t='ext';A.x=v.slice(4)}else A.t=v;disegnaAndamento()});
+$('grafici').addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-xy],[data-xn]');if(!b)return;
+  if(b.dataset.xy){A.xy=b.dataset.xy;xStat();$('xstat').querySelector('[data-xy="'+b.dataset.xy+'"]')?.focus();return}
+  if(b.dataset.xn){const g=b.dataset.xn;if(TT.includes(g)||g==='acqua')A.t=g;else{A.t='ext';A.x=g}disegnaAndamento();$('atc').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const a=b.dataset.a;A[a]=b.dataset.v;if(b.dataset.ax!=null)A.x=b.dataset.ax;disegnaAndamento();
+  (a==='t'?$(b.dataset.ax&&b.parentNode.id==='axc'?'axc':'atc'):$('actl')).querySelector('[data-a="'+a+'"][data-v="'+b.dataset.v+'"]'+(b.dataset.ax!=null?'[data-ax="'+CSS.escape(b.dataset.ax)+'"]':''))?.focus()});
+for(const [id,k] of [['ada','da'],['aal','al']])$(id).addEventListener('change',()=>{A[k]=$(id).value;disegnaAndamento()});
 $('aleg').addEventListener('click',e=>{const b=e.target.closest('[data-ay]');if(!b)return;const y=b.dataset.ay,k=A.t+y;A.off[k]=!A.off[k];disegnaAndamento();$('aleg').querySelector(`[data-ay="${y}"]`)?.focus()});
 
 $('ghf').addEventListener('submit',async e=>{const on=ghOn();await ghCollega(e);if(!on&&ghOn())ascolta()});
@@ -3356,14 +3390,19 @@ const xPc=set=>{const on=$('x-dv').value==='pc';$('x-pcw').hidden=!on;if(!on)ret
   $('x-pc').innerHTML=ids.length?ids.map(id=>'<label><span>'+esc(cap(pNome(id)))+'</span><input inputmode="decimal" autocomplete="off" data-pc="'+esc(id)+'" value="'+esc(set?(set[id]!=null?f(set[id]):'0'):keep?old[id]:f(100/n))+'"><i>%</i></label>').join(''):'<p class="sm">Scegli prima le persone.</p>';xPcSum()};
 $('x-dv').addEventListener('change',()=>xPc());$('x-ps').addEventListener('change',()=>xPc());$('x-pc').addEventListener('input',xPcSum);
 // statistiche: quanto si è speso per ogni spesa, anno per anno (fino a questo mese), e la tua parte
-const xStat=()=>{const el=$('xstat');if(!EXT()||RAC()||!S.ext.length){el.innerHTML='';return}
-  const ms=[...extMesi()].sort(),Y=[...new Set(ms.map(m=>m.slice(0,4)))],T={},tot={},mio={};
-  for(const m of ms)for(const x of extDel(m)){const y=m.slice(0,4),e=extE(x);(T[x.nome]=T[x.nome]||{})[y]=(T[x.nome][y]||0)+e;tot[y]=(tot[y]||0)+e;mio[y]=(mio[y]||0)+extDiv(x,m).tu}
-  const ks=Object.keys(T).sort((a,b)=>somma(T[b])-somma(T[a]));if(!ks.length){el.innerHTML='';return}const ikN=n=>{const x=S.ext.find(y=>y.nome===n);return x?xIcSvg(xIcK(x)):''};
-  const E=x=>x?esc(eu.format(x)):'—';
-  el.innerHTML=`<h3>Altre spese</h3><p class="sub">Quanto si è speso per ogni spesa, anno per anno, fino a questo mese.</p><div class="scroll"><table class="mt"><thead><tr><th></th>${Y.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>`
-    +ks.map(k=>`<tr><th>${ikN(k)}${esc(k)}</th>${Y.map(y=>`<td>${E(T[k][y])}</td>`).join('')}</tr>`).join('')
-    +`<tr class="tot"><th>Totale</th>${Y.map(y=>`<td>${E(tot[y])}</td>`).join('')}</tr><tr class="me"><th>${esc(cap(ME()))}<small>la sua parte</small></th>${Y.map(y=>`<td>${E(mio[y])}</td>`).join('')}</tr></tbody></table></div>`};
+// tutte le spese dell'anno insieme: bollette (nel mese della bolletta; l'acqua nel mese in cui finisce), TARI e altre spese
+const xStat=()=>{const el=$('xstat'),c=S.cfg,cm=curM(),R0={};
+  const add=(k,y,e,nm,ic,go)=>{if(!e)return;const o=(R0[y]=R0[y]||{})[k]=R0[y][k]||{nm,ic,go,e:0};o.e+=e};
+  for(const t of TT){if(!c[t])continue;for(const b of Object.values(store(t)))if(okM(b.mese)&&b.mese<=cm&&b.euro)add(t,b.mese.slice(0,4),b.euro+(b.canone||0),t==='gas'?'Gas':'Luce',ico(t,'x'),t)}
+  if(c.acqua)for(const b of aqBills())if(b.euro>0&&b.a.slice(0,7)<=cm)add('acqua',b.a.slice(0,4),b.euro,'Acqua',ico('acqua','x'),'acqua');
+  if(EXT()&&!RAC())for(const m of extMesi()){if(m>cm)continue;for(const x of extDel(m)){const tr=isTar(x.nome);add(tr?'#tari':'x:'+x.nome,m.slice(0,4),extE(x),tr?'TARI':x.nome,tr?xIcSvg('rifiuti'):xIcSvg(xIcK(x)),tr?'#tari':x.nome)}}
+  const Y=Object.keys(R0).sort();if(!Y.length){el.innerHTML='';return}
+  if(!Y.includes(A.xy))A.xy=Y[Y.length-1];const y=A.xy,L=Object.values(R0[y]).sort((a,b)=>b.e-a.e),tot=L.reduce((a,o)=>a+o.e,0),mx=Math.max(...L.map(o=>o.e));
+  let mio=null;if(!RAC()&&y>=S.inizio.slice(0,4)){mio=0;for(let m=y+'-01';m<=y+'-12'&&m<=cm;m=nextM(m))if(m>=S.inizio){try{mio+=conto(m).tu}catch(e){}}}
+  el.innerHTML='<div class="xsh"><h3>Le spese del '+esc(y)+'</h3>'+(Y.length>1?'<div class="seg xsy" role="group" aria-label="Anno">'+Y.slice(-4).map(v=>'<button type="button" data-xy="'+v+'" aria-pressed="'+(v===y)+'">'+v+'</button>').join('')+'</div>':'')+'</div>'
+    +'<p class="sub">Tutte insieme, '+(y===cm.slice(0,4)?'fino a questo mese':'per tutto l\'anno')+'. Tocca una voce per vederla nel grafico.</p>'
+    +'<ul class="xsl">'+L.map(o=>'<li><button type="button" data-xn="'+esc(o.go)+'">'+o.ic+'<span class="n">'+esc(o.nm)+'</span><b>'+esc(eu.format(o.e))+'</b><i class="xb"><i style="width:'+Math.max(2,o.e/mx*100).toFixed(1)+'%"></i></i></button></li>').join('')+'</ul>'
+    +'<div class="xst"><div><small>In tutto</small><b>'+esc(eu0.format(tot))+'</b></div>'+(mio!=null?'<div><small>'+esc(cap(ME()))+' · la sua parte</small><b>'+esc(eu0.format(mio))+'</b></div>':'')+'</div>'};
 const xsay=t=>{$('xmsg').textContent=t};
 // quanto dura: un mese solo (Al vuoto o uguale a Dal), ogni mese fino ad Al, ogni mese senza fine (presente), o un importo diviso sui mesi
 // modifica di una spesa che si ripete: da un mese in poi (la vecchia finisce il mese prima) o per tutti i mesi
