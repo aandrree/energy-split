@@ -200,7 +200,7 @@ a.bl{display:inline-flex;align-items:center;padding:10px 18px;border-radius:6px;
 .tg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
 .tg.ok{background:light-dark(#dcfce7,#163a22);color:light-dark(#14532d,#86efac)}
 .tg.da{background:light-dark(#fde2e2,#3d1818);color:light-dark(#7f1d1d,#fca5a5)}
-.tg.dif{background:#ffe9a8;color:#101418}.tg.pc{background:light-dark(#fef3c7,#3a2a08);color:light-dark(#92400e,#fcd34d)}.ycf{margin-top:14px;padding:14px 16px;border-radius:18px;border:1px dashed light-dark(#d97706,#b45309);background:var(--bg)}.ycf .ymk{color:light-dark(#92400e,#fcd34d)}.pla small.pc{color:light-dark(#b45309,#fbbf24);font-weight:600}.pl.pc .pck{border-style:dashed;border-color:light-dark(#d97706,#fbbf24);color:light-dark(#d97706,#fbbf24)}.pl.pc .pck svg{opacity:.55}.pla .nar{display:block;margin:2px 0 0 auto;min-height:28px;padding:0;border:0;background:none;color:var(--sl);text-decoration:underline;font-size:12.5px;font-weight:600}
+.tg.dif{background:#ffe9a8;color:#101418}.apest .apbh small{color:var(--sl)}.pgown{margin:0 0 10px;font-weight:600}.tg.pc{background:light-dark(#fef3c7,#3a2a08);color:light-dark(#92400e,#fcd34d)}.ycf{margin-top:14px;padding:14px 16px;border-radius:18px;border:1px dashed light-dark(#d97706,#b45309);background:var(--bg)}.ycf .ymk{color:light-dark(#92400e,#fcd34d)}.pla small.pc{color:light-dark(#b45309,#fbbf24);font-weight:600}.pl.pc .pck{border-style:dashed;border-color:light-dark(#d97706,#fbbf24);color:light-dark(#d97706,#fbbf24)}.pl.pc .pck svg{opacity:.55}.pla .nar{display:block;margin:2px 0 0 auto;min-height:28px;padding:0;border:0;background:none;color:var(--sl);text-decoration:underline;font-size:12.5px;font-weight:600}
 .rps h3{margin:0 0 6px}
 .rps .figs{gap:14px 36px;margin-bottom:18px}
 .rps .fig b{font-size:clamp(24px,3vw,32px)}
@@ -831,6 +831,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
     </div>
     <div data-pgx="imp-paga">
     <h3 class="pgh" style="margin-top:18px;font-size:16px">Chi paga le bollette</h3>
+    <p class="sub pgown" id="c-pgown" hidden>Li cambia solo chi ha creato la casa.</p>
     <div class="f"><div><label for="c-resp">Chi paga il fornitore</label><select id="c-resp" class="sel"></select></div></div>
     <p class="sub" style="margin-top:8px">Se paga una persona, gli altri le danno la loro parte. Con «Ognuno paga la sua parte» ciascuno paga direttamente il fornitore. In tutti e due i casi il riepilogo dice quanto tocca a ciascuno.</p>
     <div class="f" style="margin-top:14px"><div><label for="c-ver">Chi conferma i pagamenti</label><select id="c-ver" class="sel"></select></div></div>
@@ -1163,8 +1164,9 @@ const alM=()=>PERC()&&!COI()?S.osp.filter(p=>p.casa==='al'):[];
 const alOk=()=>PERC()&&!COI()&&!RAC();
 const pplH=h=>h==='T'?[pIo(),...S.osp.filter(p=>!p.casa)]:h==='al'?[pAl(),...alM()]:S.osp.filter(p=>p.casa===h);
 const PT=()=>pplH('T');
-const gueH=h=>pplH(h).filter(p=>p.tipo==='giorni');
-const resH=(h,m)=>pplH(h).filter(p=>p.tipo==='fisso'&&act(p,m));
+const ioEst=()=>!!S.cfg.ioEst,nonQui=p=>p.id==='tu'&&ioEst();
+const gueH=h=>pplH(h).filter(p=>p.tipo==='giorni'&&!nonQui(p));
+const resH=(h,m)=>pplH(h).filter(p=>p.tipo==='fisso'&&act(p,m)&&!nonQui(p));
 const gueT=()=>gueH('T');
 const resT=m=>resH('T',m);
 // chi ha i giorni da scrivere in Permanenza
@@ -1225,7 +1227,7 @@ const clean=o=>{
   const frig=o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300,mieC=mieClean(o&&o.mie);
   return {pagX:pagXClean(o&&o.pagX),ext:extClean(o&&o.ext),cfg:cfgClean(o&&o.cfg),tm:tmClean(o&&o.tm),osp:ospClean(o&&o.osp,o&&o.cfg),gio:gioClean(o&&o.gio,31),gioS:gioClean(o&&o.gioS,31),sp:spClean(o&&o.sp,frig,mieC,!!o&&(o.frigo!=null||o.mie!=null)),bills,luce,gg:g,inizio:o&&okM(o.inizio)?o.inizio:'2026-11',backup:o&&typeof o.backup==='string'?o.backup:'',bkSig:o&&typeof o.bkSig==='string'?o.bkSig:'',sto,stoL,fra,fraS,acqua:aqClean(o&&o.acqua),mie:mieClean(o&&o.mie),pag:pagClean(o&&o.pag),pers:persClean(o&&o.pers),gc:gcl,frigo:o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300};
 };
-const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typeof c.resp==='string'&&/^[a-z0-9]{1,12}$/.test(c.resp))o.resp=c.resp;if(typeof c.ver==='string'&&/^[a-z0-9]{1,12}$/.test(c.ver))o.ver=c.ver;if(c.mail&&typeof c.mail==='object'){const mm={},vis=new Set();for(const [k,v] of Object.entries(c.mail)){if(!/^[a-z0-9]{1,12}$/.test(k)||!Array.isArray(v))continue;const L=[];for(const e of v){const x=typeof e==='string'?e.trim().toLowerCase():'';if(x.length<=120&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)&&!vis.has(x)&&L.length<4){vis.add(x);L.push(x)}}if(L.length)mm[k]=L}if(Object.keys(mm).length)o.mail=mm}
+const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typeof c.resp==='string'&&/^[a-z0-9]{1,12}$/.test(c.resp))o.resp=c.resp;if(typeof c.ver==='string'&&/^[a-z0-9]{1,12}$/.test(c.ver))o.ver=c.ver;if(c.ioEst===true)o.ioEst=true;if(c.mail&&typeof c.mail==='object'){const mm={},vis=new Set();for(const [k,v] of Object.entries(c.mail)){if(!/^[a-z0-9]{1,12}$/.test(k)||!Array.isArray(v))continue;const L=[];for(const e of v){const x=typeof e==='string'?e.trim().toLowerCase():'';if(x.length<=120&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)&&!vis.has(x)&&L.length<4){vis.add(x);L.push(x)}}if(L.length)mm[k]=L}if(Object.keys(mm).length)o.mail=mm}
   if(Array.isArray(c.stT)){const T=['gas','luce','acqua'].filter(k=>c.stT.includes(k));if(T.length<3)o.stT=T}if(c.modo==='raccolta')o.modo='raccolta';else if(c.modo==='coinq')o.modo='coinq';if(c.metodo==='perc')o.metodo='perc';if(Number.isFinite(+c.perc)&&+c.perc>=0&&+c.perc<=100&&c.perc!==''&&c.perc!=null)o.perc=Math.round(+c.perc*10)/10;
   for(const k of ['casaT','casaA'])if(typeof c[k]==='string'&&c[k].trim())o[k]=c[k].trim().replace(/\s+/g,' ').slice(0,40);for(const k of ['gas','luce','acqua'])if(c[k]===false)o[k]=false;if(!o.gas&&!o.luce)o.gas=true;
   const ci=c.citta;if(ci&&typeof ci==='object'&&typeof ci.n==='string'&&ci.n.trim()&&Number.isFinite(+ci.lat)&&Number.isFinite(+ci.lon)&&Math.abs(+ci.lat)<=90&&Math.abs(+ci.lon)<=180)o.citta={n:ci.n.trim().slice(0,60),lat:+ci.lat,lon:+ci.lon};
@@ -1387,7 +1389,7 @@ const presA=m=>{if(COI())return 0;const p=pAl();return p.tipo==='giorni'?p.n*gD(
 const presU=w=>Object.values(w).reduce((a,x)=>a+x,0);
 const pT=m=>{const u=presU(presT(m)),a=presA(m);return u+a>0?u/(u+a):0};
 // come si divide tra le persone la parte della casa: per persone, oppure con la regola degli ospiti (quote)
-const ppQ=m=>{const w=presT(m),u=presU(w)||1,o={};for(const id in w)o[id]=w[id]/u;return o};
+const ppQ=m=>{const w=presT(m),u=presU(w)||1,o={};if(!presU(w))return {tu:1};for(const id in w)o[id]=w[id]/u;return o};
 // parte della tua casa nel mese: ogni giorno si divide in parti uguali tra chi c'è.
 // chi vive con te c'è quando ci sei tu; un ospite paga tutto nei giorni in cui c'è solo lui
 const qtR=(m,r)=>r&&r.pp?ppQ(m):quote(m);
@@ -1397,7 +1399,7 @@ const quoteH=(m,h)=>{const D=days(m),RS=resH(h,m),K=RS.reduce((a,p)=>a+(p.n||1),
   for(const p of gueH(h)){const d=gD(p.id,m);if(!d)continue;const n=p.n||1,so=gS(p.id,m),f=(so+(d-so)*n/(n+K))/D;o[p.id]=f;alt+=f}
   if(alt>1){for(const id in o)o[id]/=alt;alt=1}
   if(K>0){for(const p of RS)o[p.id]=(1-alt)*(p.n||1)/K}
-  else if(alt>0){for(const id in o)o[id]/=alt}
+  else if(alt>0){if(h==='T'&&ioEst())o.tu=1-alt;else for(const id in o)o[id]/=alt}
   else if(h==='T')o.tu=1;
   if(h==='T'&&o.tu==null)o.tu=0;return o};
 // la parte della casa che c'era già, divisa tra chi ci vive: {al:…, id:…} (senza persone in più tutto ad «al»)
@@ -1875,7 +1877,7 @@ const extDiv=(x,m)=>{const E=extE(x),o={tu:0,alt:{},al:0,fra:0,casa:0};let W={};
     const ps=extPs(x);for(const id of ps)if(id in all)W[id]=all[id];if(!(somma(W)>0)){W={};for(const id of ps)W[id]=1}}
   else{add(presT(m));if(extTutti(x)){for(const h of CX())add(presH(m,h.id));if(alM().length)add(presH(m,'al'));else W.al=presA(m)}}
   if(x.mod==='mq'&&!COI()&&mqOk()){W={};const L=mqCase(),tm=L.reduce((a,c)=>a+c.mq,0);
-    for(const c of L){const w=c.h==='T'?presT(m):presH(m,c.h),s=somma(w),f=c.mq/tm;if(s>0){for(const id in w)W[id]=(W[id]||0)+f*w[id]/s}else{const k=c.h==='T'?'tu':'al';W[k]=(W[k]||0)+f}}}
+    for(const c of L){const w=c.h==='T'?(ioEst()?quoteH(m,'T'):presT(m)):presH(m,c.h),s=somma(w),f=c.mq/tm;if(s>0){for(const id in w)W[id]=(W[id]||0)+f*w[id]/s}else{const k=c.h==='T'?'tu':'al';W[k]=(W[k]||0)+f}}}
   // in parti uguali: chi c'è nel mese paga uguale (non conta i giorni né quante persone); a percentuale: le quote scelte
   if(x.mod==='eq'){for(const id in W)if(W[id]>0)W[id]=1}
   else if(x.mod==='pc'&&x.pc){const P={};for(const id in x.pc)if(id==='tu'||(id==='al'&&!COI())||S.osp.some(p=>p.id===id&&!(COI()&&p.casa)))P[id]=x.pc[id];if(somma(P)>0)W=P}
@@ -2161,13 +2163,14 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   if(!$('c-pers').contains(document.activeElement))$('c-pers').innerHTML=persHTML();
   if(!$('c-persA').contains(document.activeElement))$('c-persA').innerHTML=persAH();
   if(!$('c-persv').contains(document.activeElement))$('c-persv').innerHTML=persV();
+  $('c-resp').disabled=$('c-ver').disabled=!own();$('c-pgown').hidden=own();
   if(document.activeElement!==$('c-ver')){const v=S.cfg.ver||'',o=[['','Chi riceve i soldi'],...chiL().map(u=>[u.id,cap(u.nome)]),['no','Nessuno: vale subito']];$('c-ver').innerHTML=o.map(([k,n])=>`<option value="${esc(k)}"${k===(o.some(x=>x[0]===v)?v:'')?' selected':''}>${esc(n)}</option>`).join('')}
   if(document.activeElement!==$('c-resp')){const o=[...(COI()?[]:[['al',cap(nn('al'))]]),['tu',cap(ME())],...S.osp.filter(p=>!(COI()&&p.casa)).map(p=>[p.id,cap(p.nome)]),['ognuno','Ognuno paga la sua parte']];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
   if(!$('c-sp').contains(document.activeElement))$('c-sp').innerHTML=spHTML();
   $('c-cit').textContent=c.citta.n};
-const pRow=(p,x)=>{const n=p.n||1,F=p.tipo==='fisso';return `<div class="it" data-id="${esc(p.id)}"><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome" placeholder="${p.id==='al'?'Famiglia 1':p.id==='tu'?'Persona 1':'Nome'}">
-  <label><input class="q" type="number" inputmode="numeric" data-k="n" min="1" max="20" step="1" value="${n}" aria-label="Quante persone">${n===1?'persona':'persone'}</label>
-  <select data-k="tipo" aria-label="Come"><option value="fisso"${F?' selected':''}>Vive qui</option><option value="giorni"${F?'':' selected'}>A giorni</option></select>
+const pRow=(p,x)=>{const n=p.n||1,E=nonQui(p),F=p.tipo==='fisso'&&!E;return `<div class="it" data-id="${esc(p.id)}"><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome" placeholder="${p.id==='al'?'Famiglia 1':p.id==='tu'?'Persona 1':'Nome'}">
+  ${E?'':`<label><input class="q" type="number" inputmode="numeric" data-k="n" min="1" max="20" step="1" value="${n}" aria-label="Quante persone">${n===1?'persona':'persone'}</label>`}
+  <select data-k="tipo" aria-label="Come"${p.id==='tu'&&!own()?' disabled':''}><option value="fisso"${F?' selected':''}>Vive qui</option><option value="giorni"${F||E?'':' selected'}>A giorni</option>${p.id==='tu'?`<option value="est"${E?' selected':''}>Non ci vive</option>`:''}</select>
   ${x?`<button type="button" class="g x" data-k="x" aria-label="Togli ${esc(p.nome)}">Togli</button>`:''}${F?`<div class="pd"><label>dal <input type="month" data-k="dal" value="${esc(p.dal||'')}"></label><label>al ${p.al||EDAL[p.id]?`<input type="month" data-k="al" value="${esc(p.al||'')}"><button type="button" class="g ps" data-k="alx" aria-label="Ci vive ancora">Presente</button>`:`<select data-k="alsel" aria-label="Fino a quando"><option value="">presente</option><option value="mese">fino a…</option></select>`}</label></div>`:''}</div>`};
 // «al»: presente (ci vive ancora) oppure un mese; EDAL tiene aperto il mese finché non lo scegli
 const EDAL={};
@@ -2485,8 +2488,8 @@ $('f-mese').addEventListener('change',()=>{if(FB){FB=null;say('')}});
 const nuovoId=p=>{let i;do{i=p+Math.random().toString(36).slice(2,8)}while(S.osp.some(x=>x.id===i)||S.sp.some(x=>x.id===i));return i};
 const prima=()=>JSON.parse(JSON.stringify(snapshot()));
 const RIC=' Le bollette già divise mostrano Ricalcola: premilo per aggiornarle.';
-$('c-ver').addEventListener('change',()=>{const v=$('c-ver').value;if(v)S.cfg.ver=v;else delete S.cfg.ver;commit();$('crmsg').textContent=v==='no'?'Salvato: i pagamenti valgono appena qualcuno li segna.':'Salvato: i pagamenti li conferma '+(v?cap(pNome(v)):'chi riceve i soldi')+'.'});
-$('c-resp').addEventListener('change',()=>{S.cfg.resp=$('c-resp').value;commit();$('crmsg').textContent=OGN()?'Salvato: ognuno paga la sua parte direttamente al fornitore.':'Salvato: le bollette le '+(xpl(respN())?'pagano ':'paga ')+respN()+'.'});
+$('c-ver').addEventListener('change',()=>{if(!own())return;const v=$('c-ver').value;if(v)S.cfg.ver=v;else delete S.cfg.ver;commit();$('crmsg').textContent=v==='no'?'Salvato: i pagamenti valgono appena qualcuno li segna.':'Salvato: i pagamenti li conferma '+(v?cap(pNome(v)):'chi riceve i soldi')+'.'});
+$('c-resp').addEventListener('change',()=>{if(!own())return;S.cfg.resp=$('c-resp').value;commit();$('crmsg').textContent=OGN()?'Salvato: ognuno paga la sua parte direttamente al fornitore.':'Salvato: le bollette le '+(xpl(respN())?'pagano ':'paga ')+respN()+'.'});
 $('fpers').addEventListener('submit',e=>{e.preventDefault();const n=nomeOk($('c-pn').value),t=$('c-pt').value==='giorni'?'giorni':'fisso';
   if(!n)return $('cnmsg').textContent='Scrivi il nome.';if(S.osp.length>=16)return $('cnmsg').textContent='Al massimo 16 nomi.';
   const p={id:nuovoId('p'),nome:n,tipo:t};if(t==='fisso'){const sm=months(m=>m>=S.inizio);p.dal=sm.length?sm[sm.length-1]:S.inizio}
@@ -2499,6 +2502,8 @@ const persChange=e=>{const el=e.target.closest('[data-k]'),it=e.target.closest('
   const back=m=>{renderPers();if(m)$('cnmsg').textContent=m};
   if(k==='nome'){const n=nomeOk(el.value);if(!n)return back();set('nome',n)}
   else if(k==='n'){const v=Math.round(num(el.value));if(!(v>=1&&v<=20))return back('Scrivi un numero di persone da 1 a 20.');set('n',v)}
+  else if(k==='tipo'&&id==='tu'&&(el.value==='est'||ioEst())){if(!own())return back('Lo cambia solo chi ha creato la casa.');if(el.value==='est')S.cfg.ioEst=true;else{delete S.cfg.ioEst;S.cfg.ioTipo=el.value==='giorni'?'giorni':'fisso'}
+    commit();renderPers();$('cnmsg').textContent=ioEst()?'Salvato: '+S.cfg.io+' non vive in nessuna casa e non paga la divisione. Può pagare le bollette e confermare i pagamenti; se una casa resta vuota, la sua parte è sua.':'Salvato: '+S.cfg.io+' vive '+xp('in',S.cfg.casaT)+'.';return}
   else if(k==='tipo'){const t=el.value==='giorni'?'giorni':'fisso';set('tipo',t);
     if(!cfgK){if(t==='fisso'&&!o.dal){const sm=months(m=>m>=S.inizio);set('dal',sm.length?sm[sm.length-1]:S.inizio)}if(t==='giorni'){set('dal',null);set('al',null)}}
     if(t==='giorni'){if(id!=='al'||S.cfg.alTipo==='giorni'){OSP=id;$('ff').dataset.k='';$('r-d').value='';$('r-s').value=''}}}
@@ -3657,7 +3662,7 @@ function pcRender(){peRender();const el=$('pcbox');if(!el)return;const u=chiL().
 }
 // Aggiungi › Persone: chi c'è, le email e l'uscita dalla casa (i conti stanno in Spese)
 function peStato(u){const p=S.osp.find(x=>x.id===u.id),cm=curM(),cs=u.id==='al'||CX().some(h=>h.id===u.id);
-  if(u.id==='al'&&alM().length){const n=NA();return 'Vive qui'+(n>1?' · '+n+' persone':'')}if(cs){const n=u.id==='al'?NA():S.osp.filter(x=>x.casa===u.id).reduce((a,x)=>a+(x.n||1),0)||1;return n>1?n+' persone':'1 persona'}if(p&&p.al)return p.al<cm?'Fino a '+lab(p.al):'Lascia la casa: fino a '+lab(p.al);
+  if(u.id==='al'&&alM().length){const n=NA();return 'Vive qui'+(n>1?' · '+n+' persone':'')}if(cs){const n=u.id==='al'?NA():S.osp.filter(x=>x.casa===u.id).reduce((a,x)=>a+(x.n||1),0)||1;return n>1?n+' persone':'1 persona'}if(u.id==='tu'&&ioEst())return 'Non ci vive';if(p&&p.al)return p.al<cm?'Fino a '+lab(p.al):'Lascia la casa: fino a '+lab(p.al);
   const n=p?(p.n||1):(S.cfg.ioN||1);return (p&&p.tipo==='giorni'?'Viene a giorni':'Vive qui')+(n>1?' · '+n+' persone':'')}
 function agPers(){const el=$('agpg');if(!el)return;const cm=curM(),io0=chiSono(),coi=COI();
   const via=u=>{const p=S.osp.find(x=>x.id===u.id);return !!(p&&p.al&&p.al<cm)},U=chiL().filter(u=>!via(u)).sort((a,b)=>(b.id===io0)-(a.id===io0)),EXU=chiL().filter(via);
@@ -3669,9 +3674,10 @@ function agPers(){const el=$('agpg');if(!el)return;const cm=curM(),io0=chiSono()
   const exT=EXU.length?'<button type="button" class="pfk" data-pe-ex="1">'+ico('pers','k')+'<b>Hanno vissuto qui</b><small>'+esc(EXU.length===1?cap(EXU[0].nome)+', fino a '+lab(S.osp.find(x=>x.id===EXU[0].id).al):EXU.length+' persone: '+EXU.map(u=>cap(u.nome)).join(', '))+'</small></button>':'';
   const nuovaA=alOk()?'<button type="button" class="pfk nuova" data-pe-new="al">'+ico('piu','k')+'<b>Nuova persona</b><small>'+esc('Chi vive '+xp('in',S.cfg.casaA))+'</small></button>':'';
   if(coi){el.className='pfcase';el.innerHTML=U.map(tile).join('')+exT+nuova}
-  else{const mio=U.filter(u=>u.id==='tu'||S.osp.some(x=>x.id===u.id&&!x.casa)),G=[[S.cfg.casaT,mio,true],[S.cfg.casaA,U.filter(u=>u.id==='al'||alM().some(x=>x.id===u.id)),false,nuovaA],...CX().map(h=>[h.nome,U.filter(u=>u.id===h.id)])];
+  else{const E=ioEst(),mio=U.filter(u=>(u.id==='tu'&&!E)||S.osp.some(x=>x.id===u.id&&!x.casa)),G=[[S.cfg.casaT,mio,true],[S.cfg.casaA,U.filter(u=>u.id==='al'||alM().some(x=>x.id===u.id)),false,nuovaA],...CX().map(h=>[h.nome,U.filter(u=>u.id===h.id)])];
     const np=L=>L.reduce((a,u)=>{const p=S.osp.find(x=>x.id===u.id);if(p&&p.tipo==='giorni')return a;return a+(u.id==='tu'?(S.cfg.ioN||1):u.id==='al'?NA():p?(p.n||1):S.osp.filter(x=>x.casa===u.id).reduce((b,x)=>b+(x.n||1),0)||1)},0);
-    el.className='apbs';el.innerHTML=G.map(([nm,L,me,nw])=>'<section class="apb'+(me?' apme':'')+'"><div class="apbh">'+ico('casa')+'<b>'+esc(cap(nm||''))+'</b><small>'+(me?'la tua casa · ':'')+np(L)+(np(L)===1?' persona':' persone')+'</small></div><div class="pfcase">'+L.map(tile).join('')+(me?nuova:nw||'')+'</div></section>').join('')
+    const tuU=U.find(u=>u.id==='tu');
+    el.className='apbs';el.innerHTML=(E&&tuU?'<section class="apb apest"><div class="apbh">'+ico('pers')+'<b>Gestisce la casa</b><small>non ci vive e non paga la divisione</small></div><div class="pfcase">'+tile(tuU)+'</div></section>':'')+G.map(([nm,L,me,nw])=>'<section class="apb'+(me&&!E?' apme':'')+'"><div class="apbh">'+ico('casa')+'<b>'+esc(cap(nm||''))+'</b><small>'+(me&&!E?'la tua casa · ':'')+np(L)+(np(L)===1?' persona':' persone')+'</small></div><div class="pfcase">'+L.map(tile).join('')+(me?nuova:nw||'')+'</div></section>').join('')
       +(exT?'<div class="pfcase apex">'+exT+'</div>':'')}
   $('agpgx').innerHTML='';$('pexs').classList.toggle('on',!!EXU.length&&document.body.dataset.pg==='pe-ex');
   $('agexl').innerHTML=EXU.map(u=>{const p=S.osp.find(x=>x.id===u.id),M=mailOf(u.id);return '<button type="button" class="pfk pchk" data-pe="'+esc(u.id)+'">'+av(u)+'<b>'+esc(cap(u.nome))+'</b><small>'+esc('Fino a '+lab(p.al)+(M.length?' · ha ancora l\'accesso':''))+'</small></button>'}).join('');
