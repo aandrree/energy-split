@@ -114,7 +114,7 @@ section[id],#riep,#stima{scroll-margin-top:58px}
 #guida .gin input,#guida .gin select{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
 #guida .grow{display:flex;gap:8px;align-items:center}
 #guida .grow input{flex:1 1 0;min-width:0}#guida .grow select{flex:none;width:auto}#guida h2:focus{outline:none}
-#guida .grow .pc{width:90px;flex:none}
+#guida .grow .pc{width:90px;flex:none}#guida .gtu{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--soft);font-weight:700}
 #guida .gbt{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap}
 #guida .gbt .sp{flex:1}
 #guida .gmsg{color:light-dark(#9f1239,#fda4af);min-height:1.2em;font-size:15px}
@@ -542,7 +542,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
 #impost .lst.pgl>.cerca{margin:0;border-radius:0;background:none}
 #impost .lst.pgl:not(:empty)+.cerca{margin-top:0;border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-top-left-radius:0;border-top-right-radius:0}
 #impost .lst.pgl:has(+.cerca){border-bottom-left-radius:0;border-bottom-right-radius:0}
-#c-pow>p.sub{font-size:13.5px;line-height:1.45;margin:8px 16px 0!important;max-width:600px}
+#impost p.pgown{margin:0 16px 10px!important;font-size:13.5px}#c-pow>p.sub{font-size:13.5px;line-height:1.45;margin:8px 16px 0!important;max-width:600px}
 #impost .stc{background:var(--soft);border-color:transparent}#impost .stc.off{background:transparent;border-color:var(--line)}
 #impost .stln button{background:var(--soft);border-color:transparent}
 #impost .cres button{border-radius:999px}
@@ -2236,7 +2236,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   if(!$('c-pers').contains(document.activeElement))$('c-pers').innerHTML=persHTML();
   if(!$('c-persA').contains(document.activeElement))$('c-persA').innerHTML=persAH();
   if(!$('c-persv').contains(document.activeElement))$('c-persv').innerHTML=persV();
-  $('c-resp').disabled=$('c-ver').disabled=!own();$('c-pgown').hidden=own();
+  $('c-resp').disabled=$('c-ver').disabled=!own();$('c-pgown').hidden=false;$('c-pgown').textContent=own()?'Li cambi solo tu, perché hai creato la casa.':'Li cambia solo '+cap(S.cfg.io||'chi ha creato la casa')+' ('+(ioEst()?'proprietario':COI()?'vive in casa':'vive '+xp('in',S.cfg.casaT))+'), che ha creato la casa.';
   if(document.activeElement!==$('c-ver')){const v=S.cfg.ver||'',o=[['','Chi riceve i soldi'],...chiL().map(u=>[u.id,cap(u.nome)]),['no','Nessuno: vale subito']];$('c-ver').innerHTML=o.map(([k,n])=>`<option value="${esc(k)}"${k===(o.some(x=>x[0]===v)?v:'')?' selected':''}>${esc(n)}</option>`).join('')}
   if(document.activeElement!==$('c-resp')){const o=[...(COI()?[]:[['al',cap(nn('al'))]]),['tu',cap(ME())],...S.osp.filter(p=>!(COI()&&p.casa)).map(p=>[p.id,cap(p.nome)]),['ognuno','Ognuno paga la sua parte']];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
   if(!$('c-sp').contains(document.activeElement))$('c-sp').innerHTML=spHTML();
@@ -3346,10 +3346,10 @@ const gBody=()=>{const p=W.p;
     <h3>Come si scalda «${a}»?</h3><div class="opz opm"><label><input type="radio" name="g-risc" data-w="risc" value="gas"${W.risc!=='ele'?' checked':''}> <span>Caldaia a gas</span></label><label><input type="radio" name="g-risc" data-w="risc" value="ele"${W.risc==='ele'?' checked':''}> <span>Pompa di calore o stufe elettriche</span></label></div>
     <h3>D'estate «${a}» usa il condizionatore?</h3><div class="opz opr"><label><input type="radio" name="g-cond" data-w="cond" value="1"${W.cond?' checked':''}> <span>Sì</span></label><label><input type="radio" name="g-cond" data-w="cond" value="0"${!W.cond?' checked':''}> <span>No</span></label></div>`}
   if(p==='persone'){const a=gA(),co=W.modo==='coinq',st1=gStima(),T=gT(),E=!!W.est,T0=W.pers[T][0]||{};return `<h2>${co?'Chi vive in casa?':'Chi vive in ogni casa?'}</h2><p class="sub">Per ogni nome scegli quante persone sono. Chi passa solo ogni tanto lo aggiungi dopo in Impostazioni, come «a giorni».</p>
-    <h3>Tu ci vivi?</h3><div class="opz opm"><label><input type="radio" name="g-est" data-w="est" value="0"${E?'':' checked'}> <span>Sì${co?', vivo in casa':', vivo '+esc(xp('in',gN(T)))}<small>Paghi la tua parte come gli altri.</small></span></label>
-    <label><input type="radio" name="g-est" data-w="est" value="1"${E?' checked':''}> <span>No, gestisco la casa<small>Per esempio il proprietario: non paghi la divisione, puoi ricevere i soldi e confermare i pagamenti. Se una casa resta vuota, la sua parte è tua.</small></span></label></div>
-    ${E?`<h3>Il tuo nome</h3><div class="gin"><div class="grow"><input data-pn="${T},0" value="${esc(T0.nome||'')}" maxlength="40" autocomplete="off" placeholder="Il tuo nome" aria-label="Il tuo nome"></div></div>`:''}
-    ${W.pers.map((L,i)=>co&&i!==1?'':`${co?(E?'<h3>Chi vive in casa</h3>':''):'<h3>'+esc(gN(i))+'</h3>'}${i===a&&st1?'<p class="sub">Un nome solo, anche quello di una famiglia.</p>':''}<div class="gin">${(i===a&&st1?L.slice(0,1):L).map((q,j)=>[q,j]).filter(([q,j])=>!(E&&i===T&&!j)).map(([q,j])=>`<div class="grow"><input data-pn="${i},${j}" value="${esc(q.nome||'')}" maxlength="40" autocomplete="off" placeholder="${i===a&&!j?'Famiglia '+(i+1):'Persona '+(j+1)}" aria-label="Nome"><select data-pq="${i},${j}" aria-label="Quante persone">${gOpt(q.n||1)}</select>${j?`<button type="button" class="g" data-g="pdel" data-v="${i},${j}" aria-label="Togli">✕</button>`:''}</div>`).join('')}</div>${i===a&&st1?'':`<div class="btns" style="margin-top:6px"><button type="button" class="g" data-g="padd" data-v="${i}">Aggiungi un nome</button></div>`}`).join('')}`}
+    <h3>Come ti chiami?</h3><div class="gin"><div class="grow"><input data-pn="${T},0" value="${esc(T0.nome||'')}" maxlength="40" autocomplete="off" placeholder="Il tuo nome" aria-label="Il tuo nome"></div></div>
+    <h3>Tu chi sei?</h3><div class="opz opm"><label><input type="radio" name="g-est" data-w="est" value="0"${E?'':' checked'}> <span>${co?'Vivo in casa':'Vivo '+esc(xp('in',gN(T)))}<small>Paghi la tua parte come gli altri.</small></span></label>
+    <label><input type="radio" name="g-est" data-w="est" value="1"${E?' checked':''}> <span>Sono il proprietario<small>Non ci vivi: non paghi la divisione, puoi ricevere i soldi e confermare i pagamenti. Se una casa resta vuota, la sua parte è tua.</small></span></label></div>
+    ${W.pers.map((L,i)=>co&&i!==1?'':`${co?'<h3>Chi vive in casa</h3>':'<h3>'+esc(gN(i))+'</h3>'}${i===a&&st1?'<p class="sub">Un nome solo, anche quello di una famiglia.</p>':''}<div class="gin">${(i===a&&st1?L.slice(0,1):L).map((q,j)=>[q,j]).filter(([q,j])=>!(E&&i===T&&!j)).map(([q,j])=>i===T&&!j?`<div class="grow"><span class="gtu">Tu</span><select data-pq="${i},${j}" aria-label="Quante persone siete">${gOpt(q.n||1)}</select></div>`:`<div class="grow"><input data-pn="${i},${j}" value="${esc(q.nome||'')}" maxlength="40" autocomplete="off" placeholder="${i===a&&!j?'Famiglia '+(i+1):'Persona '+(j+1)}" aria-label="Nome"><select data-pq="${i},${j}" aria-label="Quante persone">${gOpt(q.n||1)}</select>${j?`<button type="button" class="g" data-g="pdel" data-v="${i},${j}" aria-label="Togli">✕</button>`:''}</div>`).join('')}</div>${i===a&&st1?'':`<div class="btns" style="margin-top:6px"><button type="button" class="g" data-g="padd" data-v="${i}">Aggiungi un nome</button></div>`}`).join('')}`}
   if(p==='paga'){const a=gA(),op=[],co=W.modo==='coinq',st1=gStima();W.pers.forEach((L,i)=>(co&&i!==1?[]:i===a&&st1?L.slice(0,1):L).forEach((q,j)=>op.push([i+','+j,(q.nome||'').trim()||(i===a&&!co&&!j?'Famiglia '+(i+1):'Persona '+(j+1)),W.est&&i===gT()&&!j?'Proprietario, non ci vive':co?'':gN(i)])));
     return `<h2>Chi paga le bollette al fornitore?</h2><p class="sub">Se paga una persona, l'app dice agli altri quanto darle.</p><div class="opz opm">
     ${op.map(([k,n,h])=>`<label><input type="radio" name="g-resp" data-w="resp" value="${k}"${W.resp===k?' checked':''}> <span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}
