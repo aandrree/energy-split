@@ -324,7 +324,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .ach .rf{stroke:var(--sl);stroke-width:1.5;stroke-dasharray:6 4}
 .ach .xh{stroke:var(--sl);stroke-width:1}
 .ach text{fill:var(--sl);font-size:12px;font-family:inherit;font-variant-numeric:tabular-nums}
-.ach text.vl{fill:var(--ink);font-weight:700}
+.ach text.vl{fill:var(--ink);font-weight:700}.ach text.un{font-weight:700}
 .ach .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ach .ar{stroke:none;opacity:.1}
 .ach .dt{stroke:var(--bg);stroke-width:2}
@@ -1528,14 +1528,15 @@ const tastiera=(svg,n,show,hide,start)=>{let cur=null;
     else if(k==='Escape'){hide();return}else return;e.preventDefault();cur=i;show(i)});
   return i=>{cur=i}};
 const fmtAsse=(Ys,v)=>{const st=Ys.t.length>1?Ys.t[1]-Ys.t[0]:1,d=st>=1?0:st>=0.1?1:2;return new Intl.NumberFormat('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v)};
+const unita=(svg,u)=>{if(u)svg.append(sv('text',{class:'un',x:2,y:11,'text-anchor':'start'},u))};
 const griglia=(svg,Ys,Yp,ml,W,mr)=>{for(const v of Ys.t){svg.append(sv('line',{class:v===0?'bl':'gl',x1:ml,x2:W-mr,y1:Yp(v),y2:Yp(v)}));svg.append(sv('text',{x:ml-8,y:Yp(v)+4,'text-anchor':'end'},fmtAsse(Ys,v)))}};
 
 const lineChart=(host,W,o)=>{
-  const nar=W<520,H=nar?250:300,ml=nar?40:52,mr=nar?8:16,mt=18,mb=42,pw=W-ml-mr,ph=H-mt-mb;
+  const nar=W<520,H=nar?250:300,ml=nar?40:52,mr=nar?8:16,mt=o.unit?30:18,mb=42,pw=W-ml-mr,ph=H-mt-mb;
   const all=o.series.flatMap(s=>s.v.filter(v=>v!=null)),Ys=scalaY(Math.max(0,...all)*1.04);
   const X=i=>ml+(o.n<=1?pw/2:i*pw/(o.n-1)),Yp=v=>mt+ph-v/Ys.top*ph;
   const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,tabindex:0,role:'img','aria-label':o.label});
-  griglia(svg,Ys,Yp,ml,W,mr);
+  griglia(svg,Ys,Yp,ml,W,mr);unita(svg,o.unit);
   for(let i=0;i<o.n;i++){const tk=o.tick(i);if(!tk)continue;
     if(tk[0])svg.append(sv('text',{x:X(i),y:H-mb+18,'text-anchor':'middle'},tk[0]));
     if(tk[1])svg.append(sv('text',{x:X(i),y:H-mb+34,'text-anchor':'middle'},tk[1]))}
@@ -1561,10 +1562,10 @@ const lineChart=(host,W,o)=>{
 };
 
 const barChart=(host,W,o)=>{
-  const nar=W<520,H=nar?250:300,ml=nar?40:52,mr=nar?8:16,mt=26,mb=42,pw=W-ml-mr,ph=H-mt-mb,n=o.bars.length,slot=pw/n,bw=Math.min(24,slot*0.6);
+  const nar=W<520,H=nar?250:300,ml=nar?40:52,mr=nar?8:16,mt=o.unit?34:26,mb=42,pw=W-ml-mr,ph=H-mt-mb,n=o.bars.length,slot=pw/n,bw=Math.min(24,slot*0.6);
   const Ys=scalaY(Math.max(0,...o.bars.map(b=>b.v))*1.08),Yp=v=>mt+ph-v/Ys.top*ph;
   const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,tabindex:0,role:'img','aria-label':o.label});
-  griglia(svg,Ys,Yp,ml,W,mr);
+  griglia(svg,Ys,Yp,ml,W,mr);unita(svg,o.unit);
   const marks=o.bars.map((b,i)=>{const cx=ml+slot*(i+.5),y=Yp(b.v),y0=Yp(0),r=Math.min(4,y0-y,bw/2),l=cx-bw/2,rr=cx+bw/2;
     const p=sv('path',{class:'br',d:`M${l} ${y0}V${y+r}Q${l} ${y} ${l+r} ${y}H${rr-r}Q${rr} ${y} ${rr} ${y+r}V${y0}Z`,style:'fill:var(--c1)'});svg.append(p);
     svg.append(sv('text',{class:'vl',x:cx,y:y-7,'text-anchor':'middle'},b.txt));
@@ -1585,13 +1586,13 @@ const TM0={"2021-01":2.2,"2021-02":6.8,"2021-03":9.0,"2021-04":11.7,"2021-05":15
 const tm=m=>m in S.tm?S.tm[m]:MIL()?TM0[m]:undefined;
 // striscia sotto il grafico mese per mese, sugli stessi mesi (asse proprio: niente doppio asse)
 const tempStriscia=(host,W,M)=>{const v=M.map(m=>tm(m)??null),ok=v.filter(x=>x!=null);if(!ok.length)return;
-  const nar=W<520,H=nar?96:108,ml=nar?40:52,mr=nar?8:16,mt=10,mb=10,pw=W-ml-mr,ph=H-mt-mb,n=M.length;
+  const nar=W<520,H=nar?108:120,ml=nar?40:52,mr=nar?8:16,mt=22,mb=10,pw=W-ml-mr,ph=H-mt-mb,n=M.length;
   const lo=Math.min(0,Math.floor(Math.min(...ok)/10)*10),hi=Math.max(30,Math.ceil(Math.max(...ok)/10)*10);
   const X=i=>ml+(n<=1?pw/2:i*pw/(n-1)),Yp=x=>mt+ph-(x-lo)/(hi-lo)*ph;
   const box=document.createElement('div');box.className='tstr';
   const tt=document.createElement('div');tt.className='tsl';tt.innerHTML='<i class="lk" style="--c:var(--c8)"></i>Temperatura media a '+esc(S.cfg.citta.n)+', in °C';box.append(tt);
   const svg=sv('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,'aria-hidden':'true'});
-  for(let g=lo;g<=hi;g+=10){svg.append(sv('line',{class:g===0?'bl':'gl',x1:ml,x2:W-mr,y1:Yp(g),y2:Yp(g)}));svg.append(sv('text',{x:ml-8,y:Yp(g)+4,'text-anchor':'end'},String(g)))}
+  unita(svg,'°C');for(let g=lo;g<=hi;g+=10){svg.append(sv('line',{class:g===0?'bl':'gl',x1:ml,x2:W-mr,y1:Yp(g),y2:Yp(g)}));svg.append(sv('text',{x:ml-8,y:Yp(g)+4,'text-anchor':'end'},String(g)))}
   const segs=[];let gq=[];v.forEach((x,i)=>{if(x==null){if(gq.length)segs.push(gq);gq=[]}else gq.push([X(i),Yp(x)])});if(gq.length)segs.push(gq);
   for(const p of segs){if(p.length>1)svg.append(sv('path',{class:'ln',d:'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'),style:'stroke:var(--c8)'}));else svg.append(sv('circle',{class:'dt',cx:p[0][0],cy:p[0][1],r:3,style:'fill:var(--c8)'}))}
   box.append(svg);host.append(box)};
@@ -1647,7 +1648,7 @@ const disegnaAndamento=()=>{
     // la tua parte (casa giù), dai mesi con le due case
     const giu=M.map(m=>{if(X)return val[m]==null?null:extDel(m).filter(xin).reduce((a,x)=>a+extDiv(x,m).tu,0);if(RAC()||COI()||K==='p'||m<S.inizio||val[m]==null)return null;const r=rec(t,store(t)[m]);return r?(K==='q'?r.tu:r.eTu):null});
     if(giu.some(v=>v!=null))$('aleg').innerHTML='<span class="li"><i class="lk" style="--c:var(--c1)"></i>'+(X?'Spesa intera':'Bolletta intera')+'</span><span class="li"><i class="lk" style="--c:var(--c2)"></i>'+esc(cap(X?ME()+' (la sua parte)':hT()))+'</span>';
-    lineChart(host,W,{n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(fine)+'. I numeri sono nella tabella qui sotto.',
+    lineChart(host,W,{unit:u,n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(fine)+'. I numeri sono nella tabella qui sotto.',
       tick:i=>{const lab0=i===0&&lbl0;if(!on(i)&&!lab0)return null;const yr=M[i].slice(5)==='01'||i===0||(i===first&&!lbl0);return [AB3[+M[i].slice(5)-1],yr?M[i].slice(0,4):'']},
       ref:!X&&!RAC()&&!COI()&&S.inizio>start&&S.inizio<=fine?{i:M.indexOf(S.inizio),label:'da qui si divide'}:null,
       series:[{col:'var(--c1)',v:M.map(m=>val[m]??null)}].concat(giu.some(v=>v!=null)?[{col:'var(--c2)',v:giu}]:[]),
@@ -1669,14 +1670,14 @@ const disegnaAndamento=()=>{
     for(const y of ys){const b=document.createElement('button');b.type='button';b.className='g';b.dataset.ay=y;b.setAttribute('aria-pressed',String(!A.off[t+y]));
       const k=document.createElement('i');k.className='lk';k.style.setProperty('--c',colAnno(ys,y));b.append(k,document.createTextNode(y));$('aleg').append(b)}
     if(!vis.length){const p=document.createElement('p');p.className='sub';p.textContent='Scegli almeno un anno.';host.append(p)}
-    else lineChart(host,W,{n:12,label:COSA+' '+del+' mese per mese, un anno per linea: '+vis.join(', ')+'. I numeri sono nella tabella qui sotto.',
+    else lineChart(host,W,{unit:u,n:12,label:COSA+' '+del+' mese per mese, un anno per linea: '+vis.join(', ')+'. I numeri sono nella tabella qui sotto.',
       tick:i=>W<520&&i%2?null:[AB3[i],''],
       series:vis.map(y=>({col:colAnno(ys,y),v:AB3.map((_,k)=>val[key(y)(k)]??null)})),
       tip:i=>({h:cap(MESI[i]),rows:vis.slice().reverse().map(y=>{const v=val[key(y)(i)];return {col:colAnno(ys,y),v:v==null?'—':F(v),s:y}})})});
   } else {
     const ys=AT.filter(y=>ann(y).mm.length&&y>=y1&&y<=y2),bars=ys.map(y=>{const A1=ann(y),mm=A1.mm;return {y,tot:A1.v,n:mm.length,da:mm[0],a:mm[mm.length-1]}});
     $('asub').textContent=(K==='p'?'Prezzo medio '+del+' di ogni anno, in '+u+'.':COSA+' '+del+' di ogni anno, in '+u+'. Sotto gli anni incompleti c\'è il numero di mesi.')+nota;
-    barChart(host,W,{label:COSA+' '+del+' anno per anno. I numeri sono nella tabella qui sotto.',bars:bars.map(b=>({label:b.y,sub:b.n<12?b.n+(b.n===1?' mese':' mesi'):'',v:b.tot,txt:K==='p'?nq.format(b.tot):K==='e'?eu0.format(b.tot):n0.format(b.tot),
+    barChart(host,W,{unit:u,label:COSA+' '+del+' anno per anno. I numeri sono nella tabella qui sotto.',bars:bars.map(b=>({label:b.y,sub:b.n<12?b.n+(b.n===1?' mese':' mesi'):'',v:b.tot,txt:K==='p'?nq.format(b.tot):K==='e'?eu0.format(b.tot):n0.format(b.tot),
       tip:{h:b.y,rows:[{col:'var(--c1)',v:K==='q'?n0.format(b.tot)+' '+u:F(b.tot),s:(K==='p'?'prezzo medio, ':'')+(b.n<12?'da '+MESI[+b.da.slice(5)-1]+' a '+MESI[+b.a.slice(5)-1]:'tutto l\'anno')}].concat(K==='p'?[]:[{v:K==='q'?n0.format(b.tot/b.n)+' '+u:F(b.tot/b.n),s:'in media al mese'}])}}))});
   }
   // tabella: mesi per riga, anni per colonna
@@ -1696,7 +1697,7 @@ const aqStat=()=>{const host=$('ach'),K=A.k;host.textContent='';$('aleg').textCo
   const fm=x=>K==='e'?eu0.format(x):K==='p'?n2.format(x):n0.format(x),fu=x=>K==='e'?eu.format(x):fm(x)+' '+u;
   $('asub').textContent=(K==='q'?'Consumo':K==='e'?'Spesa':'Prezzo')+' di ogni bolletta dell\'acqua, in '+u+'. Sotto ogni barra il mese in cui finisce.';
   const W=Math.max(320,Math.floor(host.clientWidth||600));
-  barChart(host,W,{label:'Acqua, una barra per bolletta. I numeri sono nella tabella qui sotto.',bars:LL.map(b=>{const g=ggTra(b.da,b.a),rows=[{col:'var(--c1)',v:fu(v(b)),s:K==='p'?'al metro cubo':K==='q'?'consumo':'spesa'},{v:g+' giorni',s:'periodo'}];
+  barChart(host,W,{unit:u,label:'Acqua, una barra per bolletta. I numeri sono nella tabella qui sotto.',bars:LL.map(b=>{const g=ggTra(b.da,b.a),rows=[{col:'var(--c1)',v:fu(v(b)),s:K==='p'?'al metro cubo':K==='q'?'consumo':'spesa'},{v:g+' giorni',s:'periodo'}];
     if(K!=='q'&&b.mc>0)rows.push({v:n0.format(b.mc)+' m³',s:'consumo'});if(K!=='e'&&b.euro>0)rows.push({v:eu.format(b.euro),s:'spesa'});if(b.mc>0)rows.push({v:n0.format(b.mc*1000/g)+' litri',s:'al giorno'});
     return {label:AB3[+b.a.slice(5,7)-1],sub:b.a.slice(0,4),v:v(b),txt:fm(v(b)),tip:{h:aqPer(b),rows}}})});
   let h='<table><thead><tr><th>Periodo</th><th>Giorni</th><th>m³</th><th>Litri al giorno</th><th>Spesa</th><th>€/m³</th></tr></thead><tbody>';
@@ -1984,23 +1985,6 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));el
     if(DM.length){if(big==='✓'){const net=DM.reduce((a,d)=>a+(d.a===me?d.e:-d.e),0),tutti=DM.every(d=>dirOk(m,d));big=E(Math.abs(net));sub=net>=0?(tutti?'✓ hai ricevuto tutto':'da ricevere'):'da dare';k=tutti?'ok':''}
       dl='<ul class="ydl">'+DM.map(d=>{const ok=dirOk(m,d),in_=d.a===me,pp=(S.pagX[m]||{})[d.key];return '<li><span><b>'+esc(in_?cap(d.dn)+' '+dVb(d.dn,'ti deve','ti devono'):'Devi dare a '+d.an)+'</b><small>'+esc(d.n.join(', '))+'</small></span><b class="v">'+E(d.e)+'</b><span class="yma"><span class="tg '+(ok?'ok':'da')+'">'+(ok?'✓ '+(in_?'Ricevuto':'Dato'):in_?'Da ricevere':'Da dare')+'</span>'+(!ok?'<button type="button" class="sm2" data-rp="dpag" data-k="'+esc(d.key)+'">'+(in_?'Segna ricevuto':'Segna pagato')+'</button>':'')+(pp?'<button type="button" class="g sm2" data-rp="dunpag" data-k="'+esc(d.key)+'">Annulla</button>':'')+'</span></li>'}).join('')+'</ul>'}
     L+='<div class="ymc'+(k?' '+k:'')+'"><p class="ymk">Tu · '+esc(nm)+'</p><div class="ymv">'+big+'</div><p class="yms">'+esc(sub)+'</p>'+(act?'<div class="yma">'+act+'</div>':'')+dl+'</div>'}
-  // da sistemare: pagamenti che mancano (anche dei mesi prima), bollette mancanti
-  const D=[];
-  for(const x of PG){if(x.id===me)continue;const st=statoX(m,x,c);if(st.k==='ok')continue;const p=pagOf(m,x.id),d=p?x.e-p.e:x.e;
-    D.push(row(av(x.nome),cap(x.nome)+(me===RS?dVb(x.nome,' ti deve ancora',' ti devono ancora'):dVb(x.nome,' deve ancora pagare',' devono ancora pagare')),cap(lab(m))+(me===RS?'':' · da dare '+xp('a',rn)),E(d),'data-p="sp-chi" data-chi="'+esc(x.id)+'"'))}
-  for(const x of RC){if(x.id===me)continue;const p=pagOf(m,x.id);if(p&&Math.abs(p.e-x.e)<0.5)continue;D.push(row(av(x.nome),cap(x.nome)+dVb(x.nome,' deve ricevere',' devono ricevere'),cap(lab(m))+' · ha anticipato una spesa',E(-x.e),'data-p="sp-chi" data-chi="'+esc(x.id)+'"'))}
-  for(const d of dirM(m,c)){if(d.da===me||d.a===me||dirOk(m,d))continue;D.push(row(av(d.dn),cap(d.dn)+' '+dVb(d.dn,'deve','devono')+' dare a '+d.an,cap(lab(m))+' · '+d.n.join(', '),E(d.e),'data-p="sp-chi" data-chi="'+esc(d.da)+'"'))}
-  for(const t of c.mancaH)D.push(row(ico('boll'),t,'Aggiungila in Aggiungi','','data-go="aggiungi"'));
-  const open={};for(const x of ms){if(x===m)continue;const cx=conto(x);for(const y of [...paganti(x,cx),...ricevono(x,cx)]){if(y.id===me&&me!==RS)continue;const p=pagOf(x,y.id),d=p?y.e-p.e:y.e;if(Math.abs(d)<0.5)continue;const o=open[y.id]=open[y.id]||{id:y.id,nome:y.nome,s:0,ms:[]};o.s+=d;o.ms.push(x)}}
-  {const od={};for(const x of ms){if(x===m)continue;for(const d of dirM(x)){if(dirOk(x,d))continue;const o=od[d.key]=od[d.key]||{d,s:0,ms:[]};o.s+=d.e;o.ms.push(x)}}
-    for(const {d,s,ms:mm} of Object.values(od))D.push(row(av(d.dn),d.a===me?cap(d.dn)+' '+dVb(d.dn,'ti deve','ti devono'):d.da===me?'Devi dare a '+d.an:cap(d.dn)+' '+dVb(d.dn,'deve','devono')+' dare a '+d.an,'Mesi prima: '+mm.map(lab).join(', ')+' · '+d.n.join(', '),E(s),'data-p="sp-chi" data-chi="'+esc(d.a===me?d.da:d.da===me?d.a:d.da)+'"'))}
-  for(const o of Object.values(open))D.push(row(av(o.nome),cap(o.nome)+(o.s<0?dVb(o.nome,' deve ricevere',' devono ricevere'):dVb(o.nome,' deve ancora pagare',' devono ancora pagare')),'Mesi prima: '+o.ms.map(lab).join(', '),E(Math.abs(o.s)),'data-p="sp-chi" data-chi="'+esc(o.id)+'"'));
-  {const mio=[];for(const x of ms){if(x===m||!me||me===RS)continue;const cx=conto(x),q=quoteM(x,cx).find(y=>y.id===me);if(!q||Math.abs(q.e)<0.005)continue;const st=statoX(x,q,cx);if(st.k!=='ok')mio.push(x)}
-    if(mio.length)D.unshift(row(av(chiNome(me)||ME()),'Ti mancano dei mesi',mio.map(lab).join(', '),'','data-p="sp-chi" data-chi="'+esc(me)+'"'))}
-  L+='<h3 class="ymh">Da sistemare</h3>'+(D.length?'<ul class="mrl">'+D.join('')+'</ul>':'<p class="pari"><span aria-hidden="true">✓ </span>Tutto a posto.</p>');
-  // il mese in breve → la sua pagina in Spese
-  if(c.v.length){const tot=Q.reduce((a,x)=>a+x.e+(x.ant||0),0);L+='<h3 class="ymh">Il mese</h3><ul class="mrl">'+row(ico('cal'),'Spese di '+lab(m),c.v.map(x=>x.nome).join(', '),E(tot),'data-spgo="'+esc(m)+'"')+'</ul>'}
-  L+='<div class="btns" style="margin-top:14px">'+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+(EXT()?'<button type="button" class="g" data-rp="spesa">+ Aggiungi spesa</button>':'')+'</div>';
   el.innerHTML='<div>'+L+'</div>'};
 const rpClick=async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const ms=rpMonths(),m=b.dataset.m||(RP&&ms.includes(RP)?RP:rpDef(ms)),a=b.dataset.rp;
   if(a==='-1'||a==='1'){const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(m)+(+a)));RP=ms[i];riepRender();
@@ -2228,7 +2212,7 @@ const render=()=>{
       {const DM=dirM(m,c),din=DM.filter(d=>d.a===shMe&&!dirOk(m,d)).reduce((a,d)=>a+d.e,0),dout=DM.filter(d=>d.da===shMe&&!dirOk(m,d)).reduce((a,d)=>a+d.e,0);if(din>0.005)tuA+='<small>ricevi '+E(din)+'</small>';if(dout>0.005)tuA+='<small class="ko">dai '+E(dout)+'</small>'}}}
     const itx=[I.gb?'Gas '+eu.format(I.gb.euro):'',I.lb?'Luce '+eu.format(I.lb.euro+(I.lb.canone||0)):'',hasW?'Acqua '+eu.format(WE):'',hasX?(XL.length===1?xNm(XL[0].x):'Altre spese')+' '+eu.format(XE):''].filter(Boolean).join(' · ');
     rows.push([m,'<li><button type="button" class="mrow" data-spm="'+me+'">'+ico('cal')+'<span><b>'+esc(cap(lab(m)))+'</b><small>'+esc(itx||'Niente')+'</small></span><span class="amt">'+E(totB)+tuA+'</span>'+svgR.replace('<svg','<svg class="chev"')+'</button></li>']);
-    MC[m]=(`<article class="mc"><div class="mch"><h3>${esc(cap(lab(m)))}</h3><div class="acts">${dG||dL?`<button type="button" class="g" data-act="rc" data-m="${me}">Ricalcola</button>`:''}</div></div>
+    MC[m]=(`<article class="mc"><div class="mch"><h3>${esc(cap(lab(m)))}</h3><div class="acts">${dG||dL?`<button type="button" class="g" data-act="rc" data-m="${me}">Ricalcola</button>`:''}<button type="button" class="g" data-rp="copia" data-m="${me}">Copia riepilogo</button></div></div>
       <div class="mcg">
         <div><h4>Spese</h4><table class="mt"><tbody><tr class="sv-g"><th>Gas</th>${bill('gas',I.gb)}</tr><tr class="sv-l"><th>Luce</th>${bill('luce',I.lb)}</tr>${hasW?`<tr><th>Acqua</th><td>${WM?esc(n1.format(WM))+' m³':''}</td><td>${E(WE)}</td></tr>`:''}${hasX?`<tr><th>Altre spese</th><td></td><td>${E(XE)}</td></tr>`:''}<tr class="tot"><th>Totale</th><td></td><td>${E(totB)}</td></tr></tbody></table>${det}</div>
         <div class="split"><h4>Chi paga</h4><table class="mt${hasW||hasX?' w4':''}"><thead><tr><th></th><th class="sv-g">Gas</th><th class="sv-l">Luce</th>${hasW?'<th>Acqua</th>':''}${hasX?'<th>Altre</th>':''}<th>Totale</th></tr></thead><tbody>${pay}</tbody></table>${bar}${dirH(m)}${notes}</div>
