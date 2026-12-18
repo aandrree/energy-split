@@ -3223,13 +3223,15 @@ let W=null,GCIT=[];
 const gN=i=>(W.nomi[i]||'').trim()||'Appartamento '+(i+1);
 const gStima=()=>W.nc===2&&W.prima===true;
 const gA=()=>gStima()?W.giaA:0;
+// la casa di chi crea (la prima persona della lista è lui/lei): con i coinquilini la lista 1
+const gT=()=>W.modo==='coinq'?1:[...Array(W.nc).keys()].find(i=>i!==gA());
 const gPassi=()=>{const p=W.intro?['intro']:[];p.push('modo');if(W.modo==='raccolta')return [...p,'fine'];if(W.modo==='coinq')return [...p,'mese','persone','paga','fine'];
   p.push('case','nomi');if(W.nc===2)p.push('prima');if(!gStima())p.push('perc');p.push('mese');if(gStima())p.push('clima');p.push('persone','paga','fine');return p};
 const gPari=n=>{const b=Math.floor(1000/n)/10,a=Array(n).fill(b);a[n-1]=Math.round((100-b*(n-1))*10)/10;return a};
 const guidaDa=()=>{const c=S.cfg,hx=c.metodo==='perc'?c.case:[],pr=p=>({id:p.id,nome:p.nome,n:p.n||1});
   const w={p:'',modo:c.modo,gas:stSel('gas'),luce:stSel('luce'),acqua:stSel('acqua'),ext:c.ext!==false,nc:2+hx.length,nomi:[c.casaA,c.casaT,...hx.map(h=>h.nome)],ids:[null,null,...hx.map(h=>h.id)],
     prima:c.metodo==='stima',giaA:0,inizio:okM(S.inizio)?S.inizio:ymd(new Date()).slice(0,7),
-    perc:[Math.round((100-c.perc-hx.reduce((a,h)=>a+h.perc,0))*10)/10,c.perc,...hx.map(h=>h.perc)],citta:c.citta,risc:c.risc==='ele'?'ele':'gas',cond:c.cond!==false,
+    perc:[Math.round((100-c.perc-hx.reduce((a,h)=>a+h.perc,0))*10)/10,c.perc,...hx.map(h=>h.perc)],citta:c.citta,risc:c.risc==='ele'?'ele':'gas',cond:c.cond!==false,est:!!c.ioEst,
     pers:[[{id:'al',nome:c.al,n:c.nA||1},...(c.metodo==='perc'&&c.modo!=='coinq'?S.osp.filter(p=>p.casa==='al'&&p.tipo==='fisso').map(pr):[])],[{id:'tu',nome:c.io,n:c.ioN||1},...S.osp.filter(p=>!p.casa&&p.tipo==='fisso').map(pr)],...hx.map(h=>S.osp.filter(p=>p.casa===h.id&&p.tipo==='fisso').map(pr))],resp:null};
   const r=RESP();if(r==='ognuno')w.resp='ognuno';else w.pers.forEach((L,i)=>L.forEach((p,j)=>{if(p.id===r)w.resp=i+','+j}));
   return w};
@@ -3269,13 +3271,17 @@ const gBody=()=>{const p=W.p;
     <div class="gnum" id="g-cr">${GCIT.map((x,i)=>`<button type="button" class="g" data-g="cit" data-v="${i}">${esc(x.name+(x.admin2&&x.admin2!==x.name?' ('+x.admin2+')':x.admin1?' ('+x.admin1+')':''))}</button>`).join('')}</div>
     <h3>Come si scalda «${a}»?</h3><div class="opz opm"><label><input type="radio" name="g-risc" data-w="risc" value="gas"${W.risc!=='ele'?' checked':''}> <span>Caldaia a gas</span></label><label><input type="radio" name="g-risc" data-w="risc" value="ele"${W.risc==='ele'?' checked':''}> <span>Pompa di calore o stufe elettriche</span></label></div>
     <h3>D'estate «${a}» usa il condizionatore?</h3><div class="opz opr"><label><input type="radio" name="g-cond" data-w="cond" value="1"${W.cond?' checked':''}> <span>Sì</span></label><label><input type="radio" name="g-cond" data-w="cond" value="0"${!W.cond?' checked':''}> <span>No</span></label></div>`}
-  if(p==='persone'){const a=gA(),co=W.modo==='coinq',st1=gStima();return `<h2>${co?'Chi vive in casa?':'Chi vive in ogni casa?'}</h2><p class="sub">Per ogni nome scegli quante persone sono. Chi passa solo ogni tanto lo aggiungi dopo in Impostazioni, come «a giorni».</p>
-    ${W.pers.map((L,i)=>co&&i!==1?'':`${co?'':'<h3>'+esc(gN(i))+'</h3>'}${i===a&&st1?'<p class="sub">Un nome solo, anche quello di una famiglia.</p>':''}<div class="gin">${(i===a&&st1?L.slice(0,1):L).map((q,j)=>`<div class="grow"><input data-pn="${i},${j}" value="${esc(q.nome||'')}" maxlength="40" autocomplete="off" placeholder="${i===a&&!j?'Famiglia '+(i+1):'Persona '+(j+1)}" aria-label="Nome"><select data-pq="${i},${j}" aria-label="Quante persone">${gOpt(q.n||1)}</select>${j?`<button type="button" class="g" data-g="pdel" data-v="${i},${j}" aria-label="Togli">✕</button>`:''}</div>`).join('')}</div>${i===a&&st1?'':`<div class="btns" style="margin-top:6px"><button type="button" class="g" data-g="padd" data-v="${i}">Aggiungi un nome</button></div>`}`).join('')}`}
-  if(p==='paga'){const a=gA(),op=[],co=W.modo==='coinq',st1=gStima();W.pers.forEach((L,i)=>(co&&i!==1?[]:i===a&&st1?L.slice(0,1):L).forEach((q,j)=>op.push([i+','+j,(q.nome||'').trim()||(i===a&&!co&&!j?'Famiglia '+(i+1):'Persona '+(j+1)),co?'':gN(i)])));
+  if(p==='persone'){const a=gA(),co=W.modo==='coinq',st1=gStima(),T=gT(),E=!!W.est,T0=W.pers[T][0]||{};return `<h2>${co?'Chi vive in casa?':'Chi vive in ogni casa?'}</h2><p class="sub">Per ogni nome scegli quante persone sono. Chi passa solo ogni tanto lo aggiungi dopo in Impostazioni, come «a giorni».</p>
+    <h3>Tu ci vivi?</h3><div class="opz opm"><label><input type="radio" name="g-est" data-w="est" value="0"${E?'':' checked'}> <span>Sì${co?', vivo in casa':', vivo '+esc(xp('in',gN(T)))}<small>Paghi la tua parte come gli altri.</small></span></label>
+    <label><input type="radio" name="g-est" data-w="est" value="1"${E?' checked':''}> <span>No, gestisco la casa<small>Per esempio il proprietario: non paghi la divisione, puoi ricevere i soldi e confermare i pagamenti. Se una casa resta vuota, la sua parte è tua.</small></span></label></div>
+    ${E?`<h3>Il tuo nome</h3><div class="gin"><div class="grow"><input data-pn="${T},0" value="${esc(T0.nome||'')}" maxlength="40" autocomplete="off" placeholder="Il tuo nome" aria-label="Il tuo nome"></div></div>`:''}
+    ${W.pers.map((L,i)=>co&&i!==1?'':`${co?(E?'<h3>Chi vive in casa</h3>':''):'<h3>'+esc(gN(i))+'</h3>'}${i===a&&st1?'<p class="sub">Un nome solo, anche quello di una famiglia.</p>':''}<div class="gin">${(i===a&&st1?L.slice(0,1):L).map((q,j)=>[q,j]).filter(([q,j])=>!(E&&i===T&&!j)).map(([q,j])=>`<div class="grow"><input data-pn="${i},${j}" value="${esc(q.nome||'')}" maxlength="40" autocomplete="off" placeholder="${i===a&&!j?'Famiglia '+(i+1):'Persona '+(j+1)}" aria-label="Nome"><select data-pq="${i},${j}" aria-label="Quante persone">${gOpt(q.n||1)}</select>${j?`<button type="button" class="g" data-g="pdel" data-v="${i},${j}" aria-label="Togli">✕</button>`:''}</div>`).join('')}</div>${i===a&&st1?'':`<div class="btns" style="margin-top:6px"><button type="button" class="g" data-g="padd" data-v="${i}">Aggiungi un nome</button></div>`}`).join('')}`}
+  if(p==='paga'){const a=gA(),op=[],co=W.modo==='coinq',st1=gStima();W.pers.forEach((L,i)=>(co&&i!==1?[]:i===a&&st1?L.slice(0,1):L).forEach((q,j)=>op.push([i+','+j,(q.nome||'').trim()||(i===a&&!co&&!j?'Famiglia '+(i+1):'Persona '+(j+1)),W.est&&i===gT()&&!j?'Gestisce la casa, non ci vive':co?'':gN(i)])));
     return `<h2>Chi paga le bollette al fornitore?</h2><p class="sub">Se paga una persona, l'app dice agli altri quanto darle.</p><div class="opz opm">
     ${op.map(([k,n,h])=>`<label><input type="radio" name="g-resp" data-w="resp" value="${k}"${W.resp===k?' checked':''}> <span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}
     <label><input type="radio" name="g-resp" data-w="resp" value="ognuno"${W.resp==='ognuno'?' checked':''}> <span>Ognuno paga la sua parte<small>Ciascuno paga direttamente il fornitore.</small></span></label></div>`}
-  if(p==='fine'){const L=W.modo==='raccolta'?['Solo raccolta delle bollette, senza divisione.']:W.modo==='coinq'?['Bollette e spese si dividono tra chi vive in casa: '+(W.pers[1]||[]).map((q,j)=>(q.nome||'').trim()||'Persona '+(j+1)).join(', ')+'.','Si divide da '+lab(W.inizio)+'.']:[W.nc+' case: '+W.nomi.map((v,i)=>gN(i)).join(', ')+'.',gStima()?'Stima dai consumi passati: le bollette di prima sono di «'+gN(gA())+'».':'Percentuale fissa: '+W.nomi.map((v,i)=>gN(i)+' '+String(W.perc[i]).replace('.',',')+'%').join(', ')+'.','Si divide da '+lab(W.inizio)+'.',gStima()?cap(gN(gA()))+': '+(W.risc==='ele'?'riscaldamento elettrico':'caldaia a gas')+', '+(W.cond?'con':'senza')+' condizionatore, temperature di '+W.citta.n+'.':''].filter(Boolean);
+  if(p==='fine'){const L=W.modo==='raccolta'?['Solo raccolta delle bollette, senza divisione.']:W.modo==='coinq'?['Bollette e spese si dividono tra chi vive in casa: '+(W.pers[1]||[]).map((q,j)=>W.est&&!j?'':(q.nome||'').trim()||'Persona '+(j+1)).filter(Boolean).join(', ')+'.','Si divide da '+lab(W.inizio)+'.']:[W.nc+' case: '+W.nomi.map((v,i)=>gN(i)).join(', ')+'.',gStima()?'Stima dai consumi passati: le bollette di prima sono di «'+gN(gA())+'».':'Percentuale fissa: '+W.nomi.map((v,i)=>gN(i)+' '+String(W.perc[i]).replace('.',',')+'%').join(', ')+'.','Si divide da '+lab(W.inizio)+'.',gStima()?cap(gN(gA()))+': '+(W.risc==='ele'?'riscaldamento elettrico':'caldaia a gas')+', '+(W.cond?'con':'senza')+' condizionatore, temperature di '+W.citta.n+'.':''].filter(Boolean);
+    if(W.est&&W.modo!=='raccolta')L.push(cap((W.pers[gT()][0]||{}).nome||'Persona 1')+' gestisce la casa e non ci vive: non paga la divisione.');
     return `<h2>Tutto pronto</h2><ul class="gfin">${L.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul><p class="sub" style="margin-top:10px">Ora inserisci le bollette: con il PDF oppure a mano. Tutto si cambia quando vuoi in Impostazioni.</p>
     <div class="btns" style="margin-top:14px"><button type="button" data-g="bollette">Inserisci le bollette</button><button type="button" class="g" data-g="chiudi">Chiudi</button></div>`}
   return ''};
@@ -3300,7 +3306,7 @@ const guidaApplica=()=>{const w=W,c=JSON.parse(JSON.stringify(S.cfg));Object.ass
     L.forEach((q,j)=>{if(!j)return;const nome=(q.nome||'').trim();if(!nome)return;const v=q.id&&vecchi[q.id]&&vecchi[q.id].tipo==='fisso'?vecchi[q.id]:null,id=v?q.id:nid0();key['1,'+j]=id;
       const o={id,nome,tipo:'fisso',n:q.n||1};if(v&&v.dal)o.dal=v.dal;if(v&&v.al)o.al=v.al;osp.push(o)});
     c.resp=w.resp==='ognuno'?'ognuno':key[w.resp]||'tu';if(S.cfg.modo!=='coinq')rifaiMesi();
-    S.cfg=cfgClean(c);S.osp=ospClean(osp,S.cfg);S.inizio=w.inizio;sel=null;commit();return}
+    if(w.est){c.ioEst=true;c.ioN=1}else delete c.ioEst;S.cfg=cfgClean(c);S.osp=ospClean(osp,S.cfg);S.inizio=w.inizio;sel=null;commit();return}
   if(S.cfg.modo==='coinq')rifaiMesi();
   const st=gStima(),a=gA(),ord=[a,...[...Array(w.nc).keys()].filter(i=>i!==a)];
   const ids=new Set(S.osp.map(p=>p.id)),nid=()=>{let i;do i='p'+Math.random().toString(36).slice(2,8);while(ids.has(i));ids.add(i);return i};
@@ -3317,7 +3323,7 @@ const guidaApplica=()=>{const w=W,c=JSON.parse(JSON.stringify(S.cfg));Object.ass
     const v=q.id&&vecchi[q.id]&&vecchi[q.id].tipo==='fisso'?vecchi[q.id]:null,id=v?q.id:nid();key[i+','+j]=id;
     const o={id,nome,tipo:'fisso',n:q.n||1};if(v&&v.dal)o.dal=v.dal;if(v&&v.al)o.al=v.al;if(casa)o.casa=casa;osp.push(o)})});
   c.resp=w.resp==='ognuno'?'ognuno':key[w.resp]||'al';
-  S.cfg=cfgClean(c);S.osp=ospClean(osp,S.cfg);S.inizio=w.inizio;sel=null;commit()};
+  if(w.est){c.ioEst=true;c.ioN=1}else delete c.ioEst;S.cfg=cfgClean(c);S.osp=ospClean(osp,S.cfg);S.inizio=w.inizio;sel=null;commit()};
 const guidaChiudi=()=>{const d=$('guida');if(d.open){if(d.close)d.close();else d.removeAttribute('open')}};
 const guidaApri=intro=>{W=guidaDa();if(guidaServe())gVuota(W);W.intro=!!intro;W.p='';GCIT=[];gRender();const d=$('guida');if(!d.open){if(d.showModal)d.showModal();else d.setAttribute('open','')}const h=$('gw').querySelector('h2');if(h)h.focus({preventScroll:true})};
 // chiusa senza finire: la prima volta non si ripropone
@@ -3332,7 +3338,7 @@ $('gw').addEventListener('input',e=>{const t=e.target,d=t.dataset;
 $('gw').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.pq!=null){const [i,j]=d.pq.split(',').map(Number);W.pers[i][j].n=+t.value;return}
   if(d.w==='modo')W.modo=t.value;else if(['gas','luce','acqua','ext'].includes(d.w))W[d.w]=t.checked;
-  else if(d.w==='prima'){W.prima=t.value==='1';gRender();return}else if(d.w==='giaA'){W.giaA=+t.value;return}
+  else if(d.w==='prima'){W.prima=t.value==='1';gRender();return}else if(d.w==='est'){W.est=t.value==='1';gRender();return}else if(d.w==='giaA'){W.giaA=+t.value;return}
   else if(d.w==='risc')W.risc=t.value==='ele'?'ele':'gas';else if(d.w==='cond')W.cond=t.value!=='0';else if(d.w==='resp')W.resp=t.value;else if(d.w==='inizio')W.inizio=t.value});
 $('gw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='g-cq'){e.preventDefault();$('gw').querySelector('[data-g="citq"]').click()}});
 $('gw').addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,P=gPassi(),k=P.indexOf(W.p);
