@@ -536,6 +536,13 @@ button.pfk small{font-size:13px;color:var(--sl)}
 #impost .sth2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--sl);margin:28px 16px 8px}
 #impost .stk{margin:0;color:var(--ink);font-size:16px}
 #impost .stwd{max-width:620px;margin-top:12px;padding:0 16px;background:var(--soft);border-radius:16px}#impost .stwd summary{min-height:52px;font-weight:600}#impost .stwd[open]{padding-bottom:12px}
+#impost .lst.pgl{gap:0;margin-bottom:0;background:var(--soft);border-radius:16px;overflow:hidden}
+#impost .lst.pgl>.it.pr{background:none;border-radius:0}
+#impost .lst.pgl>.it.pr+.it.pr,#impost .lst.pgl>.cerca{border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+#impost .lst.pgl>.cerca{margin:0;border-radius:0;background:none}
+#impost .lst.pgl:not(:empty)+.cerca{margin-top:0;border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-top-left-radius:0;border-top-right-radius:0}
+#impost .lst.pgl:has(+.cerca){border-bottom-left-radius:0;border-bottom-right-radius:0}
+#c-pow>p.sub{font-size:13.5px;line-height:1.45;margin:8px 16px 0!important;max-width:600px}
 #impost .stc{background:var(--soft);border-color:transparent}#impost .stc.off{background:transparent;border-color:var(--line)}
 #impost .stln button{background:var(--soft);border-color:transparent}
 #impost .cres button{border-radius:999px}
@@ -883,10 +890,11 @@ button.pfk small{font-size:13px;color:var(--sl)}
     <div class="lst c-pcx noco" id="c-casex"></div>
     <div class="btns c-pcx noco" style="margin:4px 0 0"><button type="button" class="g" id="c-caseadd">Aggiungi un appartamento</button></div>
     <p class="sub noco" style="margin-top:4px">Scrivi i nomi come li diresti in una frase, per esempio «Appartamento 1» o «la casa su». I m² servono per dividere la TARI tra le case.</p>
+    <div id="c-pow" hidden><h3 style="margin-top:18px;font-size:16px">Proprietario</h3><div class="lst pgl" id="c-perso"></div><p class="sub">Non vive in nessuna casa e non paga la divisione: può pagare le bollette e confermare i pagamenti. Se ci va a vivere, scegli «Vive qui».</p></div>
     <h3 class="noco" style="margin-top:18px;font-size:16px"><span data-n="chiA">Chi vive in Appartamento 1</span></h3>
-    <div class="lst noco" id="c-persA"></div>
+    <div class="lst pgl noco" id="c-persA"></div>
     <h3 style="margin-top:18px;font-size:16px"><span data-n="chiT">Chi vive in Appartamento 2</span></h3>
-    <div class="lst" id="c-pers"></div>
+    <div class="lst pgl" id="c-pers"></div>
     <form id="fpers" class="cerca" novalidate><input id="c-pn" autocomplete="off" placeholder="Nome" aria-label="Nome" maxlength="40"><select id="c-pt" aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>
     <div id="c-persx" class="c-pcx noco"></div>
     <div id="c-persv"></div>
@@ -2224,6 +2232,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   $('r-mese').min=S.inizio;
   B.classList.toggle('no-osp',!ospiti().length);
   const g=curG();$('ospsel').innerHTML=ospiti().length>1?ospiti().map(p=>`<button type="button" class="g${p.id===g.id?' on':''}" aria-pressed="${p.id===g.id}" data-osp="${esc(p.id)}">${esc(xb(p.nome))}</button>`).join(''):'';
+  if(!$('c-perso').contains(document.activeElement))$('c-perso').innerHTML=persO();
   if(!$('c-pers').contains(document.activeElement))$('c-pers').innerHTML=persHTML();
   if(!$('c-persA').contains(document.activeElement))$('c-persA').innerHTML=persAH();
   if(!$('c-persv').contains(document.activeElement))$('c-persv').innerHTML=persV();
@@ -2234,16 +2243,16 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   $('c-cit').textContent=c.citta.n};
 const pRow=(p,x)=>{const n=p.n||1,E=nonQui(p),F=p.tipo==='fisso'&&!E;const ini=(String(p.nome||'').trim()[0]||'?').toUpperCase();return `<div class="it pr" data-id="${esc(p.id)}"><div class="prh"><span class="pav" aria-hidden="true">${esc(ini)}</span><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome" placeholder="${p.id==='al'?'Famiglia 1':p.id==='tu'?'Persona 1':'Nome'}">${x?`<button type="button" class="g x" data-k="x" aria-label="Togli ${esc(p.nome)}">Togli</button>`:''}</div>
   ${E?'':`<label class="rw"><span>Persone</span><input class="q" type="number" inputmode="numeric" data-k="n" min="1" max="20" step="1" value="${n}" aria-label="Quante persone"></label>`}
-  <label class="rw"><span>Come</span><select data-k="tipo" aria-label="Come"${p.id==='tu'&&!own()?' disabled':''}><option value="fisso"${F?' selected':''}>Vive qui</option><option value="giorni"${F||E?'':' selected'}>A giorni</option>${p.id==='tu'?`<option value="est"${E?' selected':''}>Non ci vive</option>`:''}</select></label>
+  <label class="rw"><span>Come</span><select data-k="tipo" aria-label="Come"${p.id==='tu'&&!own()?' disabled':''}><option value="fisso"${F?' selected':''}>Vive qui</option><option value="giorni"${F||E?'':' selected'}>A giorni</option>${p.id==='tu'?`<option value="est"${E?' selected':''}>Proprietario</option>`:''}</select></label>
   ${F?`<div class="pd"><label class="rw"><span>Dal</span><input type="month" data-k="dal" value="${esc(p.dal||'')}"></label><label class="rw"><span>Al</span>${p.al||EDAL[p.id]?`<input type="month" data-k="al" value="${esc(p.al||'')}"><button type="button" class="g ps" data-k="alx" aria-label="Ci vive ancora">Presente</button>`:`<select data-k="alsel" aria-label="Fino a quando"><option value="">presente</option><option value="mese">fino a…</option></select>`}</label></div>`:''}</div>`};
 // «al»: presente (ci vive ancora) oppure un mese; EDAL tiene aperto il mese finché non lo scegli
 const EDAL={};
 const exP=p=>!!(p&&p.id!=='tu'&&p.id!=='al'&&p.al&&p.al<curM());
 const own=()=>!GH.owner;
-const persHTML=()=>PT().filter(p=>!exP(p)).map(p=>pRow(p,p.id!=='tu'&&own())).join('');
+const persHTML=()=>PT().filter(p=>!exP(p)&&!(p.id==='tu'&&ioEst())).map(p=>pRow(p,p.id!=='tu'&&own())).join('');
 const persAH=()=>pRow(pAl(),false)+(alOk()?alM().filter(p=>!exP(p)).map(p=>pRow(p,own())).join('')+'<form class="cerca fpx" data-casa="al" novalidate><input autocomplete="off" placeholder="Nome" aria-label="Nome di chi vive '+esc(xp('in',S.cfg.casaA))+'" maxlength="40"><select aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>':'');
-const persV=()=>{const L=S.osp.filter(exP);return L.length?'<h3 style="margin-top:22px;font-size:16px">Hanno vissuto qui</h3><p class="sub" style="margin:0 0 8px">Chi se n\'è andato: conta solo nei mesi in cui c\'era e il suo storico resta. Se torna, premi <b>Presente</b>.</p><div class="lst">'+L.map(p=>pRow(p,own())).join('')+'</div>':''};
-const persX=()=>S.cfg.case.map(h=>`<h3 style="margin-top:18px;font-size:16px">Chi vive ${esc(xp('in',h.nome))}</h3><div class="lst" data-casa="${esc(h.id)}">${pplH(h.id).filter(p=>!exP(p)).map(p=>pRow(p,own())).join('')}</div><form class="cerca fpx" data-casa="${esc(h.id)}" novalidate><input autocomplete="off" placeholder="Nome" aria-label="Nome" maxlength="40"><select aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>`).join('');
+const persV=()=>{const L=S.osp.filter(exP);return L.length?'<h3 style="margin-top:22px;font-size:16px">Hanno vissuto qui</h3><p class="sub" style="margin:0 0 8px">Chi se n\'è andato: conta solo nei mesi in cui c\'era e il suo storico resta. Se torna, premi <b>Presente</b>.</p><div class="lst pgl">'+L.map(p=>pRow(p,own())).join('')+'</div>':''};
+const persX=()=>S.cfg.case.map(h=>`<h3 style="margin-top:18px;font-size:16px">Chi vive ${esc(xp('in',h.nome))}</h3><div class="lst pgl" data-casa="${esc(h.id)}">${pplH(h.id).filter(p=>!exP(p)).map(p=>pRow(p,own())).join('')}</div><form class="cerca fpx" data-casa="${esc(h.id)}" novalidate><input autocomplete="off" placeholder="Nome" aria-label="Nome" maxlength="40"><select aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>`).join('');
 const SPI={luce:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',gas:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 7a7 7 0 0 0 7 7z"/></svg>'};
 const spHTML=()=>S.sp.map(x=>`<div class="it pr" data-id="${esc(x.id)}"><div class="prh"><span class="pav hav">${SPI[x.t]||SPI.luce}</span><input class="nm" data-k="nome" value="${esc(x.nome)}" maxlength="60" aria-label="Cosa"><button type="button" class="g x" data-k="x" aria-label="Togli ${esc(x.nome)}">Togli</button></div>
   <label class="rw"><span>Bolletta</span><select data-k="t" aria-label="Bolletta"><option value="luce"${x.t==='luce'?' selected':''}>Luce</option><option value="gas"${x.t==='gas'?' selected':''}>Gas</option></select></label>
@@ -2577,9 +2586,10 @@ const persChange=e=>{const el=e.target.closest('[data-k]'),it=e.target.closest('
   commit();renderPers();
   const q=id==='tu'?pIo():id==='al'?pAl():S.osp.find(x=>x.id===id);
   $('cnmsg').textContent='Salvato: '+q.nome+((q.n||1)>1?', '+q.n+' persone':'')+(q.tipo==='giorni'?', a giorni: i giorni li scrivi in Persone.':(q.dal||q.al?', vive qui'+(q.dal?' da '+lab(q.dal):'')+(q.al?' fino a '+lab(q.al):''):', vive qui')+'.')};
-const renderPers=()=>{$('c-pers').innerHTML=persHTML();$('c-persA').innerHTML=persAH();$('c-persx').innerHTML=persX();$('c-persv').innerHTML=persV()};
-$('c-pers').addEventListener('change',persChange);$('c-persA').addEventListener('change',persChange);$('c-persx').addEventListener('change',persChange);$('c-persv').addEventListener('change',persChange);
-for(const c of ['c-pers','c-persA','c-persx','c-persv'])$(c).addEventListener('click',e=>{const b=e.target.closest('[data-k="alx"]'),it=e.target.closest('.it');if(!b||!it)return;e.preventDefault();
+const persO=()=>{$('c-pow').hidden=!ioEst();return ioEst()?pRow(pIo(),false):''};
+const renderPers=()=>{$('c-perso').innerHTML=persO();$('c-pers').innerHTML=persHTML();$('c-persA').innerHTML=persAH();$('c-persx').innerHTML=persX();$('c-persv').innerHTML=persV()};
+$('c-perso').addEventListener('change',persChange);$('c-pers').addEventListener('change',persChange);$('c-persA').addEventListener('change',persChange);$('c-persx').addEventListener('change',persChange);$('c-persv').addEventListener('change',persChange);
+for(const c of ['c-perso','c-pers','c-persA','c-persx','c-persv'])$(c).addEventListener('click',e=>{const b=e.target.closest('[data-k="alx"]'),it=e.target.closest('.it');if(!b||!it)return;e.preventDefault();
   const id=it.dataset.id;delete EDAL[id];if(PK[id])S.cfg[PK[id].al]='';else{const p=S.osp.find(x=>x.id===id);if(!p)return;delete p.al}
   commit();renderPers();$('cnmsg').textContent='Salvato: ci vive ancora (presente).'});
 const persTogli=e=>{const el=e.target.closest('[data-k="x"]'),it=e.target.closest('.it');if(!el||!it)return;if(GH.owner)return $('cnmsg').textContent='Solo chi ha creato la casa può togliere le persone.';const p=S.osp.find(x=>x.id===it.dataset.id);if(!p)return;
@@ -3340,7 +3350,7 @@ const gBody=()=>{const p=W.p;
     <label><input type="radio" name="g-est" data-w="est" value="1"${E?' checked':''}> <span>No, gestisco la casa<small>Per esempio il proprietario: non paghi la divisione, puoi ricevere i soldi e confermare i pagamenti. Se una casa resta vuota, la sua parte è tua.</small></span></label></div>
     ${E?`<h3>Il tuo nome</h3><div class="gin"><div class="grow"><input data-pn="${T},0" value="${esc(T0.nome||'')}" maxlength="40" autocomplete="off" placeholder="Il tuo nome" aria-label="Il tuo nome"></div></div>`:''}
     ${W.pers.map((L,i)=>co&&i!==1?'':`${co?(E?'<h3>Chi vive in casa</h3>':''):'<h3>'+esc(gN(i))+'</h3>'}${i===a&&st1?'<p class="sub">Un nome solo, anche quello di una famiglia.</p>':''}<div class="gin">${(i===a&&st1?L.slice(0,1):L).map((q,j)=>[q,j]).filter(([q,j])=>!(E&&i===T&&!j)).map(([q,j])=>`<div class="grow"><input data-pn="${i},${j}" value="${esc(q.nome||'')}" maxlength="40" autocomplete="off" placeholder="${i===a&&!j?'Famiglia '+(i+1):'Persona '+(j+1)}" aria-label="Nome"><select data-pq="${i},${j}" aria-label="Quante persone">${gOpt(q.n||1)}</select>${j?`<button type="button" class="g" data-g="pdel" data-v="${i},${j}" aria-label="Togli">✕</button>`:''}</div>`).join('')}</div>${i===a&&st1?'':`<div class="btns" style="margin-top:6px"><button type="button" class="g" data-g="padd" data-v="${i}">Aggiungi un nome</button></div>`}`).join('')}`}
-  if(p==='paga'){const a=gA(),op=[],co=W.modo==='coinq',st1=gStima();W.pers.forEach((L,i)=>(co&&i!==1?[]:i===a&&st1?L.slice(0,1):L).forEach((q,j)=>op.push([i+','+j,(q.nome||'').trim()||(i===a&&!co&&!j?'Famiglia '+(i+1):'Persona '+(j+1)),W.est&&i===gT()&&!j?'Gestisce la casa, non ci vive':co?'':gN(i)])));
+  if(p==='paga'){const a=gA(),op=[],co=W.modo==='coinq',st1=gStima();W.pers.forEach((L,i)=>(co&&i!==1?[]:i===a&&st1?L.slice(0,1):L).forEach((q,j)=>op.push([i+','+j,(q.nome||'').trim()||(i===a&&!co&&!j?'Famiglia '+(i+1):'Persona '+(j+1)),W.est&&i===gT()&&!j?'Proprietario, non ci vive':co?'':gN(i)])));
     return `<h2>Chi paga le bollette al fornitore?</h2><p class="sub">Se paga una persona, l'app dice agli altri quanto darle.</p><div class="opz opm">
     ${op.map(([k,n,h])=>`<label><input type="radio" name="g-resp" data-w="resp" value="${k}"${W.resp===k?' checked':''}> <span>${esc(n)}<small>${esc(h)}</small></span></label>`).join('')}
     <label><input type="radio" name="g-resp" data-w="resp" value="ognuno"${W.resp==='ognuno'?' checked':''}> <span>Ognuno paga la sua parte<small>Ciascuno paga direttamente il fornitore.</small></span></label></div>`}
@@ -3747,7 +3757,7 @@ function agPers(){const el=$('agpg');if(!el)return;const cm=curM(),io0=chiSono()
   else{const E=ioEst(),mio=U.filter(u=>(u.id==='tu'&&!E)||S.osp.some(x=>x.id===u.id&&!x.casa)),G=[[S.cfg.casaT,mio,true],[S.cfg.casaA,U.filter(u=>u.id==='al'||alM().some(x=>x.id===u.id)),false,nuovaA],...CX().map(h=>[h.nome,U.filter(u=>u.id===h.id)])];
     const np=L=>L.reduce((a,u)=>{const p=S.osp.find(x=>x.id===u.id);if(p&&p.tipo==='giorni')return a;return a+(u.id==='tu'?(S.cfg.ioN||1):u.id==='al'?NA():p?(p.n||1):S.osp.filter(x=>x.casa===u.id).reduce((b,x)=>b+(x.n||1),0)||1)},0);
     const tuU=U.find(u=>u.id==='tu');
-    el.className='apbs';el.innerHTML=(E&&tuU?'<section class="apb apest"><div class="apbh">'+ico('pers')+'<b>Gestisce la casa</b><small>non ci vive e non paga la divisione</small></div><div class="pfcase">'+tile(tuU)+'</div></section>':'')+G.map(([nm,L,me,nw])=>'<section class="apb'+(me&&!E?' apme':'')+'"><div class="apbh">'+ico('casa')+'<b>'+esc(cap(nm||''))+'</b><small>'+(me&&!E?'la tua casa · ':'')+np(L)+(np(L)===1?' persona':' persone')+'</small></div><div class="pfcase">'+L.map(tile).join('')+(me?nuova:nw||'')+'</div></section>').join('')
+    el.className='apbs';el.innerHTML=(E&&tuU?'<section class="apb apest"><div class="apbh">'+ico('pers')+'<b>Proprietario</b><small>non ci vive e non paga la divisione</small></div><div class="pfcase">'+tile(tuU)+'</div></section>':'')+G.map(([nm,L,me,nw])=>'<section class="apb'+(me&&!E?' apme':'')+'"><div class="apbh">'+ico('casa')+'<b>'+esc(cap(nm||''))+'</b><small>'+(me&&!E?'la tua casa · ':'')+np(L)+(np(L)===1?' persona':' persone')+'</small></div><div class="pfcase">'+L.map(tile).join('')+(me?nuova:nw||'')+'</div></section>').join('')
       +(exT?'<div class="pfcase apex">'+exT+'</div>':'')}
   $('agpgx').innerHTML='';$('pexs').classList.toggle('on',!!EXU.length&&document.body.dataset.pg==='pe-ex');
   $('agexl').innerHTML=EXU.map(u=>{const p=S.osp.find(x=>x.id===u.id),M=mailOf(u.id);return '<button type="button" class="pfk pchk" data-pe="'+esc(u.id)+'">'+av(u)+'<b>'+esc(cap(u.nome))+'</b><small>'+esc('Fino a '+lab(p.al)+(M.length?' · ha ancora l\'accesso':''))+'</small></button>'}).join('');
@@ -3876,6 +3886,7 @@ function impRender(){if(!$('impm'))return;const c=S.cfg,rac=RAC(),coi=COI(),st=!
   const B=[c.gas&&'gas',c.luce&&'luce',c.acqua&&'acqua',EXT()&&'altre spese'].filter(Boolean);
   const rs=$('c-resp').selectedOptions[0],tD=coi?'Da quando dividere':'Come dividere',tC=coi?'Persone':'Case e persone';
   $('impm').innerHTML=it('imp-modo','modo','Cosa vuoi fare',rac?'Solo raccogliere le bollette':coi?'Dividere le spese tra chi vive in casa':'Dividere le spese tra più case')
+    +it('imp-boll','boll','Bollette e spese',B.length?cap(elenco(B)):'Nessuna scelta')
     +(rac?'':it('imp-div','div',tD,cap((coi?'':PERC()?'Percentuale fissa, ':'Stima dai consumi, ')+'da '+lab(S.inizio)))
       +it('imp-case','pers',tC,coi?elenco([ME(),...S.osp.map(q=>q.nome)].filter(Boolean)):elenco([c.casaA,c.casaT,...CX().map(h=>h.nome)]))
       +it('imp-paga','paga','Chi paga le bollette',rs?rs.textContent:''))
