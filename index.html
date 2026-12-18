@@ -336,7 +336,7 @@ ul{padding-left:1.2em;margin:0;max-width:72ch}li{margin-bottom:6px}
 .tip .r b{font-size:14px}
 .tip .r span{color:var(--sl)}
 .tip .lk{width:14px;height:2px}
-.atab{margin-top:12px}
+.atab{margin-top:12px}.atab[hidden]{display:none}
 .rec{margin:0}.rec:empty{display:none}.pft.sth{margin-bottom:0}.atc{display:flex;gap:8px;overflow-x:auto;margin:14px 0 0;padding:2px 0 4px;scrollbar-width:none}.atc::-webkit-scrollbar{display:none}.atc button{flex:0 0 auto;gap:7px;min-height:46px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15.5px}.atc button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.atc button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#101418}.axc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.axc:empty{display:none}.axc button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}.axc button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--y) 35%,var(--bg))}.rhero{margin:14px 0 0;padding:16px 18px;border-radius:20px;background:color-mix(in srgb,var(--y) 18%,var(--bg));border:1px solid color-mix(in srgb,var(--y) 65%,var(--line))}.rhk{font-size:14px;font-weight:700;color:var(--sl)}.rhv{font-size:38px;font-weight:800;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}.rhv small{font-size:.48em;color:var(--sl);font-weight:700;margin-left:2px}.rhw{font-size:15px;margin-top:2px}.rhc{display:inline-flex;margin:10px 0 0;padding:4px 11px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bg)}.rhc.giu{color:light-dark(#166534,#86efac)}.rhc.su{color:light-dark(#9a3412,#fdba74)}.rec .sub{margin:10px 2px 0}.acard{margin-top:16px;padding:16px 16px 8px;border:1px solid var(--line);border-radius:20px}.acard>.sub:first-child{margin-top:0}#actl .aseg{margin:0}#actl .aseg[hidden]{display:none}#xstat:not(:empty){margin:56px 0 0;padding-top:34px;border-top:1px solid var(--line)}.xsk{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sl)}.xsh h2{margin:0;font-size:30px}.xsh .seg button{justify-content:center}.xsh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}.xsh .seg{width:auto;margin:0}.xsl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.xsl button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:7px;padding:12px 14px;min-height:0;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font-weight:600}.xsl button svg{width:22px;height:22px;color:var(--sl);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin:0}.xsl .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xsl b{font-variant-numeric:tabular-nums}.xsl .xb{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.xsl .xb i{display:block;height:100%;border-radius:3px;background:var(--ink);opacity:.75}.xst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.xst div{background:var(--soft);border-radius:14px;padding:12px 14px}.xst small{display:block;color:var(--sl);font-weight:700;font-size:13.5px}.xst b{font-size:21px;font-variant-numeric:tabular-nums}@media(max-width:600px){#xstat:not(:empty){margin:40px -14px 0;padding:28px 14px 4px;border-top:10px solid var(--soft)}.xsh .seg{width:100%}.xsh h2{font-size:26px}#actl.afil{grid-template-columns:minmax(0,1fr);gap:8px}.atc{margin-inline:-14px;padding-inline:14px}.acard{padding:14px 10px 6px;margin-inline:-6px}.rhv{font-size:34px}}
 .rec h3{font-size:20px;margin:0 0 4px}
 .rtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 0}
@@ -681,7 +681,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
   </div>
   <div class="aleg" id="aleg"></div>
   <div class="ach" id="ach"></div>
-  <details class="atab"><summary>Vedi i numeri in tabella</summary><div class="scroll" id="atab"></div></details>
+  <details class="atab" hidden><summary>Vedi i numeri in tabella</summary><div class="scroll" id="atab"></div></details>
   </div>
   <div id="xstat"></div>
 </div></section>
@@ -1648,7 +1648,7 @@ const disegnaAndamento=()=>{
     // la tua parte (casa giù), dai mesi con le due case
     const giu=M.map(m=>{if(X)return val[m]==null?null:extDel(m).filter(xin).reduce((a,x)=>a+extDiv(x,m).tu,0);if(RAC()||COI()||K==='p'||m<S.inizio||val[m]==null)return null;const r=rec(t,store(t)[m]);return r?(K==='q'?r.tu:r.eTu):null});
     if(giu.some(v=>v!=null))$('aleg').innerHTML='<span class="li"><i class="lk" style="--c:var(--c1)"></i>'+(X?'Spesa intera':'Bolletta intera')+'</span><span class="li"><i class="lk" style="--c:var(--c2)"></i>'+esc(cap(X?ME()+' (la sua parte)':hT()))+'</span>';
-    lineChart(host,W,{unit:u,n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(fine)+'. I numeri sono nella tabella qui sotto.',
+    lineChart(host,W,{unit:u,n,area:K!=='p',dots:n<=24||K==='p',label:COSA+' '+del+' mese per mese, da '+lab(start)+' a '+lab(fine)+'.',
       tick:i=>{const lab0=i===0&&lbl0;if(!on(i)&&!lab0)return null;const yr=M[i].slice(5)==='01'||i===0||(i===first&&!lbl0);return [AB3[+M[i].slice(5)-1],yr?M[i].slice(0,4):'']},
       ref:!X&&!RAC()&&!COI()&&S.inizio>start&&S.inizio<=fine?{i:M.indexOf(S.inizio),label:'da qui si divide'}:null,
       series:[{col:'var(--c1)',v:M.map(m=>val[m]??null)}].concat(giu.some(v=>v!=null)?[{col:'var(--c2)',v:giu}]:[]),
@@ -1670,14 +1670,14 @@ const disegnaAndamento=()=>{
     for(const y of ys){const b=document.createElement('button');b.type='button';b.className='g';b.dataset.ay=y;b.setAttribute('aria-pressed',String(!A.off[t+y]));
       const k=document.createElement('i');k.className='lk';k.style.setProperty('--c',colAnno(ys,y));b.append(k,document.createTextNode(y));$('aleg').append(b)}
     if(!vis.length){const p=document.createElement('p');p.className='sub';p.textContent='Scegli almeno un anno.';host.append(p)}
-    else lineChart(host,W,{unit:u,n:12,label:COSA+' '+del+' mese per mese, un anno per linea: '+vis.join(', ')+'. I numeri sono nella tabella qui sotto.',
+    else lineChart(host,W,{unit:u,n:12,label:COSA+' '+del+' mese per mese, un anno per linea: '+vis.join(', ')+'.',
       tick:i=>W<520&&i%2?null:[AB3[i],''],
       series:vis.map(y=>({col:colAnno(ys,y),v:AB3.map((_,k)=>val[key(y)(k)]??null)})),
       tip:i=>({h:cap(MESI[i]),rows:vis.slice().reverse().map(y=>{const v=val[key(y)(i)];return {col:colAnno(ys,y),v:v==null?'—':F(v),s:y}})})});
   } else {
     const ys=AT.filter(y=>ann(y).mm.length&&y>=y1&&y<=y2),bars=ys.map(y=>{const A1=ann(y),mm=A1.mm;return {y,tot:A1.v,n:mm.length,da:mm[0],a:mm[mm.length-1]}});
     $('asub').textContent=(K==='p'?'Prezzo medio '+del+' di ogni anno, in '+u+'.':COSA+' '+del+' di ogni anno, in '+u+'. Sotto gli anni incompleti c\'è il numero di mesi.')+nota;
-    barChart(host,W,{unit:u,label:COSA+' '+del+' anno per anno. I numeri sono nella tabella qui sotto.',bars:bars.map(b=>({label:b.y,sub:b.n<12?b.n+(b.n===1?' mese':' mesi'):'',v:b.tot,txt:K==='p'?nq.format(b.tot):K==='e'?eu0.format(b.tot):n0.format(b.tot),
+    barChart(host,W,{unit:u,label:COSA+' '+del+' anno per anno.',bars:bars.map(b=>({label:b.y,sub:b.n<12?b.n+(b.n===1?' mese':' mesi'):'',v:b.tot,txt:K==='p'?nq.format(b.tot):K==='e'?eu0.format(b.tot):n0.format(b.tot),
       tip:{h:b.y,rows:[{col:'var(--c1)',v:K==='q'?n0.format(b.tot)+' '+u:F(b.tot),s:(K==='p'?'prezzo medio, ':'')+(b.n<12?'da '+MESI[+b.da.slice(5)-1]+' a '+MESI[+b.a.slice(5)-1]:'tutto l\'anno')}].concat(K==='p'?[]:[{v:K==='q'?n0.format(b.tot/b.n)+' '+u:F(b.tot/b.n),s:'in media al mese'}])}}))});
   }
   // tabella: mesi per riga, anni per colonna
@@ -1697,7 +1697,7 @@ const aqStat=()=>{const host=$('ach'),K=A.k;host.textContent='';$('aleg').textCo
   const fm=x=>K==='e'?eu0.format(x):K==='p'?n2.format(x):n0.format(x),fu=x=>K==='e'?eu.format(x):fm(x)+' '+u;
   $('asub').textContent=(K==='q'?'Consumo':K==='e'?'Spesa':'Prezzo')+' di ogni bolletta dell\'acqua, in '+u+'. Sotto ogni barra il mese in cui finisce.';
   const W=Math.max(320,Math.floor(host.clientWidth||600));
-  barChart(host,W,{unit:u,label:'Acqua, una barra per bolletta. I numeri sono nella tabella qui sotto.',bars:LL.map(b=>{const g=ggTra(b.da,b.a),rows=[{col:'var(--c1)',v:fu(v(b)),s:K==='p'?'al metro cubo':K==='q'?'consumo':'spesa'},{v:g+' giorni',s:'periodo'}];
+  barChart(host,W,{unit:u,label:'Acqua, una barra per bolletta.',bars:LL.map(b=>{const g=ggTra(b.da,b.a),rows=[{col:'var(--c1)',v:fu(v(b)),s:K==='p'?'al metro cubo':K==='q'?'consumo':'spesa'},{v:g+' giorni',s:'periodo'}];
     if(K!=='q'&&b.mc>0)rows.push({v:n0.format(b.mc)+' m³',s:'consumo'});if(K!=='e'&&b.euro>0)rows.push({v:eu.format(b.euro),s:'spesa'});if(b.mc>0)rows.push({v:n0.format(b.mc*1000/g)+' litri',s:'al giorno'});
     return {label:AB3[+b.a.slice(5,7)-1],sub:b.a.slice(0,4),v:v(b),txt:fm(v(b)),tip:{h:aqPer(b),rows}}})});
   let h='<table><thead><tr><th>Periodo</th><th>Giorni</th><th>m³</th><th>Litri al giorno</th><th>Spesa</th><th>€/m³</th></tr></thead><tbody>';
