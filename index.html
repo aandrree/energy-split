@@ -133,7 +133,7 @@ body.no-gas #actl [data-a="t"][data-v="gas"],body.no-luce #actl [data-a="t"][dat
 body.no-gas .chg,body.no-luce .chl,body.no-gas .stab,body.no-luce .stab{display:none!important}
 body.no-gas .hero,body.no-luce .hero{grid-template-columns:minmax(0,1fr)!important}
 body.no-gas .hero{grid-template-areas:"lc"!important}body.no-luce .hero{grid-template-areas:"gc"!important}
-.riep.solo{grid-template-columns:minmax(0,1fr)!important}
+.riep.solo{grid-template-columns:minmax(0,1fr)!important}.ymc{margin:14px 0 4px;padding:18px 18px 16px;border-radius:20px;background:color-mix(in srgb,var(--y) 18%,var(--bg));border:1px solid color-mix(in srgb,var(--y) 65%,var(--line))}.ymc.ok{background:light-dark(#effaf2,#12271a);border-color:light-dark(#bfe6cb,#24543a)}.ymk{margin:0;font-size:14px;color:var(--sl);font-weight:600}.ymv{font-size:40px;font-weight:800;line-height:1.1;margin:4px 0 2px}.yms{margin:0;font-size:15.5px}.yma{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.ymh{margin:24px 0 2px;font-size:17px}#riep .mrl{margin-top:2px}
 .riep{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);margin-top:22px;padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:10px;background:var(--soft)}
 @media(max-width:860px){.riep{grid-template-columns:minmax(0,1fr)}}
 .riep h2{margin:0}
@@ -484,21 +484,7 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <div id="warn" role="alert"></div>
   <div id="bkbar"></div>
   <div class="riep" id="riep" aria-live="polite"></div>
-  <div class="hero" id="stima" data-v="g">
-    <div class="seg stab" role="group" aria-label="Gas o luce"><button type="button" class="g on" data-sv="g" aria-pressed="true">Gas</button><button type="button" class="g" data-sv="l" aria-pressed="false">Luce</button></div>
-    <div class="chg">
-      <h3>Consumo di ogni bolletta del gas, in smc</h3>
-      <p class="sub" id="chartnoteG"></p>
-      <div class="ynav" id="ynav-g"></div>
-      <div id="chartG"></div>
-    </div>
-    <div class="chl">
-      <h3>Consumo di ogni bolletta della luce, in kWh</h3>
-      <p class="sub" id="chartnote"></p>
-      <div class="ynav" id="ynav-l"></div>
-      <div id="chart"></div>
-    </div>
-  </div>
+
 </div></section>
 
 <section class="band" id="bollette"><div class="wrap">
@@ -656,6 +642,22 @@ button.pfk small{font-size:13px;color:var(--sl)}
   <details class="atab"><summary>Vedi i numeri in tabella</summary><div class="scroll" id="atab"></div></details>
   <div class="rec" id="rec"></div>
   <div id="xstat"></div>
+  <h2 style="margin-top:40px">Bolletta per bolletta</h2>
+  <div class="hero" id="stima" data-v="g">
+    <div class="seg stab" role="group" aria-label="Gas o luce"><button type="button" class="g on" data-sv="g" aria-pressed="true">Gas</button><button type="button" class="g" data-sv="l" aria-pressed="false">Luce</button></div>
+    <div class="chg">
+      <h3>Consumo di ogni bolletta del gas, in smc</h3>
+      <p class="sub" id="chartnoteG"></p>
+      <div class="ynav" id="ynav-g"></div>
+      <div id="chartG"></div>
+    </div>
+    <div class="chl">
+      <h3>Consumo di ogni bolletta della luce, in kWh</h3>
+      <p class="sub" id="chartnote"></p>
+      <div class="ynav" id="ynav-l"></div>
+      <div id="chart"></div>
+    </div>
+  </div>
 </div></section>
 
 <section class="band" id="profilo"><div class="wrap">
@@ -1876,35 +1878,38 @@ const rpTesto=m=>{const c=conto(m),E=x=>eu.format(x),rn=respN();let t=cap(hT())+
   if(c.manca.length)t+='\n'+c.manca.join(' ');return t};
 const copiaTesto=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){
   const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
-const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));
-  if(!ms.length){el.innerHTML='<div><h2>Quanto paga ciascuno</h2><p class="sub" style="margin-top:8px">Comparirà con la prima bolletta da '+esc(lab(S.inizio))+' in poi.</p></div>';return}
+const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));el.classList.add('solo');
+  if(!ms.length){el.innerHTML='<div><h2>Il tuo mese</h2><p class="sub" style="margin-top:8px">Comparirà con la prima bolletta da '+esc(lab(S.inizio))+' in poi.</p></div>';return}
   if(RP&&!ms.includes(RP))RP=null;
-  const m=RP||rpDef(ms),i=ms.indexOf(m),c=conto(m),RS=RESP(),rn=respN(),PG=paganti(m,c),Q=quoteM(m,c),RC=ricevono(m,c);
-  let L=`<div class="rph"><h2>Quanto paga ciascuno</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
-  {const me=GH.owner?chiSono():'';if(me&&c.v.length){const q=Q.find(x=>x.id===me),nm=cap(chiNome(me));
-    L+='<p class="rptu"><b>Tu ('+esc(nm)+')</b>: '+(OGN()?(q?'la tua parte è '+E(q.e+(q.ant||0)):'niente questo mese'):me===RS?'paghi tu le bollette'+(PG.length?' e ricevi dagli altri la loro parte':''):q&&q.e>0.005?E(q.e)+' da dare '+esc(xp('a',rn)):q&&q.e<-0.005?'ricevi '+E(-q.e):'niente da dare questo mese')+'.</p>'}}
-  L+=`<p class="rpkl">${COI()?(c.v.some(x=>x.t==='ext')?'Spese del mese':'Bollette del mese'):'Parte '+esc(xp('di',S.cfg.casaT))}</p><div class="rpk">${E(casaE(c))}</div>`;
-  if(c.v.length)L+='<ul class="rpl">'+c.v.map(x=>`<li><span>${esc(x.nome)}<small>${esc(x.det)}</small></span><b>${E(x.eh)}</b></li>`).join('')+'</ul>';
-  for(const t of c.mancaH)L+=`<p class="sm sub">${esc(t)}</p>`;
-  if(c.v.length){const tot=Q.reduce((a,x)=>a+x.e+(x.ant||0),0),rq=Q.find(x=>x.id===RS);
-    L+='<div class="rpc"><h3>Chi paga</h3><p class="sm sub">'+(OGN()?'Ognuno paga la sua parte direttamente al fornitore.'+(RC.length?' Chi ha anticipato una spesa riceve la sua parte dagli altri.':''):'Si dà tutto '+esc(xp('a',rn))+', che '+(xpl(rn)?'pagano':'paga')+' le bollette'+(RC.length?', e '+(xpl(rn)?'danno':'dà')+' a chi ha anticipato una spesa quello che gli spetta.':'.'))+'</p><ul class="rpl">';
-    for(const x of PG){const st=statoX(m,x,c),p=pagOf(m,x.id);
-      L+=`<li><span>${esc(cap(x.nome))}${GH.owner&&x.id===chiSono()?'<span class="pill tu">tu</span>':''}<small>${esc(x.det)}</small><span class="tg ${st.k}">${st.k==='ok'?'✓ ':''}${esc(st.txt)}</span></span><span class="rpa"><b>${E(x.e)}</b>${st.k!=='ok'?`<button type="button" class="sm2" data-rp="pag" data-id="${esc(x.id)}">Segna pagato</button>`:''}${p?`<button type="button" class="g sm2" data-rp="unpag" data-id="${esc(x.id)}">Annulla</button>`:''}</span></li>`}
-    for(const x of RC){const p=pagOf(m,x.id),ok=!!p&&Math.abs(p.e-x.e)<0.5;
-      L+=`<li><span>${esc(cap(x.nome))}<small>${esc(x.det)}</small><span class="tg ${ok?'ok':'da'}">${ok?'✓ Ricevuto il '+esc(dmy(p.d)):'Da ricevere'}</span></span><span class="rpa"><b>${E(-x.e)}</b>${!ok?`<button type="button" class="sm2" data-rp="pag" data-id="${esc(x.id)}">Segna ricevuto</button>`:''}${p?`<button type="button" class="g sm2" data-rp="unpag" data-id="${esc(x.id)}">Annulla</button>`:''}</span></li>`}
-    if(rq&&rq.e>0.005)L+=`<li><span>${esc(cap(rq.nome))}<small>${esc(rq.det)} · ${xpl(rq.nome)?'pagano':'paga'} le bollette</small></span><span class="rpa"><b>${E(rq.e)}</b></span></li>`;
-    L+=`<li class="tot"><span>Totale<small>${c.v.some(x=>x.t==='ext')?'bollette e altre spese del mese':'tutte le bollette del mese'}</small></span><span class="rpa"><b>${E(tot)}</b></span></li></ul></div>`}
-  L+='<div class="btns">'+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+(EXT()?'<button type="button" class="g" data-rp="spesa">+ Aggiungi spesa</button>':'')+'</div>';
-  // saldo: quanto manca a ognuno, su tutti i mesi
-  const open={};
-  for(const x of ms){const cx=conto(x);for(const y of paganti(x,cx)){const p=pagOf(x,y.id),d=p?y.e-p.e:y.e;if(Math.abs(d)<0.5)continue;const o=open[y.id]=open[y.id]||{nome:y.nome,s:0,ms:[]};o.s+=d;o.ms.push(x)}
-    for(const y of ricevono(x,cx)){const p=pagOf(x,y.id),d=p?y.e-p.e:y.e;if(Math.abs(d)<0.5)continue;const o=open['r|'+y.id]=open['r|'+y.id]||{nome:y.nome,s:0,ms:[],r:1};o.s+=d;o.ms.push(x)}}
-  const O=Object.values(open),altriMesi=O.some(o=>o.ms.some(x=>x!==m));
-  let R='<div class="rps"><h3>Saldo</h3>';
-  if(!O.length)R+='<p class="pari"><span aria-hidden="true">✓ </span>Tutti in pari.</p>';
-  else R+='<div class="figs">'+O.map(o=>`<div class="fig"><b>${E(o.r?-o.s:o.s)}</b><span>${esc(cap(o.nome))}${o.r?(o.s<0?': da ricevere, '+esc(o.ms.map(lab).join(', ')):': ricevuto in più'):o.s>0?': '+esc(o.ms.map(lab).join(', ')):': dato in più'}</span></div>`).join('')+'</div>';
-  R+='</div>';
-  el.classList.toggle('solo',!altriMesi);el.innerHTML='<div>'+L+'</div>'+(altriMesi?R:'')};
+  const m=RP||rpDef(ms),i=ms.indexOf(m),c=conto(m),RS=RESP(),rn=respN(),PG=paganti(m,c),Q=quoteM(m,c),RC=ricevono(m,c),me=chiSono(),chev=svgR.replace('<svg','<svg class="chev"');
+  const av=n=>'<span class="pav" aria-hidden="true">'+esc(cap(n).charAt(0))+'</span>',row=(ic,t,x,amt,at)=>'<li><button type="button" class="mrow" '+at+'>'+ic+'<span><b>'+esc(t)+'</b><small>'+esc(x)+'</small></span><span class="amt">'+(amt||'')+'</span>'+chev+'</button></li>';
+  let L=`<div class="rph"><h2>Il tuo mese</h2><div class="ynav rpn"><button type="button" class="arr2" data-rp="-1" aria-label="Mese precedente"${i>0?'':' disabled'}>${svgL}</button><span class="yl">${esc(cap(lab(m)))}</span><button type="button" class="arr2" data-rp="1" aria-label="Mese successivo"${i<ms.length-1?'':' disabled'}>${svgR}</button></div></div>`;
+  // il riquadro di chi guarda
+  if(c.v.length&&me){const q=Q.find(x=>x.id===me),nm=cap(chiNome(me)||ME());let big,sub,act='',k='';
+    const bt=(lb,id)=>'<button type="button" class="sm2" data-rp="pag" data-id="'+esc(id)+'">'+lb+'</button>',un=id=>pagOf(m,id)?'<button type="button" class="g sm2" data-rp="unpag" data-id="'+esc(id)+'">Annulla</button>':'';
+    if(OGN()){big=E(q?q.e+(q.ant||0):0);sub='la tua parte: la paghi tu direttamente';k='ok'}
+    else if(me===RS){const tot=PG.reduce((a,x)=>a+x.e,0),ok=PG.filter(x=>statoX(m,x,c).k==='ok').reduce((a,x)=>a+x.e,0);
+      if(!PG.length){big='✓';sub='Paghi tu le bollette: questo mese nessuno ti deve niente.';k='ok'}
+      else{big=E(tot);sub=Math.abs(tot-ok)<0.5?'✓ hai ricevuto tutto dagli altri':'da ricevere dagli altri'+(ok>0.005?': mancano '+eu.format(tot-ok):'')+'. Paghi tu le bollette.';k=Math.abs(tot-ok)<0.5?'ok':''}}
+    else if(q&&q.e>0.005){const st=statoX(m,q,c);big=E(q.e);sub='da dare '+xp('a',rn);k=st.k==='ok'?'ok':'';act='<span class="tg '+st.k+'">'+(st.k==='ok'?'✓ ':'')+esc(st.txt)+'</span>'+(st.k!=='ok'?bt('Segna pagato',me):'')+un(me)}
+    else if(q&&q.e<-0.005){const p=pagOf(m,me),ok=!!p&&Math.abs(p.e-q.e)<0.5;big=E(-q.e);sub='da ricevere';k=ok?'ok':'';act='<span class="tg '+(ok?'ok':'da')+'">'+(ok?'✓ Ricevuto':'Da ricevere')+'</span>'+(!ok?bt('Segna ricevuto',me):'')+un(me)}
+    else{big='✓';sub='Niente da dare questo mese.';k='ok'}
+    L+='<div class="ymc'+(k?' '+k:'')+'"><p class="ymk">Tu · '+esc(nm)+'</p><div class="ymv">'+big+'</div><p class="yms">'+esc(sub)+'</p>'+(act?'<div class="yma">'+act+'</div>':'')+'</div>'}
+  // da sistemare: pagamenti che mancano (anche dei mesi prima), bollette mancanti
+  const D=[];
+  for(const x of PG){if(x.id===me)continue;const st=statoX(m,x,c);if(st.k==='ok')continue;const p=pagOf(m,x.id),d=p?x.e-p.e:x.e;
+    D.push(row(av(x.nome),cap(x.nome)+(me===RS?' ti deve ancora':' deve ancora pagare'),cap(lab(m))+(me===RS?'':' · da dare '+xp('a',rn)),E(d),'data-p="sp-chi" data-chi="'+esc(x.id)+'"'))}
+  for(const x of RC){if(x.id===me)continue;const p=pagOf(m,x.id);if(p&&Math.abs(p.e-x.e)<0.5)continue;D.push(row(av(x.nome),cap(x.nome)+' deve ricevere',cap(lab(m))+' · ha anticipato una spesa',E(-x.e),'data-p="sp-chi" data-chi="'+esc(x.id)+'"'))}
+  for(const t of c.mancaH)D.push(row(ico('boll'),t,'Aggiungila in Aggiungi','','data-go="aggiungi"'));
+  const open={};for(const x of ms){if(x===m)continue;const cx=conto(x);for(const y of [...paganti(x,cx),...ricevono(x,cx)]){if(y.id===me&&me!==RS)continue;const p=pagOf(x,y.id),d=p?y.e-p.e:y.e;if(Math.abs(d)<0.5)continue;const o=open[y.id]=open[y.id]||{id:y.id,nome:y.nome,s:0,ms:[]};o.s+=d;o.ms.push(x)}}
+  for(const o of Object.values(open))D.push(row(av(o.nome),cap(o.nome)+(o.s<0?' deve ricevere':' deve ancora pagare'),'Mesi prima: '+o.ms.map(lab).join(', '),E(Math.abs(o.s)),'data-p="sp-chi" data-chi="'+esc(o.id)+'"'));
+  {const mio=[];for(const x of ms){if(x===m||!me||me===RS)continue;const cx=conto(x),q=quoteM(x,cx).find(y=>y.id===me);if(!q||Math.abs(q.e)<0.005)continue;const st=statoX(x,q,cx);if(st.k!=='ok')mio.push(x)}
+    if(mio.length)D.unshift(row(av(chiNome(me)||ME()),'Ti mancano dei mesi',mio.map(lab).join(', '),'','data-p="sp-chi" data-chi="'+esc(me)+'"'))}
+  L+='<h3 class="ymh">Da sistemare</h3>'+(D.length?'<ul class="mrl">'+D.join('')+'</ul>':'<p class="pari"><span aria-hidden="true">✓ </span>Tutto a posto.</p>');
+  // il mese in breve → la sua pagina in Spese
+  if(c.v.length){const tot=Q.reduce((a,x)=>a+x.e+(x.ant||0),0);L+='<h3 class="ymh">Il mese</h3><ul class="mrl">'+row(ico('cal'),'Spese di '+lab(m),c.v.map(x=>x.nome).join(', '),E(tot),'data-spgo="'+esc(m)+'"')+'</ul>'}
+  L+='<div class="btns" style="margin-top:14px">'+(c.v.length?'<button type="button" class="g" data-rp="copia">Copia riepilogo</button>':'')+(EXT()?'<button type="button" class="g" data-rp="spesa">+ Aggiungi spesa</button>':'')+'</div>';
+  el.innerHTML='<div>'+L+'</div>'};
 const rpClick=async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const ms=rpMonths(),m=b.dataset.m||(RP&&ms.includes(RP)?RP:rpDef(ms)),a=b.dataset.rp;
   if(a==='-1'||a==='1'){const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(m)+(+a)));RP=ms[i];riepRender();
     ($('riep').querySelector(`[data-rp="${a}"]:not([disabled])`)||$('riep').querySelector('.rpn button:not([disabled])'))?.focus();return}
@@ -1921,6 +1926,10 @@ const rpClick=async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const
   if(a==='spesa'){xApri(m);return}
   if(a==='copia'){const ok=await copiaTesto(rpTesto(m));toast(ok?'Riepilogo copiato: incollalo su WhatsApp.':'Non riesco a copiare il riepilogo.')}};
 $('riep').addEventListener('click',rpClick);
+$('riep').addEventListener('click',e=>{const b=e.target.closest('[data-chi],[data-go],[data-spgo]');if(!b)return;
+  if(b.dataset.go){tabVai(b.dataset.go,true);return}
+  if(b.dataset.spgo){const m=b.dataset.spgo;tabVai('bollette',true);Y.sh=m.slice(0,4);self.MSH=null;render();self.SPM=m;mRender();pgVai('sp-mese',true);$('pgtit').textContent=cap(lab(m));scrollTo(0,0);return}
+  tabVai('bollette',true);agPersClick(e)});
 $('pchi').addEventListener('click',async e=>{if(e.target.closest('[data-rp]'))return rpClick(e);{const y=e.target.closest('[data-pcy]');if(y){const ys=[...new Set(rpMonths().slice().reverse().map(m=>m.slice(0,4)))],i=ys.indexOf(PCY)+(+y.dataset.pcy);if(i>=0&&i<ys.length){PCY=ys[i];pcRender();const a=$('pcbox').querySelector('[data-pcy="'+y.dataset.pcy+'"]:not([disabled])')||$('pcbox').querySelector('[data-pcy]:not([disabled])');a?.focus()}return}}const b=e.target.closest('[data-pc]');if(!b)return;
   if(b.dataset.pc==='ges'){self.PGE=PCHI;self.PCESCE=0;self.PEMOD=false;self.PCMSG='';tabVai('aggiungi');peRender();pgVai('ag-pers',true);$('pgtit').textContent=cap(chiNome(self.PGE));scrollTo(0,0)}});
 $('pges').addEventListener('click',async e=>{const b=e.target.closest('[data-pc]');if(!b)return;const PCHI=self.PGE;
