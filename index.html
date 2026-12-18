@@ -481,6 +481,70 @@ button.pfk small{font-size:13px;color:var(--sl)}
 .pfm span{flex:1;font-size:17px;min-width:0}
 .pfm small{display:block;color:var(--sl);font-size:13.5px;margin-top:1px}
 .pfm svg.chev{width:18px;height:18px;flex:none;color:var(--sl)}
+
+/* Impostazioni: gruppi in riquadri, righe etichetta | valore */
+#impost [data-pgx^="imp-"] h3{font-size:13px!important;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--sl);margin:28px 16px 8px!important;line-height:1.3}
+#impost [data-pgx^="imp-"]>p.sub,#c-stt>p.sub,#c-persv>p.sub{font-size:13.5px;line-height:1.45;margin:8px 16px 0!important;max-width:600px}
+#impost [data-pgx^="imp-"] .msg{margin:8px 16px 0}#impost [data-pgx^="imp-"] .msg:empty{margin:0}
+#impost .opz,#impost .f{display:block;max-width:620px;padding:0;background:var(--soft);border-radius:16px;overflow:hidden}
+#impost .opz label{display:flex;align-items:center;gap:12px;min-height:52px;padding:11px 16px;margin:0;border:0;border-radius:0;background:none;box-shadow:none;position:relative}
+#impost .opz label[hidden]{display:none}
+#impost .opz label:not([hidden])~label::before,#impost .f>div+div::before,.lst .it.pr .rw::before{content:'';position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+#impost .opz label>span{flex:1;min-width:0;font-weight:600}
+#impost .opz label small{font-weight:400;font-size:13.5px;line-height:1.4;margin-top:2px}
+#impost .opz input{order:2;margin:0 0 0 auto;flex:none}
+#impost .opz.opm input{margin-top:0}
+#impost .opz input[type=radio]{appearance:none;-webkit-appearance:none;width:24px;height:24px;min-height:0;min-width:0;padding:0;border-radius:50%;border:2px solid var(--par);background:transparent;cursor:pointer}
+#impost .opz input[type=radio]:checked{border-color:#16a34a;background:#16a34a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+#impost .opz input[type=checkbox],#c-stt .stk input{appearance:none;-webkit-appearance:none;width:46px;height:28px;min-height:0;min-width:0;max-width:none;padding:0;border:0;box-shadow:none;border-radius:999px;background:color-mix(in srgb,var(--sl) 45%,var(--bg));position:relative;cursor:pointer;transition:background .15s}
+#impost .opz input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:transform .15s}
+#impost .opz input[type=checkbox]:checked{background:#16a34a}#impost .opz input[type=checkbox]:checked::after{transform:translateX(18px)}
+#impost .opz input:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+#impost .ocard label:has(input:checked){background:none;box-shadow:none}
+#impost .f>div{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 16px;position:relative}
+#impost .f label{flex:1;min-width:0;margin:0;font-size:16px;font-weight:600;color:var(--ink)}
+#impost .f input,#impost .f select.sel,.lst .it.pr .rw input,.lst .it.pr .rw select{flex:0 1 auto;width:auto;min-width:0;max-width:60%;min-height:44px;padding:6px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--sl);font:inherit;font-weight:600;text-align:right;text-align-last:right}
+#impost .f input{width:7em}#impost .f input[type=month]{width:auto}
+#impost .f input:focus,#impost .f select:focus,.lst .it.pr input:focus,.lst .it.pr select:focus{outline:0;color:var(--ink)}
+#impost .f input:focus-visible,#impost .f select:focus-visible,.lst .it.pr input:focus-visible,.lst .it.pr select:focus-visible{box-shadow:inset 0 -2px 0 var(--y)}
+#impost select:disabled,.lst .it.pr select:disabled{opacity:.55;cursor:default}
+.lst .it.pr{display:block;padding:0;border:0;border-radius:16px;background:var(--soft);overflow:hidden}
+.lst .it.pr .prh{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px 8px 16px}
+.lst .it.pr .pav{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--y);color:#101418;font-weight:800;font-size:16px}
+.lst .it.pr .pav.hav{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.lst .it.pr .pav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lst .it.pr .prh .nm{flex:1 1 auto;min-width:0;min-height:40px;padding:4px 0;border:0;border-radius:0;background:transparent;box-shadow:none;font-weight:700;font-size:17px;color:var(--ink)}
+.lst .it.pr .x{flex:none;margin-left:auto;min-height:40px;padding:0 8px;border:0;background:none;color:light-dark(#b3261e,#ff8a80);font-weight:600;font-size:15px}
+.lst .it.pr .rw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:3px 16px;margin:0;position:relative;font-size:16px;color:var(--ink)}
+.lst .it.pr .rw>span:first-child{flex:1;min-width:0;font-weight:500}
+.lst .it.pr .rw input.q{width:4.5em;flex:none}
+.lst .it.pr .rw input[type=month]{max-width:none}
+.lst .it.pr .pd{display:block}
+.lst .it.pr .pd .ps{flex:none;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13.5px;font-weight:600}
+.lst .it.pr .mqv{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 1 auto;min-width:0;color:var(--sl);font-weight:600}
+.lst .it.pr .mqv input,.lst .it.pr .mqv select{max-width:none}
+.lst .it.pr .mqv input.mq{width:4em}
+.lst .it.pr .cr{display:block;margin:0;padding:0 16px 12px;font-size:13.5px;line-height:1.4}
+.lst .it.pr .cr:empty{display:none}
+#impost .lst{gap:12px;max-width:620px}
+#impost .cerca{max-width:620px;align-items:center;gap:6px;margin-top:10px;padding:6px 6px 6px 16px;background:var(--soft);border-radius:16px}
+#impost .cerca input{min-width:0;border:0;background:transparent;box-shadow:none;padding:6px 0}
+#impost .cerca select{min-height:40px;border:0;background:transparent;color:var(--sl);font-weight:600;padding:0 4px}
+#impost .cerca button{min-height:40px;border-radius:999px;padding:0 16px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#impost .cerca.fpx::before,#fpers::before,#c-caseadd::before,#c-spadd::before{content:'+';width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:50%;background:#16a34a;color:#fff;font-weight:800;font-size:19px;line-height:1}
+#c-caseadd,#c-spadd{width:100%;max-width:620px;justify-content:flex-start;gap:12px;min-height:52px;padding:0 16px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);font-weight:600}
+#impost .sth2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--sl);margin:28px 16px 8px}
+#impost .stk{margin:0;color:var(--ink);font-size:16px}
+#impost .stwd{max-width:620px;margin-top:12px;padding:0 16px;background:var(--soft);border-radius:16px}#impost .stwd summary{min-height:52px;font-weight:600}#impost .stwd[open]{padding-bottom:12px}
+#impost .stc{background:var(--soft);border-color:transparent}#impost .stc.off{background:transparent;border-color:var(--line)}
+#impost .stln button{background:var(--soft);border-color:transparent}
+#impost .cres button{border-radius:999px}
+.pfm{padding:0 0 0 16px;max-width:620px;background:var(--soft);border-radius:16px}#impm{margin-top:18px}
+.pfm button{min-height:62px;padding:10px 14px 10px 0;gap:14px}
+.pfm li:last-child button{border-bottom:0}
+.pfm svg.i{width:34px;height:34px;padding:7px;border-radius:10px;background:var(--y);color:#101418;stroke-width:2}
+.pfm span{font-weight:600;font-size:16.5px}.pfm small{font-weight:400}
+#impost .opz label>span{color:var(--ink);font-size:16px}#impost .f label,.lst .it.pr .rw>span:first-child{font-weight:500}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -813,8 +877,8 @@ button.pfk small{font-size:13px;color:var(--sl)}
     <div data-pgx="imp-case">
     <h3 class="noco" style="margin-top:24px">Case</h3>
     <div class="lst noco">
-      <div class="it"><input class="nm" id="c-casaA" autocomplete="off" placeholder="Appartamento 1" maxlength="40" aria-label="Nome della casa che c'era già"><label class="mqw"><input class="q mq" id="c-mqA" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" aria-label="m² della casa che c'era già"> m²</label><span class="sub cr c-stx">c'era già: le bollette di prima sono sue</span></div>
-      <div class="it"><input class="nm" id="c-casaT" autocomplete="off" placeholder="Appartamento 2" maxlength="40" aria-label="Nome della casa che si aggiunge"><label class="mqw"><input class="q mq" id="c-mqT" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" aria-label="m² della casa che si aggiunge"> m²</label><span class="sub cr c-stx">si aggiunge: si divide <span data-n="daI">da novembre 2026</span></span></div>
+      <div class="it pr hc"><div class="prh"><span class="pav hav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><input class="nm" id="c-casaA" autocomplete="off" placeholder="Appartamento 1" maxlength="40" aria-label="Nome della casa che c'era già"></div><label class="rw"><span>Superficie</span><span class="mqv"><input class="q mq" id="c-mqA" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" aria-label="m² della casa che c'era già">m²</span></label><span class="sub cr c-stx">c'era già: le bollette di prima sono sue</span></div>
+      <div class="it pr hc"><div class="prh"><span class="pav hav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><input class="nm" id="c-casaT" autocomplete="off" placeholder="Appartamento 2" maxlength="40" aria-label="Nome della casa che si aggiunge"></div><label class="rw"><span>Superficie</span><span class="mqv"><input class="q mq" id="c-mqT" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" aria-label="m² della casa che si aggiunge">m²</span></label><span class="sub cr c-stx">si aggiunge: si divide <span data-n="daI">da novembre 2026</span></span></div>
     </div>
     <div class="lst c-pcx noco" id="c-casex"></div>
     <div class="btns c-pcx noco" style="margin:4px 0 0"><button type="button" class="g" id="c-caseadd">Aggiungi un appartamento</button></div>
@@ -2155,7 +2219,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   B.classList.toggle('perc',PERC());B.classList.toggle('coinq',COI());$('c-percw').style.display=PERC()&&!COI()?'':'none';
   if(document.activeElement!==$('c-perc')&&document.activeElement!==$('c-percA')){$('c-perc').value=fmt(c.perc);$('c-percA').value=fmt(Math.round((100-c.perc-SX())*10)/10)}
   if(!$('c-percw').contains(document.activeElement)){$('c-percw').querySelectorAll('.pcx').forEach(e=>e.remove());for(const h of c.case)$('c-percw').insertAdjacentHTML('beforeend',`<div class="pcx c-pcx"><label for="c-pc-${esc(h.id)}">Parte ${esc(xp('di',h.nome))} (%)</label><input id="c-pc-${esc(h.id)}" data-h="${esc(h.id)}" inputmode="decimal" autocomplete="off" value="${esc(fmt(h.perc))}"></div>`)}
-  if(!$('c-casex').contains(document.activeElement))$('c-casex').innerHTML=c.case.map(h=>`<div class="it" data-h="${esc(h.id)}"><input class="nm" data-k="nome" value="${esc(h.nome)}" maxlength="40" aria-label="Nome dell'appartamento"><label class="mqw"><input class="q mq" data-k="mq" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" value="${h.mq||''}" aria-label="m² di ${esc(h.nome)}"> m²</label><button type="button" class="g x" data-k="xh" aria-label="Togli ${esc(h.nome)}">Togli</button></div>`).join('');
+  if(!$('c-casex').contains(document.activeElement))$('c-casex').innerHTML=c.case.map(h=>`<div class="it pr hc" data-h="${esc(h.id)}"><div class="prh"><span class="pav hav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><input class="nm" data-k="nome" value="${esc(h.nome)}" maxlength="40" aria-label="Nome dell'appartamento"><button type="button" class="g x" data-k="xh" aria-label="Togli ${esc(h.nome)}">Togli</button></div><label class="rw"><span>Superficie</span><span class="mqv"><input class="q mq" data-k="mq" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="—" value="${h.mq||''}" aria-label="m² di ${esc(h.nome)}">m²</span></label></div>`).join('');
   if(!$('c-persx').contains(document.activeElement))$('c-persx').innerHTML=persX();if(document.activeElement!==$('c-ini'))$('c-ini').value=S.inizio;
   $('r-mese').min=S.inizio;
   B.classList.toggle('no-osp',!ospiti().length);
@@ -2168,10 +2232,10 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   if(document.activeElement!==$('c-resp')){const o=[...(COI()?[]:[['al',cap(nn('al'))]]),['tu',cap(ME())],...S.osp.filter(p=>!(COI()&&p.casa)).map(p=>[p.id,cap(p.nome)]),['ognuno','Ognuno paga la sua parte']];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
   if(!$('c-sp').contains(document.activeElement))$('c-sp').innerHTML=spHTML();
   $('c-cit').textContent=c.citta.n};
-const pRow=(p,x)=>{const n=p.n||1,E=nonQui(p),F=p.tipo==='fisso'&&!E;return `<div class="it" data-id="${esc(p.id)}"><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome" placeholder="${p.id==='al'?'Famiglia 1':p.id==='tu'?'Persona 1':'Nome'}">
-  ${E?'':`<label><input class="q" type="number" inputmode="numeric" data-k="n" min="1" max="20" step="1" value="${n}" aria-label="Quante persone">${n===1?'persona':'persone'}</label>`}
-  <select data-k="tipo" aria-label="Come"${p.id==='tu'&&!own()?' disabled':''}><option value="fisso"${F?' selected':''}>Vive qui</option><option value="giorni"${F||E?'':' selected'}>A giorni</option>${p.id==='tu'?`<option value="est"${E?' selected':''}>Non ci vive</option>`:''}</select>
-  ${x?`<button type="button" class="g x" data-k="x" aria-label="Togli ${esc(p.nome)}">Togli</button>`:''}${F?`<div class="pd"><label>dal <input type="month" data-k="dal" value="${esc(p.dal||'')}"></label><label>al ${p.al||EDAL[p.id]?`<input type="month" data-k="al" value="${esc(p.al||'')}"><button type="button" class="g ps" data-k="alx" aria-label="Ci vive ancora">Presente</button>`:`<select data-k="alsel" aria-label="Fino a quando"><option value="">presente</option><option value="mese">fino a…</option></select>`}</label></div>`:''}</div>`};
+const pRow=(p,x)=>{const n=p.n||1,E=nonQui(p),F=p.tipo==='fisso'&&!E;const ini=(String(p.nome||'').trim()[0]||'?').toUpperCase();return `<div class="it pr" data-id="${esc(p.id)}"><div class="prh"><span class="pav" aria-hidden="true">${esc(ini)}</span><input class="nm" data-k="nome" value="${esc(p.nome)}" maxlength="40" aria-label="Nome" placeholder="${p.id==='al'?'Famiglia 1':p.id==='tu'?'Persona 1':'Nome'}">${x?`<button type="button" class="g x" data-k="x" aria-label="Togli ${esc(p.nome)}">Togli</button>`:''}</div>
+  ${E?'':`<label class="rw"><span>Persone</span><input class="q" type="number" inputmode="numeric" data-k="n" min="1" max="20" step="1" value="${n}" aria-label="Quante persone"></label>`}
+  <label class="rw"><span>Come</span><select data-k="tipo" aria-label="Come"${p.id==='tu'&&!own()?' disabled':''}><option value="fisso"${F?' selected':''}>Vive qui</option><option value="giorni"${F||E?'':' selected'}>A giorni</option>${p.id==='tu'?`<option value="est"${E?' selected':''}>Non ci vive</option>`:''}</select></label>
+  ${F?`<div class="pd"><label class="rw"><span>Dal</span><input type="month" data-k="dal" value="${esc(p.dal||'')}"></label><label class="rw"><span>Al</span>${p.al||EDAL[p.id]?`<input type="month" data-k="al" value="${esc(p.al||'')}"><button type="button" class="g ps" data-k="alx" aria-label="Ci vive ancora">Presente</button>`:`<select data-k="alsel" aria-label="Fino a quando"><option value="">presente</option><option value="mese">fino a…</option></select>`}</label></div>`:''}</div>`};
 // «al»: presente (ci vive ancora) oppure un mese; EDAL tiene aperto il mese finché non lo scegli
 const EDAL={};
 const exP=p=>!!(p&&p.id!=='tu'&&p.id!=='al'&&p.al&&p.al<curM());
@@ -2180,12 +2244,12 @@ const persHTML=()=>PT().filter(p=>!exP(p)).map(p=>pRow(p,p.id!=='tu'&&own())).jo
 const persAH=()=>pRow(pAl(),false)+(alOk()?alM().filter(p=>!exP(p)).map(p=>pRow(p,own())).join('')+'<form class="cerca fpx" data-casa="al" novalidate><input autocomplete="off" placeholder="Nome" aria-label="Nome di chi vive '+esc(xp('in',S.cfg.casaA))+'" maxlength="40"><select aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>':'');
 const persV=()=>{const L=S.osp.filter(exP);return L.length?'<h3 style="margin-top:22px;font-size:16px">Hanno vissuto qui</h3><p class="sub" style="margin:0 0 8px">Chi se n\'è andato: conta solo nei mesi in cui c\'era e il suo storico resta. Se torna, premi <b>Presente</b>.</p><div class="lst">'+L.map(p=>pRow(p,own())).join('')+'</div>':''};
 const persX=()=>S.cfg.case.map(h=>`<h3 style="margin-top:18px;font-size:16px">Chi vive ${esc(xp('in',h.nome))}</h3><div class="lst" data-casa="${esc(h.id)}">${pplH(h.id).filter(p=>!exP(p)).map(p=>pRow(p,own())).join('')}</div><form class="cerca fpx" data-casa="${esc(h.id)}" novalidate><input autocomplete="off" placeholder="Nome" aria-label="Nome" maxlength="40"><select aria-label="Come"><option value="fisso">Vive qui</option><option value="giorni">A giorni</option></select><button type="submit" class="g">Aggiungi</button></form>`).join('');
-const spHTML=()=>S.sp.map(x=>`<div class="it" data-id="${esc(x.id)}"><input class="nm" data-k="nome" value="${esc(x.nome)}" maxlength="60" aria-label="Cosa" style="flex-basis:100%">
-  <select data-k="t" aria-label="Bolletta"><option value="luce"${x.t==='luce'?' selected':''}>Luce</option><option value="gas"${x.t==='gas'?' selected':''}>Gas</option></select>
-  <input class="q" data-k="q" inputmode="decimal" value="${esc(fmt(x.q))}" aria-label="Quantità">
-  <select data-k="per" aria-label="Ogni quanto"><option value="anno"${x.per==='anno'?' selected':''}>${U(x.t)} all'anno</option><option value="mese"${x.per==='mese'?' selected':''}>${U(x.t)} al mese</option></select>
-  <select data-k="verso" aria-label="Verso"><option value="tuo"${x.verso==='tuo'?' selected':''}>${esc(xp('a',S.cfg.casaT))}</option><option value="altri"${x.verso==='altri'?' selected':''}>${esc(xp('a',S.cfg.casaA))}</option></select>
-  <button type="button" class="g x" data-k="x" aria-label="Togli ${esc(x.nome)}">Togli</button></div>`).join('');
+const SPI={luce:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',gas:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 7a7 7 0 0 0 7 7z"/></svg>'};
+const spHTML=()=>S.sp.map(x=>`<div class="it pr" data-id="${esc(x.id)}"><div class="prh"><span class="pav hav">${SPI[x.t]||SPI.luce}</span><input class="nm" data-k="nome" value="${esc(x.nome)}" maxlength="60" aria-label="Cosa"><button type="button" class="g x" data-k="x" aria-label="Togli ${esc(x.nome)}">Togli</button></div>
+  <label class="rw"><span>Bolletta</span><select data-k="t" aria-label="Bolletta"><option value="luce"${x.t==='luce'?' selected':''}>Luce</option><option value="gas"${x.t==='gas'?' selected':''}>Gas</option></select></label>
+  <label class="rw"><span>Consumo</span><span class="mqv"><input class="q" data-k="q" inputmode="decimal" value="${esc(fmt(x.q))}" aria-label="Quantità">
+  <select data-k="per" aria-label="Ogni quanto"><option value="anno"${x.per==='anno'?' selected':''}>${U(x.t)} all'anno</option><option value="mese"${x.per==='mese'?' selected':''}>${U(x.t)} al mese</option></select></span></label>
+  <label class="rw"><span>Ora va</span><select data-k="verso" aria-label="Verso"><option value="tuo"${x.verso==='tuo'?' selected':''}>${esc(xp('a',S.cfg.casaT))}</option><option value="altri"${x.verso==='altri'?' selected':''}>${esc(xp('a',S.cfg.casaA))}</option></select></label></div>`).join('');
 const render=()=>{
   applicaCfg();
   riepRender();
