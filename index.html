@@ -200,7 +200,7 @@ a.bl{display:inline-flex;align-items:center;padding:10px 18px;border-radius:6px;
 .tg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
 .tg.ok{background:light-dark(#dcfce7,#163a22);color:light-dark(#14532d,#86efac)}
 .tg.da{background:light-dark(#fde2e2,#3d1818);color:light-dark(#7f1d1d,#fca5a5)}
-.tg.dif{background:#ffe9a8;color:#101418}
+.tg.dif{background:#ffe9a8;color:#101418}.tg.pc{background:light-dark(#fef3c7,#3a2a08);color:light-dark(#92400e,#fcd34d)}.ycf{margin-top:14px;padding:14px 16px;border-radius:18px;border:1px dashed light-dark(#d97706,#b45309);background:var(--bg)}.ycf .ymk{color:light-dark(#92400e,#fcd34d)}.pla small.pc{color:light-dark(#b45309,#fbbf24);font-weight:600}.pl.pc .pck{border-style:dashed;border-color:light-dark(#d97706,#fbbf24);color:light-dark(#d97706,#fbbf24)}.pl.pc .pck svg{opacity:.55}.pla .nar{display:block;margin:2px 0 0 auto;min-height:28px;padding:0;border:0;background:none;color:var(--sl);text-decoration:underline;font-size:12.5px;font-weight:600}
 .rps h3{margin:0 0 6px}
 .rps .figs{gap:14px 36px;margin-bottom:18px}
 .rps .fig b{font-size:clamp(24px,3vw,32px)}
@@ -827,6 +827,8 @@ button.pfk small{font-size:13px;color:var(--sl)}
     <h3 class="pgh" style="margin-top:18px;font-size:16px">Chi paga le bollette</h3>
     <div class="f"><div><label for="c-resp">Chi paga il fornitore</label><select id="c-resp" class="sel"></select></div></div>
     <p class="sub" style="margin-top:8px">Se paga una persona, gli altri le danno la loro parte. Con «Ognuno paga la sua parte» ciascuno paga direttamente il fornitore. In tutti e due i casi il riepilogo dice quanto tocca a ciascuno.</p>
+    <div class="f" style="margin-top:14px"><div><label for="c-ver">Chi conferma i pagamenti</label><select id="c-ver" class="sel"></select></div></div>
+    <p class="sub" style="margin-top:8px">Chi dà i soldi preme «Segna pagato» e il pagamento resta <b>da confermare</b> finché questa persona non preme «Conferma» (o «Non è arrivato»). Serve che abbia accesso alla casa con la sua email: finché non ce l'ha, conferma chi ha creato la casa.</p>
     <div class="msg sub" id="crmsg" aria-live="polite"></div>
     </div>
     </div>
@@ -1194,7 +1196,7 @@ const isoD=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!isNaN(Date.pa
 const aqClean=a=>{const r={};if(a&&typeof a==='object')for(const v of Object.values(a))if(v&&isoD(v.da)&&isoD(v.a)&&v.da<=v.a&&Number.isFinite(+v.euro)&&+v.euro>=0){
   r[v.da+'|'+v.a]={da:v.da,a:v.a,euro:+v.euro,mc:Number.isFinite(+v.mc)&&+v.mc>0?+v.mc:null}}return r};
 const persClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d)=>Number.isInteger(+v)&&+v>=0&&+v<=20&&v!==''&&v!=null?+v:d;return {su:f(p.su,2),tu:f(p.tu,2),fra:f(p.fra,2)}};
-const pagClean=p=>{const o={};if(p&&typeof p==='object')for(const [k,v] of Object.entries(p))if(okM(k)&&v&&typeof v.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&Number.isFinite(+v.e)){o[k]={d:v.d,e:+v.e};if(v.v&&typeof v.v==='object'){const w={};for(const [i,x] of Object.entries(v.v))if(/^(gas|luce|acqua\|.+|ext\|[a-z0-9]{1,12})$/.test(i)&&x&&typeof x.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(+x.e))w[i]={d:x.d,e:+x.e};o[k].v=w}}return o};
+const pagClean=p=>{const o={};if(p&&typeof p==='object')for(const [k,v] of Object.entries(p))if(okM(k)&&v&&typeof v.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&Number.isFinite(+v.e)){o[k]={d:v.d,e:+v.e};if(v.pc)o[k].pc=1;if(v.v&&typeof v.v==='object'){const w={};for(const [i,x] of Object.entries(v.v))if(/^(gas|luce|acqua\|.+|ext\|[a-z0-9]{1,12})$/.test(i)&&x&&typeof x.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number.isFinite(+x.e))w[i]={d:x.d,e:+x.e};o[k].v=w}}return o};
 const mieClean=p=>{p=p&&typeof p==='object'?p:{};const f=(v,d,mx)=>v!=null&&v!==''&&Number.isFinite(+v)&&+v>=0&&+v<=mx?+v:d;return {g:f(p.g,5,100),l:f(p.l,50,1000)}};
 // altre spese: {id, nome, euro, ogni:'una'|'mese', dal (mese), al (mese, solo ogni mese), chi:'T'|'tutti'}
 const extClean=a=>{const out=[],ids=new Set();if(!Array.isArray(a))return out;for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'',nome=nomeOk(x.nome),e=+x.euro;if(!id||ids.has(id)||!nome||!(Number.isFinite(e)&&e>0&&e<=1e6)||!okM(x.dal))continue;ids.add(id);const o={id,nome,euro:Math.round(e*100)/100,ogni:x.ogni==='mese'?'mese':'una',dal:x.dal,chi:x.chi==='tutti'?'tutti':'T'};if(x.chi==='sel'&&Array.isArray(x.ps)){const ps=[...new Set(x.ps.filter(i=>typeof i==='string'&&/^[a-z0-9]{1,12}$/.test(i)))].slice(0,20);if(ps.length){o.chi='sel';o.ps=ps}}if(typeof x.paga==='string'&&/^[a-z0-9]{1,12}$/.test(x.paga))o.paga=x.paga;if(typeof x.ic==='string'&&/^[a-z]{2,10}$/.test(x.ic))o.ic=x.ic;{const nt=nomeOk(x.nota);if(nt)o.nota=nt}if(o.ogni==='mese'&&okM(x.al)&&x.al>=x.dal){o.al=x.al;if(x.tot===true)o.tot=true}if(x.mod==='eq')o.mod='eq';else if(x.mod==='mq')o.mod='mq';else if(x.mod==='pc'&&x.pc&&typeof x.pc==='object'){const pc={};for(const [k,v] of Object.entries(x.pc))if(/^[a-z0-9]{1,12}$/.test(k)&&Number.isFinite(+v)&&+v>0&&+v<=100)pc[k]=Math.round(+v*100)/100;if(Object.keys(pc).length){o.mod='pc';o.pc=pc}}out.push(o);if(out.length>=30)break}return out};
@@ -1217,7 +1219,7 @@ const clean=o=>{
   const frig=o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300,mieC=mieClean(o&&o.mie);
   return {pagX:pagXClean(o&&o.pagX),ext:extClean(o&&o.ext),cfg:cfgClean(o&&o.cfg),tm:tmClean(o&&o.tm),osp:ospClean(o&&o.osp,o&&o.cfg),gio:gioClean(o&&o.gio,31),gioS:gioClean(o&&o.gioS,31),sp:spClean(o&&o.sp,frig,mieC,!!o&&(o.frigo!=null||o.mie!=null)),bills,luce,gg:g,inizio:o&&okM(o.inizio)?o.inizio:'2026-11',backup:o&&typeof o.backup==='string'?o.backup:'',bkSig:o&&typeof o.bkSig==='string'?o.bkSig:'',sto,stoL,fra,fraS,acqua:aqClean(o&&o.acqua),mie:mieClean(o&&o.mie),pag:pagClean(o&&o.pag),pers:persClean(o&&o.pers),gc:gcl,frigo:o&&o.frigo!=null&&o.frigo!==''&&Number.isFinite(+o.frigo)&&+o.frigo>=0&&+o.frigo<=3000?+o.frigo:300};
 };
-const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typeof c.resp==='string'&&/^[a-z0-9]{1,12}$/.test(c.resp))o.resp=c.resp;if(c.mail&&typeof c.mail==='object'){const mm={},vis=new Set();for(const [k,v] of Object.entries(c.mail)){if(!/^[a-z0-9]{1,12}$/.test(k)||!Array.isArray(v))continue;const L=[];for(const e of v){const x=typeof e==='string'?e.trim().toLowerCase():'';if(x.length<=120&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)&&!vis.has(x)&&L.length<4){vis.add(x);L.push(x)}}if(L.length)mm[k]=L}if(Object.keys(mm).length)o.mail=mm}
+const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typeof c.resp==='string'&&/^[a-z0-9]{1,12}$/.test(c.resp))o.resp=c.resp;if(typeof c.ver==='string'&&/^[a-z0-9]{1,12}$/.test(c.ver))o.ver=c.ver;if(c.mail&&typeof c.mail==='object'){const mm={},vis=new Set();for(const [k,v] of Object.entries(c.mail)){if(!/^[a-z0-9]{1,12}$/.test(k)||!Array.isArray(v))continue;const L=[];for(const e of v){const x=typeof e==='string'?e.trim().toLowerCase():'';if(x.length<=120&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)&&!vis.has(x)&&L.length<4){vis.add(x);L.push(x)}}if(L.length)mm[k]=L}if(Object.keys(mm).length)o.mail=mm}
   if(Array.isArray(c.stT)){const T=['gas','luce','acqua'].filter(k=>c.stT.includes(k));if(T.length<3)o.stT=T}if(c.modo==='raccolta')o.modo='raccolta';else if(c.modo==='coinq')o.modo='coinq';if(c.metodo==='perc')o.metodo='perc';if(Number.isFinite(+c.perc)&&+c.perc>=0&&+c.perc<=100&&c.perc!==''&&c.perc!=null)o.perc=Math.round(+c.perc*10)/10;
   for(const k of ['casaT','casaA'])if(typeof c[k]==='string'&&c[k].trim())o[k]=c[k].trim().replace(/\s+/g,' ').slice(0,40);for(const k of ['gas','luce','acqua'])if(c[k]===false)o[k]=false;if(!o.gas&&!o.luce)o.gas=true;
   const ci=c.citta;if(ci&&typeof ci==='object'&&typeof ci.n==='string'&&ci.n.trim()&&Number.isFinite(+ci.lat)&&Number.isFinite(+ci.lon)&&Math.abs(+ci.lat)<=90&&Math.abs(+ci.lon)<=180)o.citta={n:ci.n.trim().slice(0,60),lat:+ci.lat,lon:+ci.lon};
@@ -1229,7 +1231,7 @@ const cfgClean=c=>{const o=cfgNuova();if(!c||typeof c!=='object')return o;if(typ
   return o};
 // pagamenti delle altre persone: {mese:{id:{d,e}}}
 const pagXClean=a=>{const o={};if(a&&typeof a==='object')for(const [m,v] of Object.entries(a)){if(!okM(m)||!v||typeof v!=='object')continue;const w={};
-  for(const [id,x] of Object.entries(v))if(/^[a-z0-9]{1,12}(>[a-z0-9]{1,12})?$/.test(id)&&x&&okD(x.d)&&Number.isFinite(+x.e))w[id]={d:x.d,e:+x.e};if(Object.keys(w).length)o[m]=w}return o};
+  for(const [id,x] of Object.entries(v))if(/^[a-z0-9]{1,12}(>[a-z0-9]{1,12})?$/.test(id)&&x&&okD(x.d)&&Number.isFinite(+x.e))w[id]=x.pc?{d:x.d,e:+x.e,pc:1}:{d:x.d,e:+x.e};if(Object.keys(w).length)o[m]=w}return o};
 const nomeOk=v=>typeof v==='string'&&v.trim()?v.trim().replace(/\s+/g,' ').slice(0,40):'';
 const ospClean=(a,c)=>{if(!Array.isArray(a)){const o=JSON.parse(JSON.stringify(OSP0));const n=c&&nomeOk(c.os);if(n)o[0].nome=n;return o}
   const out=[],ids=new Set(),hs=new Set((c&&Array.isArray(c.case)?c.case:[]).map(h=>h&&h.id));for(const x of a){if(!x||typeof x!=='object')continue;const id=typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)?x.id:'';const nome=nomeOk(x.nome);
@@ -1911,10 +1913,10 @@ const elenco=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-
 const voci=ks=>[...new Set(ks.map(nmK))];
 const agg=(ks,b)=>{const t=voci(ks);return b+(t.length>1?(t.includes('gas')?'i':'e'):t[0]==='ext'?'e':(NM[t[0]][2]?'a':'o'))};
 const ddm=d=>d.slice(8)+'/'+d.slice(5,7);
-const vocePag=(m,x)=>{const p=S.pag[m];if(!p||!p.v)return null;const w=p.v[x.k];if(!w)return {k:'da',txt:'da pagare'};
+const vocePag=(m,x)=>{const p=S.pag[m];if(!p||!p.v)return null;if(p.pc)return {k:'pc',txt:'da confermare'};const w=p.v[x.k];if(!w)return {k:'da',txt:'da pagare'};
   const d=x.e-w.e;if(Math.abs(d)<0.5)return {k:'ok',txt:'pagat'+(NM[x.t][2]?'a':'o')+' il '+ddm(w.d)};
   return {k:'dif',txt:'pagati '+eu.format(w.e)+(d>0?', mancano '+eu.format(d):', '+eu.format(-d)+' in più')}};
-const statoPag=(m,due,c)=>{const p=S.pag[m];if(!p)return {k:'da',txt:'Da pagare'};const d=due-p.e;
+const statoPag=(m,due,c)=>{const p=S.pag[m];if(!p)return {k:'da',txt:'Da pagare'};if(p.pc)return {k:'pc',txt:'Da confermare'};const d=due-p.e;
   if(p.v&&c){const ok=[],nuovi=[],camb=[];
     for(const x of c.v){const w=p.v[x.k];if(!w)nuovi.push(x.k);else if(Math.abs(x.e-w.e)<0.5)ok.push(x.k);else camb.push(x.k)}
     const tolti=Object.keys(p.v).filter(k=>!c.v.some(x=>x.k===k));
@@ -1942,13 +1944,20 @@ const quoteM=(m,c)=>{const A=c.ant||{},D=c.ds||{},o=[{id:'tu',nome:ME(),det:gTxt
 // i debiti diretti del mese: chi deve a chi ha anticipato una spesa (tra due persone si compensano)
 const dirM=(m,c)=>{const P={};for(const d of (c||conto(m)).dd||[]){const f=d.da<d.a,x=f?d.da:d.a,y=f?d.a:d.da,o=P[x+'>'+y]=P[x+'>'+y]||{x,y,e:0,n:[]};o.e+=(f?1:-1)*d.e;if(!o.n.includes(d.n))o.n.push(d.n)}
   return Object.values(P).filter(o=>Math.abs(o.e)>=0.005).map(o=>{const da=o.e>0?o.x:o.y,a=o.e>0?o.y:o.x;return {da,a,e:Math.abs(o.e),n:o.n,key:da+'>'+a,dn:pNome(da),an:pNome(a)}})};
-const dirOk=(m,d)=>{const p=(S.pagX[m]||{})[d.key];return !!p&&Math.abs(p.e-d.e)<0.5};
+const dirOk=(m,d)=>{const p=(S.pagX[m]||{})[d.key];return !!p&&!p.pc&&Math.abs(p.e-d.e)<0.5};
+const dirPc=(m,d)=>{const p=(S.pagX[m]||{})[d.key];return !!(p&&p.pc)};
+// chi conferma i pagamenti: cfg.ver vuoto = chi riceve i soldi, 'no' = nessuno (vale subito), o una persona scelta.
+// Se chi deve confermare non ha accesso alla casa (nessuna email), conferma chi l'ha creata, come prima.
+const verDi=rc=>{const v=S.cfg.ver;if(v==='no')return null;const w=v&&chiL().some(e=>e.id===v)?v:rc;return w==='tu'||mailOf(w).length?w:'tu'};
+const puoConf=rc=>{const w=verDi(rc);return w==null||chiSono()===w};
+const rcvX=x=>x.e<0?x.id:RESP();
+const verTxt=rc=>{const w=verDi(rc);return w==null?'':w===chiSono()?'te':cap(pNome(w))};
 const dVb=(n,sg,pl)=>xpl(n)?pl:sg;
 const paganti=(m,c)=>quoteM(m,c).filter(x=>x.id!==RESP()&&x.e>0.005);
 // chi ha anticipato più della sua parte: riceve la differenza
 const ricevono=(m,c)=>quoteM(m,c).filter(x=>x.id!==RESP()&&x.e<-0.005);
 const pagOf=(m,id)=>id==='tu'?S.pag[m]:(S.pagX[m]||{})[id];
-const statoX=(m,x,c)=>{if(x.id==='tu')return statoPag(m,x.e,c);const p=pagOf(m,x.id);if(!p)return {k:'da',txt:'Da pagare'};const d=x.e-p.e;
+const statoX=(m,x,c)=>{if(x.id==='tu')return statoPag(m,x.e,c);const p=pagOf(m,x.id);if(!p)return {k:'da',txt:'Da pagare'};if(p.pc)return {k:'pc',txt:'Da confermare'};const d=x.e-p.e;
   return Math.abs(d)<0.5?{k:'ok',txt:'Pagato il '+dmy(p.d)}:{k:'dif',txt:'Pagato '+eu.format(p.e)+' il '+dmy(p.d)+(d>0?': mancano '+eu.format(d):': dato '+eu.format(-d)+' in più')}};
 const exTxt=(r,u)=>Object.entries(r.ex||{}).map(([h,e])=>{const H=S.cfg.case.find(x=>x.id===h);return H?esc(xbl(H.nome))+' '+esc(n0.format(r.q*e/r.euro))+' '+u+', ':''}).join('');
 const casaE=c=>c.tu+S.osp.filter(p=>!p.casa).reduce((a,p)=>a+(c.alt[p.id]||0),0);
@@ -1963,7 +1972,18 @@ const rpTesto=m=>{const c=conto(m),E=x=>eu.format(x),rn=respN();let t=cap(hT())+
 const copiaTesto=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){
   const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 // pagina del mese: le spese anticipate, chi deve dare a chi
-const dirH=m=>{const DM=dirM(m);if(!DM.length)return '';const E=x=>esc(eu.format(x));return '<h4 style="margin-top:16px">Spese anticipate</h4><ul class="pcl">'+DM.map(d=>{const ok=dirOk(m,d),pp=(S.pagX[m]||{})[d.key];return '<li><div class="pcm"><b>'+esc(cap(d.dn))+' → '+esc(d.an)+'</b><small>'+esc(d.n.join(', '))+'</small></div><div class="pce"><b>'+E(d.e)+'</b><span class="tg '+(ok?'ok':'da')+'">'+(ok?'✓ Dato il '+dmy(pp.d):'Da dare')+'</span></div><div class="pca">'+(!ok?'<button type="button" class="g sm2" data-rp="dpag" data-k="'+esc(d.key)+'" data-m="'+esc(m)+'">Segna dato</button>':'')+(pp?'<button type="button" class="g sm2" data-rp="dunpag" data-k="'+esc(d.key)+'" data-m="'+esc(m)+'">Annulla</button>':'')+'</div></li>'}).join('')+'</ul>'};
+const dirH=m=>{const DM=dirM(m);if(!DM.length)return '';const E=x=>esc(eu.format(x));return '<h4 style="margin-top:16px">Spese anticipate</h4><ul class="pcl">'+DM.map(d=>{const ok=dirOk(m,d),pc=dirPc(m,d),pp=(S.pagX[m]||{})[d.key],bq=(a,t,g)=>'<button type="button" class="'+(g?'g ':'')+'sm2" data-rp="'+a+'" data-k="'+esc(d.key)+'" data-m="'+esc(m)+'">'+t+'</button>';return '<li><div class="pcm"><b>'+esc(cap(d.dn))+' → '+esc(d.an)+'</b><small>'+esc(d.n.join(', '))+'</small></div><div class="pce"><b>'+E(d.e)+'</b><span class="tg '+(ok?'ok':pc?'pc':'da')+'">'+(ok?'✓ Dato il '+dmy(pp.d):pc?'Da confermare':'Da dare')+'</span></div><div class="pca">'+(!ok&&!pc?bq('dpag','Segna dato',1):'')+(pc&&puoConf(d.a)?bq('dconf','Conferma')+bq('drif','Non è arrivato',1):'')+(pp?'<button type="button" class="g sm2" data-rp="dunpag" data-k="'+esc(d.key)+'" data-m="'+esc(m)+'">Annulla</button>':'')+'</div></li>'}).join('')+'</ul>'};
+// pulsanti Conferma / Non è arrivato (solo per chi conferma)
+const cfB=(m,id,rc)=>puoConf(rc)&&verDi(rc)!=null?'<button type="button" class="sm2" data-rp="conf" data-id="'+esc(id)+'" data-m="'+esc(m)+'">Conferma</button><button type="button" class="g sm2" data-rp="rif" data-id="'+esc(id)+'" data-m="'+esc(m)+'">Non è arrivato</button>':'';
+// i pagamenti segnati da altri che tocca a me confermare, in tutti i mesi
+const daConf=ms=>{const me=chiSono(),O=[];if(S.cfg.ver==='no')return O;
+  for(const m of ms){const pt=S.pag[m],px=S.pagX[m]||{};if(!(pt&&pt.pc)&&!Object.values(px).some(p=>p.pc))continue;const c=conto(m);
+    for(const x of [...paganti(m,c),...ricevono(m,c)]){if(x.id===me)continue;const p=pagOf(m,x.id);if(!p||!p.pc||!puoConf(rcvX(x)))continue;
+      const bt=(a,t,g)=>'<button type="button" class="'+(g?'g ':'')+'sm2" data-rp="'+a+'" data-id="'+esc(x.id)+'" data-m="'+esc(m)+'">'+t+'</button>';
+      O.push({t:cap(x.nome)+' '+(x.e<0?dVb(x.nome,'dice di aver ricevuto','dicono di aver ricevuto'):dVb(x.nome,'dice di aver pagato','dicono di aver pagato')),s:cap(lab(m))+' · segnato il '+ddm(p.d),e:Math.abs(x.e),b:bt('conf','Conferma')+bt('rif','Non è arrivato',1)})}
+    for(const d of dirM(m,c)){if(!dirPc(m,d)||d.da===me||!puoConf(d.a))continue;const p=px[d.key],bt=(a,t,g)=>'<button type="button" class="'+(g?'g ':'')+'sm2" data-rp="'+a+'" data-k="'+esc(d.key)+'" data-m="'+esc(m)+'">'+t+'</button>';
+      O.push({t:cap(d.dn)+' '+dVb(d.dn,'dice di aver dato','dicono di aver dato')+' a '+d.an,s:cap(lab(m))+' · '+d.n.join(', ')+' · segnato il '+ddm(p.d),e:d.e,b:bt('dconf','Conferma')+bt('drif','Non è arrivato',1)})}}
+  return O};
 const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));el.classList.add('solo');
   if(!ms.length){el.innerHTML='<div><h2>Il tuo mese</h2><p class="sub" style="margin-top:8px">Comparirà con la prima bolletta da '+esc(lab(S.inizio))+' in poi.</p></div>';return}
   if(RP&&!ms.includes(RP))RP=null;
@@ -1977,14 +1997,15 @@ const riepRender=()=>{const el=$('riep'),ms=rpMonths(),E=x=>esc(eu.format(x));el
     else if(me===RS){const tot=PG.reduce((a,x)=>a+x.e,0),ok=PG.filter(x=>statoX(m,x,c).k==='ok').reduce((a,x)=>a+x.e,0);
       if(!PG.length){big='✓';sub='Paghi tu le bollette: questo mese nessuno ti deve niente.';k='ok'}
       else{big=E(tot);sub=Math.abs(tot-ok)<0.5?'✓ hai ricevuto tutto dagli altri':'da ricevere dagli altri'+(ok>0.005?': mancano '+eu.format(tot-ok):'')+'. Paghi tu le bollette.';k=Math.abs(tot-ok)<0.5?'ok':''}}
-    else if(q&&q.e>0.005){const st=statoX(m,q,c);big=E(q.e);sub='da dare '+xp('a',rn);k=st.k==='ok'?'ok':'';act='<span class="tg '+st.k+'">'+(st.k==='ok'?'✓ ':'')+esc(st.txt)+'</span>'+(st.k!=='ok'?bt('Segna pagato',me):'')+un(me)}
-    else if(q&&q.e<-0.005){const p=pagOf(m,me),ok=!!p&&Math.abs(p.e-q.e)<0.5;big=E(-q.e);sub='da ricevere';k=ok?'ok':'';act='<span class="tg '+(ok?'ok':'da')+'">'+(ok?'✓ Ricevuto':'Da ricevere')+'</span>'+(!ok?bt('Segna ricevuto',me):'')+un(me)}
+    else if(q&&q.e>0.005){const st=statoX(m,q,c);big=E(q.e);sub='da dare '+xp('a',rn);k=st.k==='ok'?'ok':'';act='<span class="tg '+st.k+'">'+(st.k==='ok'?'✓ ':'')+esc(st.txt)+'</span>'+(st.k!=='ok'&&st.k!=='pc'?bt('Segna pagato',me):'')+(st.k==='pc'?cfB(m,me,RS):'')+un(me);if(st.k==='pc'&&!puoConf(RS))sub+=' · deve confermare '+verTxt(RS)}
+    else if(q&&q.e<-0.005){const p=pagOf(m,me),pc=!!p&&!!p.pc,ok=!!p&&!pc&&Math.abs(p.e-q.e)<0.5;big=E(-q.e);sub='da ricevere';k=ok?'ok':'';act='<span class="tg '+(ok?'ok':pc?'pc':'da')+'">'+(ok?'✓ Ricevuto':pc?'Da confermare':'Da ricevere')+'</span>'+(!ok&&!pc?bt('Segna ricevuto',me):'')+(pc?cfB(m,me,me):'')+un(me)}
     else{big='✓';sub='Niente da dare questo mese.';k='ok'}
     // le spese anticipate: chi ti deve qualcosa direttamente, o a chi lo devi tu
     const DM=dirM(m,c).filter(d=>d.da===me||d.a===me);let dl='';
     if(DM.length){if(big==='✓'){const net=DM.reduce((a,d)=>a+(d.a===me?d.e:-d.e),0),tutti=DM.every(d=>dirOk(m,d));big=E(Math.abs(net));sub=net>=0?(tutti?'✓ hai ricevuto tutto':'da ricevere'):'da dare';k=tutti?'ok':''}
-      dl='<ul class="ydl">'+DM.map(d=>{const ok=dirOk(m,d),in_=d.a===me,pp=(S.pagX[m]||{})[d.key];return '<li><span><b>'+esc(in_?cap(d.dn)+' '+dVb(d.dn,'ti deve','ti devono'):'Devi dare a '+d.an)+'</b><small>'+esc(d.n.join(', '))+'</small></span><b class="v">'+E(d.e)+'</b><span class="yma"><span class="tg '+(ok?'ok':'da')+'">'+(ok?'✓ '+(in_?'Ricevuto':'Dato'):in_?'Da ricevere':'Da dare')+'</span>'+(!ok?'<button type="button" class="sm2" data-rp="dpag" data-k="'+esc(d.key)+'">'+(in_?'Segna ricevuto':'Segna pagato')+'</button>':'')+(pp?'<button type="button" class="g sm2" data-rp="dunpag" data-k="'+esc(d.key)+'">Annulla</button>':'')+'</span></li>'}).join('')+'</ul>'}
+      dl='<ul class="ydl">'+DM.map(d=>{const ok=dirOk(m,d),pc=dirPc(m,d),in_=d.a===me,pp=(S.pagX[m]||{})[d.key];return '<li><span><b>'+esc(in_?cap(d.dn)+' '+dVb(d.dn,'ti deve','ti devono'):'Devi dare a '+d.an)+'</b><small>'+esc(d.n.join(', '))+'</small></span><b class="v">'+E(d.e)+'</b><span class="yma"><span class="tg '+(ok?'ok':pc?'pc':'da')+'">'+(ok?'✓ '+(in_?'Ricevuto':'Dato'):pc?'Da confermare':in_?'Da ricevere':'Da dare')+'</span>'+(!ok&&!pc?'<button type="button" class="sm2" data-rp="dpag" data-k="'+esc(d.key)+'">'+(in_?'Segna ricevuto':'Segna pagato')+'</button>':'')+(pc&&puoConf(d.a)?'<button type="button" class="sm2" data-rp="dconf" data-k="'+esc(d.key)+'">Conferma</button><button type="button" class="g sm2" data-rp="drif" data-k="'+esc(d.key)+'">Non è arrivato</button>':'')+(pp?'<button type="button" class="g sm2" data-rp="dunpag" data-k="'+esc(d.key)+'">Annulla</button>':'')+'</span></li>'}).join('')+'</ul>'}
     L+='<div class="ymc'+(k?' '+k:'')+'"><p class="ymk">Tu · '+esc(nm)+'</p><div class="ymv">'+big+'</div><p class="yms">'+esc(sub)+'</p>'+(act?'<div class="yma">'+act+'</div>':'')+dl+'</div>'}
+  {const C=daConf(ms);if(C.length)L+='<div class="ycf"><p class="ymk">Da confermare</p><ul class="ydl">'+C.map(o=>'<li><span><b>'+esc(o.t)+'</b><small>'+esc(o.s)+'</small></span><b class="v">'+E(o.e)+'</b><span class="yma">'+o.b+'</span></li>').join('')+'</ul></div>'}
   el.innerHTML='<div>'+L+'</div>'};
 const rpClick=async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const ms=rpMonths(),m=b.dataset.m||(RP&&ms.includes(RP)?RP:rpDef(ms)),a=b.dataset.rp;
   if(a==='-1'||a==='1'){const i=Math.max(0,Math.min(ms.length-1,ms.indexOf(m)+(+a)));RP=ms[i];riepRender();
@@ -1993,15 +2014,20 @@ const rpClick=async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const
   const id=b.dataset.id,c0=conto(m),x0=quoteM(m,c0).find(x=>x.id===id),chi=x0?cap(x0.nome)+', '+lab(m):cap(lab(m));
   if(a==='pag'&&id==='tu'){const prev=S.pag[m],c=c0,oggi=ymd(new Date()),v={};
     for(const x of c.v){const w=prev&&prev.v&&prev.v[x.k];v[x.k]=w&&Math.abs(w.e-x.e)<0.5?w:{d:oggi,e:Math.round(x.e*100)/100}}
-    S.pag[m]=x0&&x0.e<0?{d:oggi,e:Math.round(x0.e*100)/100}:{d:oggi,e:Math.round((x0?x0.e:c.tu)*100)/100,v};commit();foc();
-    toast(chi+(x0&&x0.e<0?': segnato come ricevuto.':': segnato come pagato.'),()=>{if(prev)S.pag[m]=prev;else delete S.pag[m];commit()});return}
+    S.pag[m]=x0&&x0.e<0?{d:oggi,e:Math.round(x0.e*100)/100}:{d:oggi,e:Math.round((x0?x0.e:c.tu)*100)/100,v};const pc=!!x0&&!puoConf(rcvX(x0));if(pc)S.pag[m].pc=1;commit();foc();
+    toast(chi+(pc?': segnato, ora deve confermare '+verTxt(rcvX(x0))+'.':x0&&x0.e<0?': segnato come ricevuto.':': segnato come pagato.'),()=>{if(prev)S.pag[m]=prev;else delete S.pag[m];commit()});return}
   if(a==='unpag'&&id==='tu'){const prev=S.pag[m];delete S.pag[m];commit();foc();toast(chi+(x0&&x0.e<0?': di nuovo da ricevere.':': di nuovo da pagare.'),()=>{S.pag[m]=prev;commit()});return}
   if((a==='pag'||a==='unpag')&&id&&x0){const prev=JSON.parse(JSON.stringify(S.pagX[m]||null)),o=S.pagX[m]=S.pagX[m]||{};
-    if(a==='pag')o[id]={d:ymd(new Date()),e:Math.round(x0.e*100)/100};else delete o[id];if(!Object.keys(o).length)delete S.pagX[m];
-    commit();foc();toast(chi+(x0.e<0?(a==='pag'?': segnato come ricevuto.':': di nuovo da ricevere.'):(a==='pag'?': segnato come pagato.':': di nuovo da pagare.')),()=>{if(prev)S.pagX[m]=prev;else delete S.pagX[m];commit()});return}
+    const pc=a==='pag'&&!puoConf(rcvX(x0));if(a==='pag'){o[id]={d:ymd(new Date()),e:Math.round(x0.e*100)/100};if(pc)o[id].pc=1}else delete o[id];if(!Object.keys(o).length)delete S.pagX[m];
+    commit();foc();toast(chi+(pc?': segnato, ora deve confermare '+verTxt(rcvX(x0))+'.':x0.e<0?(a==='pag'?': segnato come ricevuto.':': di nuovo da ricevere.'):(a==='pag'?': segnato come pagato.':': di nuovo da pagare.')),()=>{if(prev)S.pagX[m]=prev;else delete S.pagX[m];commit()});return}
   if(a==='dpag'||a==='dunpag'){const d=dirM(m,c0).find(y=>y.key===b.dataset.k);if(!d)return;const prev=JSON.parse(JSON.stringify(S.pagX[m]||null)),o=S.pagX[m]=S.pagX[m]||{},me=chiSono(),in_=d.a===me;
-    if(a==='dpag')o[d.key]={d:ymd(new Date()),e:Math.round(d.e*100)/100};else delete o[d.key];if(!Object.keys(o).length)delete S.pagX[m];
-    commit();const w=cap(d.dn)+' → '+d.an+', '+lab(m);toast(w+(a==='dpag'?(in_?': segnato come ricevuto.':': segnato come dato.'):': di nuovo da dare.'),()=>{if(prev)S.pagX[m]=prev;else delete S.pagX[m];commit()});return}
+    const pc=a==='dpag'&&!puoConf(d.a);if(a==='dpag'){o[d.key]={d:ymd(new Date()),e:Math.round(d.e*100)/100};if(pc)o[d.key].pc=1}else delete o[d.key];if(!Object.keys(o).length)delete S.pagX[m];
+    commit();const w=cap(d.dn)+' → '+d.an+', '+lab(m);toast(w+(pc?': segnato, ora deve confermare '+verTxt(d.a)+'.':a==='dpag'?(in_?': segnato come ricevuto.':': segnato come dato.'):': di nuovo da dare.'),()=>{if(prev)S.pagX[m]=prev;else delete S.pagX[m];commit()});return}
+  // chi conferma: «Conferma» toglie il segno da confermare, «Non è arrivato» toglie il pagamento
+  if(a==='conf'||a==='rif'||a==='dconf'||a==='drif'){const k=a[0]==='d'?b.dataset.k:null,isT=!k&&id==='tu',prevT=S.pag[m]&&JSON.parse(JSON.stringify(S.pag[m])),prevX=JSON.parse(JSON.stringify(S.pagX[m]||null));
+    const box=isT?S.pag:S.pagX[m],kk=isT?m:(k||id),p=box&&box[kk];if(!p)return;const d=k?dirM(m,c0).find(y=>y.key===k):null,w=d?cap(d.dn)+' → '+d.an+', '+lab(m):chi;
+    if(a.endsWith('conf'))delete p.pc;else{delete box[kk];if(!isT&&!Object.keys(S.pagX[m]).length)delete S.pagX[m]}
+    commit();toast(w+(a.endsWith('conf')?': confermato.':': non è arrivato, di nuovo da pagare.'),()=>{if(isT){if(prevT)S.pag[m]=prevT}else if(prevX)S.pagX[m]=prevX;commit()});return}
   if(a==='spesa'){xApri(m);return}
   if(a==='copia'){const ok=await copiaTesto(rpTesto(m));toast(ok?'Riepilogo copiato: incollalo su WhatsApp.':'Non riesco a copiare il riepilogo.')}};
 $('riep').addEventListener('click',rpClick);
@@ -2118,6 +2144,7 @@ const applicaCfg=()=>{const c=S.cfg,B=document.body;
   if(!$('c-pers').contains(document.activeElement))$('c-pers').innerHTML=persHTML();
   if(!$('c-persA').contains(document.activeElement))$('c-persA').innerHTML=persAH();
   if(!$('c-persv').contains(document.activeElement))$('c-persv').innerHTML=persV();
+  if(document.activeElement!==$('c-ver')){const v=S.cfg.ver||'',o=[['','Chi riceve i soldi'],...chiL().map(u=>[u.id,cap(u.nome)]),['no','Nessuno: vale subito']];$('c-ver').innerHTML=o.map(([k,n])=>`<option value="${esc(k)}"${k===(o.some(x=>x[0]===v)?v:'')?' selected':''}>${esc(n)}</option>`).join('')}
   if(document.activeElement!==$('c-resp')){const o=[...(COI()?[]:[['al',cap(nn('al'))]]),['tu',cap(ME())],...S.osp.filter(p=>!(COI()&&p.casa)).map(p=>[p.id,cap(p.nome)]),['ognuno','Ognuno paga la sua parte']];$('c-resp').innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v===RESP()?' selected':''}>${esc(n)}</option>`).join('')}
   if(!$('c-sp').contains(document.activeElement))$('c-sp').innerHTML=spHTML();
   $('c-cit').textContent=c.citta.n};
@@ -2441,6 +2468,7 @@ $('f-mese').addEventListener('change',()=>{if(FB){FB=null;say('')}});
 const nuovoId=p=>{let i;do{i=p+Math.random().toString(36).slice(2,8)}while(S.osp.some(x=>x.id===i)||S.sp.some(x=>x.id===i));return i};
 const prima=()=>JSON.parse(JSON.stringify(snapshot()));
 const RIC=' Le bollette già divise mostrano Ricalcola: premilo per aggiornarle.';
+$('c-ver').addEventListener('change',()=>{const v=$('c-ver').value;if(v)S.cfg.ver=v;else delete S.cfg.ver;commit();$('crmsg').textContent=v==='no'?'Salvato: i pagamenti valgono appena qualcuno li segna.':'Salvato: i pagamenti li conferma '+(v?cap(pNome(v)):'chi riceve i soldi')+'.'});
 $('c-resp').addEventListener('change',()=>{S.cfg.resp=$('c-resp').value;commit();$('crmsg').textContent=OGN()?'Salvato: ognuno paga la sua parte direttamente al fornitore.':'Salvato: le bollette le '+(xpl(respN())?'pagano ':'paga ')+respN()+'.'});
 $('fpers').addEventListener('submit',e=>{e.preventDefault();const n=nomeOk($('c-pn').value),t=$('c-pt').value==='giorni'?'giorni':'fisso';
   if(!n)return $('cnmsg').textContent='Scrivi il nome.';if(S.osp.length>=16)return $('cnmsg').textContent='Al massimo 16 nomi.';
@@ -3586,18 +3614,20 @@ function pcRender(){peRender();const el=$('pcbox');if(!el)return;const u=chiL().
   const me0=chiSono(),tu_=u.id===me0,MS=[];let oDa=0,oRic=0,fatti=0;
   const nomiH=(c,m,id)=>c.v.filter(v=>{if(v.t!=='ext')return true;const x=S.ext.find(y=>'ext|'+y.id===v.k);if(!x)return true;if(extPaga(x)!==RS)return false;const a=extDiv(x,m);return (id==='tu'?a.tu:id==='al'?a.al:a.alt[id]||0)>0.005}).map((v,i)=>i&&/^(Gas|Luce|Acqua)$/.test(v.nome)?v.nome.toLowerCase():v.nome);
   for(const m of ms){if(m.slice(0,4)!==PCY)continue;const c=conto(m);if(!c.v.length)continue;const q=quoteM(m,c).find(x=>x.id===u.id);const L=[],vh=id=>elenco(nomiH(c,m,id));
-    const add=(dir,who,what,e,ok,dt,at,txt,cnt=e)=>{L.push({dir,who,what,e,ok,dt,at,txt});if(ok)fatti+=e;else if(dir==='in')oRic+=Math.max(0,cnt);else oDa+=Math.max(0,cnt)};
+    const add=(dir,who,what,e,ok,dt,at,txt,cnt=e,pc=false,cf=false)=>{L.push({dir,who,what,e,ok,dt,at,txt,pc,cf});if(ok)fatti+=e;else if(dir==='in')oRic+=Math.max(0,cnt);else oDa+=Math.max(0,cnt)};
     const rest=(e,p)=>{const r=p?e-p.e:e;return r>0.005?r:e};
-    if(rs){for(const x of paganti(m,c)){const st=statoX(m,x,c),p=pagOf(m,x.id),ok=st.k==='ok';add('in',x.nome,vh(x.id),ok?x.e:rest(x.e,p),ok,p&&p.d,'data-id="'+esc(x.id)+'"',ok?'':st.k==='dif'?st.txt:'',p?x.e-p.e:x.e)}}
-    else if(q&&Math.abs(q.e)>=0.005){const st=statoX(m,q,c),p=pagOf(m,u.id),ok=st.k==='ok',inn=q.e<0;add(inn?'in':'out',rn,vh(u.id),ok||inn?Math.abs(q.e):rest(q.e,p),ok,p&&p.d,'data-id="'+esc(u.id)+'"',ok?'':st.k==='dif'?st.txt:'',ok||inn||!p?Math.abs(q.e):q.e-p.e)}
-    for(const d of dirM(m,c)){if(d.da!==u.id&&d.a!==u.id)continue;const ok=dirOk(m,d),dp=(S.pagX[m]||{})[d.key];add(d.a===u.id?'in':'out',d.a===u.id?d.dn:d.an,d.n.join(', '),d.e,ok,dp&&dp.d,'data-k="'+esc(d.key)+'"','')}
+    if(rs){for(const x of paganti(m,c)){const st=statoX(m,x,c),p=pagOf(m,x.id),ok=st.k==='ok';add('in',x.nome,vh(x.id),ok?x.e:rest(x.e,p),ok,p&&p.d,'data-id="'+esc(x.id)+'"',ok?'':st.k==='dif'?st.txt:'',st.k==='pc'?x.e:p?x.e-p.e:x.e,st.k==='pc',puoConf(RS))}}
+    else if(q&&Math.abs(q.e)>=0.005){const st=statoX(m,q,c),p=pagOf(m,u.id),ok=st.k==='ok',inn=q.e<0;add(inn?'in':'out',rn,vh(u.id),ok||inn||st.k==='pc'?Math.abs(q.e):rest(q.e,p),ok,p&&p.d,'data-id="'+esc(u.id)+'"',ok?'':st.k==='dif'?st.txt:'',ok||inn||!p||st.k==='pc'?Math.abs(q.e):q.e-p.e,st.k==='pc',puoConf(rcvX(q)))}
+    for(const d of dirM(m,c)){if(d.da!==u.id&&d.a!==u.id)continue;const ok=dirOk(m,d),dp=(S.pagX[m]||{})[d.key];add(d.a===u.id?'in':'out',d.a===u.id?d.dn:d.an,d.n.join(', '),d.e,ok,dp&&dp.d,'data-k="'+esc(d.key)+'"','',d.e,dirPc(m,d),puoConf(d.a))}
     MS.push({m,L})}
   const nOpen=MS.reduce((a,x)=>a+x.L.filter(l=>!l.ok).length,0);if(!self.PCF)self.PCF=nOpen?'da':'tutti';const F=self.PCF;
   const chk='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const line=(m,l)=>{const inn=l.dir==='in',stato=l.ok?'✓ '+(inn?'ricevuto':'dato')+(l.dt?' il '+ddm(l.dt):''):l.txt||(inn?'da ricevere':'da dare');
-    const lb=(l.ok?'Togli il segno: ':'Segna come '+(inn?'ricevuto':'dato')+': ')+l.what+(inn?' da ':' a ')+l.who+', '+eu.format(l.e)+', '+lab(m);
-    return '<li class="pl'+(l.ok?' ok':'')+'"><button type="button" class="pck" data-rp="'+(l.at.startsWith('data-k')?(l.ok?'dunpag':'dpag'):(l.ok?'unpag':'pag'))+'" '+l.at+' data-m="'+esc(m)+'" aria-pressed="'+l.ok+'" aria-label="'+esc(lb)+'">'+chk+'</button>'
-      +'<div class="plt"><b>'+esc(cap(l.what||'Spese'))+'</b><small>'+(inn?'da ':'a ')+esc(l.who)+'</small></div><div class="pla"><b>'+E(l.e)+'</b><small class="'+(l.ok?'ok':inn?'in':'out')+'">'+esc(stato)+'</small></div></li>'};
+  const line=(m,l)=>{const inn=l.dir==='in',K=l.at.startsWith('data-k'),stato=l.ok?'✓ '+(inn?'ricevuto':'dato')+(l.dt?' il '+ddm(l.dt):''):l.pc?'da confermare'+(l.dt?' · segnato il '+ddm(l.dt):''):l.txt||(inn?'da ricevere':'da dare');
+    const lb=(l.ok?'Togli il segno: ':l.pc?(l.cf?'Conferma: ':'Togli il segno, è ancora da confermare: '):'Segna come '+(inn?'ricevuto':'dato')+': ')+l.what+(inn?' da ':' a ')+l.who+', '+eu.format(l.e)+', '+lab(m);
+    const rp=l.pc?(l.cf?(K?'dconf':'conf'):(K?'dunpag':'unpag')):K?(l.ok?'dunpag':'dpag'):(l.ok?'unpag':'pag');
+    return '<li class="pl'+(l.ok?' ok':l.pc?' pc':'')+'"><button type="button" class="pck" data-rp="'+rp+'" '+l.at+' data-m="'+esc(m)+'" aria-pressed="'+(l.ok?'true':l.pc?'mixed':'false')+'" aria-label="'+esc(lb)+'">'+chk+'</button>'
+      +'<div class="plt"><b>'+esc(cap(l.what||'Spese'))+'</b><small>'+(inn?'da ':'a ')+esc(l.who)+'</small></div><div class="pla"><b>'+E(l.e)+'</b><small class="'+(l.ok?'ok':l.pc?'pc':inn?'in':'out')+'">'+esc(stato)+'</small>'
+      +(l.pc&&l.cf?'<button type="button" class="nar" data-rp="'+(K?'drif':'rif')+'" '+l.at+' data-m="'+esc(m)+'">Non è arrivato</button>':'')+'</div></li>'};
   const cards=MS.map(({m,L})=>{const V=F==='da'?L.filter(l=>!l.ok):L;if(F==='da'&&!V.length)return '';const nA=L.filter(l=>!l.ok).length;
     return '<section class="pmc"><header><b>'+esc(cap(lab(m)))+'</b><span class="'+(nA?'':'ok')+'">'+(!L.length?'niente da dare':nA?(nA===1?'1 da sistemare':nA+' da sistemare'):'✓ a posto')+'</span></header>'+(V.length?'<ul class="pll">'+V.map(l=>line(m,l)).join('')+'</ul>':'')+'</section>'}).join('');
   const tile=(k,t,v,cl)=>'<div class="'+cl+'"><small>'+t+'</small><b>'+E(v)+'</b></div>';
